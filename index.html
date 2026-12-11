@@ -337,20 +337,26 @@ const FF_PATH_CONFIG = {
   author3105: "hiếu gamer"
 };
 
-// CẤU HÌNH TỰ ĐỘNG CẬP NHẬT ICON & TÊN (CHUYỂN NGUYÊN LOGIC TỪ download_ff_icons.py)
+// CẤU HÌNH TỰ ĐỘNG CẬP NHẬT ICON & TÊN — CHỈ LẤY 6 MỤC (SÚNG, ĐẦU, ÁO, QUẦN, GIÀY, MẶT NẠ)
 const FF_SYNC_CONFIG = {
+  localJsonUrl: "./ff_items.json",
+  workerItemsEndpoint: "", // Nếu sau này có Cloudflare Worker proxy, điền "/api/ff-items"
   itemsApiUrl: "https://starexx.vercel.app/api/data/items",
+  corsProxies: [
+    u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+    u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+    u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
+  ],
   cdnImageUrl: id => `https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${id}.png`,
-  cacheKey: "ff_items_cache_v1",
   cacheTtlMs: 12 * 3600 * 1000,
-  blacklistKeywords: ['box','crate','loot','character','pet','vehicle','parachute','bundle'],
-  whitelistTypes: [
-    'weapon','weapon_skin','gun',
-    'head','helmet','hat','hair',
-    'top','shirt','jacket','outfit','clothes',
-    'bottom','pant','pants','short',
-    'shoe','shoes','boot','sneaker',
-    'mask','goggles','glasses'
+  idbName: "ff_catalog_db_v3",
+  idbStore: "catalog",
+  idbKey: "items_6cats_v3",
+  // Chặn tuyệt đối các mục không thuộc 6 loại trên (giữ nguyên danh sách chặn từ tool Python + mở rộng rác hệ thống)
+  blacklistKeywords: [
+    'box','crate','loot','character','pet','vehicle','parachute','bundle',
+    'backpack','surfboard','skateboard','skyboard','emote','dance',
+    'voucher','token','fragment','ticket','avatar','banner','pin','music','room'
   ]
 };
 
@@ -415,6 +421,8 @@ const st = {
   items: [],
   syncLoading: false,
   syncMsg: 'Chưa đồng bộ',
+  syncSource: '',
+  syncError: '',
   syncTime: 0,
   topup: false,
   pageLimit: 80
@@ -1109,90 +1117,260 @@ function triggerDownload(blob, filename){
 }
 
 /* ============================================================================
- * 4. TÍCH HỢP TOOL PYTHON (download_ff_icons.py) — TỰ ĐỘNG CẬP NHẬT ICON & TÊN
+ * 4. TÍCH HỢP TOOL PYTHON — CHỈ LẤY 6 MỤC (SÚNG, ĐẦU, ÁO, QUẦN, GIÀY, MẶT NẠ)
  * ==========================================================================*/
-function mapTypeToCategory(typeLower){
-  if(/weapon|gun/.test(typeLower)) return 'Súng';
-  if(/mask|goggle|glass/.test(typeLower)) return 'Mặt nạ';
-  if(/head|helmet|hat|hair/.test(typeLower)) return 'Đầu';
-  if(/top|shirt|jacket|outfit|clothes/.test(typeLower)) return 'Áo';
-  if(/bottom|pant|short/.test(typeLower)) return 'Quần';
-  if(/shoe|boot|sneaker/.test(typeLower)) return 'Giày';
-  return 'Khác';
+function idbOpen(){
+  return new Promise((resolve, reject) => {
+    if(typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(FF_SYNC_CONFIG.idbName, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains(FF_SYNC_CONFIG.idbStore)){
+        db.createObjectStore(FF_SYNC_CONFIG.idbStore);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('IDB open error'));
+  });
+}
+async function idbGetCatalog(){
+  try{
+    const db = await idbOpen();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(FF_SYNC_CONFIG.idbStore, 'readonly');
+      const req = tx.objectStore(FF_SYNC_CONFIG.idbStore).get(FF_SYNC_CONFIG.idbKey);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }catch(_){ return null; }
+}
+async function idbSetCatalog(payload){
+  try{
+    const db = await idbOpen();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(FF_SYNC_CONFIG.idbStore, 'readwrite');
+      tx.objectStore(FF_SYNC_CONFIG.idbStore).put(payload, FF_SYNC_CONFIG.idbKey);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }catch(_){}
 }
 
-function isAllowedPythonRule(itemTypeStr, originalName){
-  const typeLower = String(itemTypeStr || '').toLowerCase();
-  const nameLower = String(originalName || '').toLowerCase();
+function isBlacklistedItem(typeStr, nameStr, subStr = ''){
+  const t = String(typeStr || '').toLowerCase();
+  const n = String(nameStr || '').toLowerCase();
+  const sub = String(subStr || '').toLowerCase();
   for(const bad of FF_SYNC_CONFIG.blacklistKeywords){
-    if(typeLower.includes(bad) || nameLower.includes(bad)) return false;
-  }
-  for(const ok of FF_SYNC_CONFIG.whitelistTypes){
-    if(typeLower === ok || typeLower.includes('_' + ok) || typeLower.includes(ok + '_')) return true;
+    if(t.includes(bad) || sub.includes(bad) || n.includes(bad)) return true;
   }
   return false;
+}
+
+function mapAllowedCategory(typeLower, nameLower = '', subLower = ''){
+  if(isBlacklistedItem(typeLower, nameLower, subLower)) return null;
+  const s = `${typeLower} ${subLower}`.toLowerCase();
+  const n = String(nameLower || '').toLowerCase();
+
+  // 1. Súng
+  if(/weapon|gun|rifle|smg|shotgun|sniper|pistol|launcher|melee|fist|katana|pan|bat|scythe|machete|grenade|gloo|armory/.test(s)) return 'Súng';
+  // 2. Mặt nạ
+  if(/mask|facepaint|face_paint|face|goggle|glass|eyewear|beard|makeup/.test(s)) return 'Mặt nạ';
+  // 3. Đầu
+  if(/head|helmet|hat|hair|headwear|cap|crown|hood/.test(s)) return 'Đầu';
+  // 4. Áo (giữ cả outfit/clothes như trong download_ff_icons.py)
+  if(/top|shirt|jacket|upper|coat|hoodie|vest|sweater|jersey|torso|outfit|clothes/.test(s)) return 'Áo';
+  // 5. Quần
+  if(/bottom|pant|short|lower|trouser|skirt|jean/.test(s)) return 'Quần';
+  // 6. Giày
+  if(/shoe|boot|sneaker|foot|footwear|sandal/.test(s)) return 'Giày';
+
+  // Fallback theo từ khóa tên khi trường type bị ghi chung chung
+  if(/\b(ak47|m1014|mp40|scar|awm|m1887|groza|ump|xm8|famas|m4a1|m60|thompson|vector|desert eagle|glock|katana|gloo wall)\b/.test(n)) return 'Súng';
+  if(/\b(mask|glasses|goggles|facepaint|bandana)\b/.test(n)) return 'Mặt nạ';
+  if(/\b(hair|hat|helmet|cap|head|crown|beanie)\b/.test(n)) return 'Đầu';
+  if(/\b(shirt|jacket|hoodie|top|coat|vest|jersey|t-shirt|tee|sweater)\b/.test(n)) return 'Áo';
+  if(/\b(pants|pant|shorts|short|jeans|trousers|skirt|bottom)\b/.test(n)) return 'Quần';
+  if(/\b(shoes|shoe|boots|boot|sneakers|sandals|slippers)\b/.test(n)) return 'Giày';
+
+  return null; // Bỏ qua tất cả các loại khác
+}
+
+function extractItemsArray(raw){
+  if(Array.isArray(raw)) return raw;
+  if(raw && typeof raw === 'object'){
+    for(const k of ['items','data','result','list','records']){
+      if(Array.isArray(raw[k])) return raw[k];
+    }
+    const vals = Object.values(raw);
+    if(vals.length && typeof vals[0] === 'object') return vals;
+  }
+  return [];
+}
+
+function normalizeRawCatalog(rawData){
+  const arr = extractItemsArray(rawData);
+  const parsed = [];
+  const seen = new Set();
+  for(const it of arr){
+    if(!it || typeof it !== 'object') continue;
+    const id = it['2'] ?? it.id ?? it.itemID ?? it.itemId ?? it.ID ?? it.Id;
+    const name = it['3'] ?? it.name ?? it.Name ?? it.title ?? it.description ?? it.original_name;
+    const rawType = it['6'] ?? it.type ?? it.itemType ?? it.category ?? it.Type ?? 'other';
+    const rawSub = it['7'] ?? it.subType ?? it.collectionType ?? it.slot ?? '';
+    if(!id || !name) continue;
+    const sid = String(id).trim();
+    const sname = String(name).trim();
+    if(!sid || !sname || seen.has(sid)) continue;
+    const typeStr = String(rawType).replace(/\s+/g, '_').toLowerCase();
+    const subStr = String(rawSub).replace(/\s+/g, '_').toLowerCase();
+    const preCat = (it.cat && CAT_COLORS[it.cat] && !isBlacklistedItem(typeStr, sname, subStr)) ? it.cat : null;
+    const cat = preCat || mapAllowedCategory(typeStr, sname, subStr);
+    if(!cat) continue;
+    seen.add(sid);
+    parsed.push({
+      id: sid,
+      type: typeStr,
+      cat,
+      name: sname,
+      img: it.img || FF_SYNC_CONFIG.cdnImageUrl(sid)
+    });
+  }
+  parsed.sort((a,b) => a.name.localeCompare(b.name, 'vi'));
+  return parsed;
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 15000){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try{
+    const r = await fetch(url, { method:'GET', cache:'no-store', signal: ctrl.signal });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const text = await r.text();
+    if(!text || text.trim().startsWith('<')) throw new Error('Server trả về HTML thay vì JSON');
+    return JSON.parse(text);
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+async function fetchRawItemsMultiSource(){
+  const attempts = [];
+  const candidates = [];
+  if(FF_SYNC_CONFIG.localJsonUrl){
+    candidates.push({ label: 'ff_items.json (Repo)', url: FF_SYNC_CONFIG.localJsonUrl + '?t=' + Math.floor(Date.now()/60000), timeout: 10000 });
+  }
+  if(FF_SYNC_CONFIG.workerItemsEndpoint){
+    candidates.push({ label: 'Cloudflare Worker', url: FF_SYNC_CONFIG.workerItemsEndpoint, timeout: 15000 });
+  }
+  candidates.push({ label: 'API trực tiếp', url: FF_SYNC_CONFIG.itemsApiUrl, timeout: 12000 });
+  FF_SYNC_CONFIG.corsProxies.forEach((mk, idx) => {
+    candidates.push({ label: `CORS Proxy #${idx + 1}`, url: mk(FF_SYNC_CONFIG.itemsApiUrl), timeout: 18000 });
+  });
+
+  for(const cand of candidates){
+    try{
+      const data = await fetchJsonWithTimeout(cand.url, cand.timeout);
+      const parsed = normalizeRawCatalog(data);
+      if(parsed.length > 0){
+        return { items: parsed, source: cand.label };
+      }
+      attempts.push(`${cand.label}: 0 vật phẩm thuộc 6 mục`);
+    }catch(e){
+      attempts.push(`${cand.label}: ${e && e.name === 'AbortError' ? 'Timeout' : (e.message || e)}`);
+    }
+  }
+  throw new Error(attempts.join(' | '));
+}
+
+function parseCsvTextToItems(csvText){
+  const lines = String(csvText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+  if(lines.length < 2) throw new Error('File CSV không có dữ liệu');
+  const raw = [];
+  for(let i = 1; i < lines.length; i++){
+    const line = lines[i];
+    const cols = [];
+    let cur = '', inQ = false;
+    for(let j = 0; j < line.length; j++){
+      const ch = line[j];
+      if(ch === '"'){
+        if(inQ && line[j+1] === '"'){ cur += '"'; j++; }
+        else inQ = !inQ;
+      } else if(ch === ',' && !inQ){
+        cols.push(cur.trim()); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur.trim());
+    if(cols.length >= 3 && cols[0] && cols[2]){
+      raw.push({ '2': cols[0], '6': cols[1] || 'other', '3': cols[2] });
+    }
+  }
+  const parsed = normalizeRawCatalog(raw);
+  if(!parsed.length) throw new Error('Không đọc được dòng vật phẩm hợp lệ từ CSV');
+  return parsed;
+}
+
+async function importLocalCatalogFile(file){
+  if(!file) return;
+  try{
+    const text = await file.text();
+    let parsed = [];
+    if(/\.csv$/i.test(file.name) || (!text.trim().startsWith('[') && !text.trim().startsWith('{'))){
+      parsed = parseCsvTextToItems(text);
+    } else {
+      parsed = normalizeRawCatalog(JSON.parse(text));
+    }
+    if(!parsed.length) throw new Error('File không chứa vật phẩm thuộc 6 mục');
+    st.items = parsed;
+    st.syncTime = Date.now();
+    st.syncSource = 'Nhập thủ công (' + file.name + ')';
+    st.syncError = '';
+    st.syncMsg = `Đã nạp ${parsed.length.toLocaleString('vi-VN')} vật phẩm (6 mục) từ ${file.name}`;
+    await idbSetCatalog({ ts: st.syncTime, source: st.syncSource, items: parsed });
+    toast(`✅ Đã nạp ${parsed.length.toLocaleString('vi-VN')} vật phẩm!`);
+    if(st.step === 2) renderStep2();
+  }catch(e){
+    toast('Lỗi đọc file: ' + (e.message || e));
+  }
 }
 
 async function syncFFItems(force = false){
   if(st.syncLoading) return;
   if(!force){
-    try{
-      const cached = JSON.parse(localStorage.getItem(FF_SYNC_CONFIG.cacheKey) || 'null');
-      if(cached && Array.isArray(cached.items) && cached.items.length && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
-        st.items = cached.items;
-        st.syncTime = cached.ts;
-        st.syncMsg = `Đã tải ${st.items.length} vật phẩm từ bộ nhớ đệm`;
-        if(st.step === 2) renderStep2();
-        return;
-      }
-    }catch(_){}
+    const cached = await idbGetCatalog();
+    if(cached && Array.isArray(cached.items) && cached.items.length > 12 && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
+      st.items = cached.items;
+      st.syncTime = cached.ts;
+      st.syncSource = cached.source || 'Cache IndexedDB';
+      st.syncError = '';
+      st.syncMsg = `Đã tải ${st.items.length.toLocaleString('vi-VN')} vật phẩm (6 mục • ${st.syncSource})`;
+      if(st.step === 2) renderStep2();
+      return;
+    }
   }
 
   st.syncLoading = true;
-  st.syncMsg = 'Đang đồng bộ danh sách icon & tên Free Fire...';
+  st.syncMsg = 'Đang đồng bộ full 6 mục (Súng, Đầu, Áo, Quần, Giày, Mặt nạ)...';
+  st.syncError = '';
   if(st.step === 2) renderStep2();
 
   try{
-    const r = await fetch(FF_SYNC_CONFIG.itemsApiUrl, { method:'GET', mode:'cors' });
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    const allItems = await r.json();
-    if(!Array.isArray(allItems)) throw new Error('Dữ liệu API không phải mảng');
-
-    const parsed = [];
-    const seen = new Set();
-    for(const it of allItems){
-      const id = it && it['2'];
-      const name = it && it['3'];
-      const rawType = (it && it['6']) || 'other';
-      if(!id || !name) continue;
-      const typeStr = String(rawType).replace(/\s+/g, '_').toLowerCase();
-      if(!isAllowedPythonRule(typeStr, name)) continue;
-      const sid = String(id);
-      if(seen.has(sid)) continue;
-      seen.add(sid);
-      parsed.push({
-        id: sid,
-        type: typeStr,
-        cat: mapTypeToCategory(typeStr),
-        name: String(name).trim(),
-        img: FF_SYNC_CONFIG.cdnImageUrl(sid)
-      });
-    }
-
-    if(!parsed.length) throw new Error('Không lọc được vật phẩm hợp lệ');
-    parsed.sort((a,b) => a.name.localeCompare(b.name, 'vi'));
-    st.items = parsed;
+    const { items, source } = await fetchRawItemsMultiSource();
+    st.items = items;
     st.syncTime = Date.now();
-    st.syncMsg = `Đã cập nhật ${parsed.length} vật phẩm từ API Free Fire`;
-    try{
-      localStorage.setItem(FF_SYNC_CONFIG.cacheKey, JSON.stringify({ ts: st.syncTime, items: parsed.slice(0, 2500) }));
-    }catch(_){}
-    if(force) toast(`✅ Đã cập nhật ${parsed.length} icon & tên Free Fire`);
+    st.syncSource = source;
+    st.syncError = '';
+    st.syncMsg = `Đã cập nhật ${items.length.toLocaleString('vi-VN')} vật phẩm (6 mục • ${source})`;
+    await idbSetCatalog({ ts: st.syncTime, source, items });
+    if(force) toast(`✅ Đã tải ${items.length.toLocaleString('vi-VN')} icon & tên (6 mục)!`);
   }catch(e){
     if(!st.items.length){
       st.items = FALLBACK_ITEMS.map(x => ({ ...x, id: String(x.id), img: FF_SYNC_CONFIG.cdnImageUrl(x.id) }));
     }
-    st.syncMsg = `Dùng dữ liệu dự phòng (${st.items.length} mục) — lỗi API: ${e.message}`;
+    st.syncError = String(e && e.message || e);
+    st.syncMsg = `Chỉ tải được dữ liệu dự phòng (${st.items.length} mục) — bấm Cập nhật hoặc thêm ff_items.json`;
+    if(force) toast('⚠️ Không kết nối được API từ trình duyệt — xem chi tiết lỗi ở thanh đồng bộ');
   }finally{
     st.syncLoading = false;
     if(st.step === 2) renderStep2();
@@ -1761,10 +1939,14 @@ function renderStep2(){
   const q = st.q.toLowerCase().trim();
   const filtered = st.items.filter(it =>
     (st.cat === 'Tất cả' || it.cat === st.cat) &&
-    (!q || it.name.toLowerCase().includes(q) || it.id.includes(q))
+    (!q || it.name.toLowerCase().includes(q) || it.id.includes(q) || String(it.type||'').includes(q))
   );
   const shown = filtered.slice(0, st.pageLimit);
   const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
+
+  const catCounts = {};
+  for(const it of st.items) catCounts[it.cat] = (catCounts[it.cat] || 0) + 1;
+  if(!CAT_ORDER.includes(st.cat)) st.cat = 'Tất cả';
 
   $('#app').innerHTML = `
     <div class="step1-top">
@@ -1774,11 +1956,15 @@ function renderStep2(){
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
     <div class="sync-bar">
-      <div>
+      <div style="flex:1;min-width:180px">
         <b>${esc(st.syncMsg)}</b>
-        <small>Nguồn Python tích hợp: starexx API + ShahGCreator CDN • Đường dẫn mod: ${esc(FF_PATH_CONFIG.buildTag)}</small>
+        <small>Chỉ lấy 6 mục: Súng, Đầu, Áo, Quần, Giày, Mặt nạ • Lưu toàn bộ vào IndexedDB</small>
+        ${st.syncError ? `<small style="color:#dc2626">Chi tiết: ${esc(st.syncError.slice(0, 220))}</small>` : ''}
       </div>
-      ${isAdminUser() ? `<button class="sync-btn" id="btnSync" ${st.syncLoading?'disabled':''}>${st.syncLoading?'Đang tải...':'🔄 Cập nhật'}</button>` : ''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="sync-btn" id="btnSync" ${st.syncLoading?'disabled':''}>${st.syncLoading?'Đang tải...':'🔄 Cập nhật'}</button>
+        ${isAdminUser() ? `<button class="sync-btn" id="btnImportCat" style="background:#0284c7">📂 Nhập JSON/CSV</button><input type="file" id="inpImportCat" accept=".json,.csv,application/json,text/csv" class="hide">` : ''}
+      </div>
     </div>
     <div class="search-wrap">
       <span>🔍</span>
@@ -1787,8 +1973,8 @@ function renderStep2(){
     </div>
     <div class="cats">
       ${CAT_ORDER.map(c => {
-        const cnt = c === 'Tất cả' ? st.items.length : st.items.filter(x => x.cat === c).length;
-        return `<button class="cat ${st.cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)} (${cnt})</button>`;
+        const cnt = c === 'Tất cả' ? st.items.length : (catCounts[c] || 0);
+        return `<button class="cat ${st.cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)} (${cnt.toLocaleString('vi-VN')})</button>`;
       }).join('')}
     </div>
     <div class="grid" id="grid">
@@ -1805,14 +1991,22 @@ function renderStep2(){
           <div class="nm">${esc(it.name)}</div>
           <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${esc(it.cat)}</div>
         </div>`;
-      }).join('')}
+      }).join('') || '<div class="card" style="grid-column:1/-1;text-align:center"><p class="sub" style="margin:0">Không có vật phẩm nào trong mục này.</p></div>'}
     </div>
-    ${filtered.length > shown.length ? `<button class="cta" id="btnMore" style="margin-top:14px">Xem thêm (${filtered.length - shown.length} vật phẩm)</button>` : ''}
+    ${filtered.length > shown.length ? `<button class="cta" id="btnMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} vật phẩm)</button>` : ''}
   `;
 
   $('#btnBack').onclick = renderStep1;
   $('#btnClr').onclick = () => { st.selected.clear(); renderStep2(); };
-  if($('#btnSync')) $('#btnSync').onclick = () => syncFFItems(true);
+  $('#btnSync').onclick = () => syncFFItems(true);
+  if($('#btnImportCat')){
+    $('#btnImportCat').onclick = () => $('#inpImportCat').click();
+    $('#inpImportCat').onchange = e => {
+      const f = e.target.files && e.target.files[0];
+      if(f) importLocalCatalogFile(f);
+      e.target.value = '';
+    };
+  }
   $('#qInp').oninput = e => { st.q = e.target.value; st.pageLimit = 80; renderStep2(); };
   if($('#qClr')) $('#qClr').onclick = () => { st.q = ''; renderStep2(); };
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { st.cat = b.dataset.cat; st.pageLimit = 80; renderStep2(); });
@@ -1825,7 +2019,7 @@ function renderStep2(){
     }
     renderStep2();
   });
-  if($('#btnMore')) $('#btnMore').onclick = () => { st.pageLimit += 80; renderStep2(); };
+  if($('#btnMore')) $('#btnMore').onclick = () => { st.pageLimit += 120; renderStep2(); };
 
   const cnt = st.selected.size;
   const previewNames = [...st.selected.values()].slice(0,3).map(x => x.name).join(', ');
