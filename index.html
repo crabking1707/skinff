@@ -301,7 +301,7 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
 'use strict';
 
 /* ============================================================================
- * 1. CẤU HÌNH TẬP TRUNG (GIỮ NGUYÊN FIREBASE, TÀI KHOẢN ADMIN & LIÊN HỆ V85)
+ * 1. CẤU HÌNH TẬP TRUNG — DỰ ÁN MODSKIN FF (ĐỘC LẬP)
  * ==========================================================================*/
 const firebaseConfig = {
   apiKey: "AIzaSyBArjH7kEzp65ClQ58_-dpNLyt3oSq8CB4",
@@ -315,7 +315,7 @@ const firebaseConfig = {
 
 // Tài khoản Admin (xác thực qua Firebase Auth của dự án modskinff-2cb52)
 const ADMIN_EMAIL = "baohieudeptrai.2009@gmail.com";
-// Giữ nguyên nút liên hệ ad & báo lỗi từ v85
+// Liên hệ nạp điểm & báo lỗi
 const CONTACT_URL = "https://t.me/hieu_gamer";
 const FREE_PER_DAY = 4;
 const MIN_WAIT_SEC = 15;
@@ -453,7 +453,7 @@ function shortenerFor(used, mode='main'){
 }
 
 /* ============================================================================
- * 3. SHA-256 & ĐÓNG GÓI .3105 (SCHEMA V9 NGUYÊN BẢN TỪ V85, CÓ FALLBACK PURE-JS)
+ * 3. SHA-256 & ĐÓNG GÓI .3105 (SCHEMA V9, HỖ TRỢ FALLBACK PURE-JS)
  * ==========================================================================*/
 function sha256Sync(u8){
   const K=new Uint32Array([
@@ -1222,7 +1222,7 @@ if(/^[A-Z0-9]{5}$/.test(claimParam)){
 }
 
 /* ============================================================================
- * 6. KẾT NỐI FIREBASE (AUTH + FIRESTORE — DÙNG CHUNG TÀI KHOẢN & ADMIN V85)
+ * 6. KẾT NỐI FIREBASE (AUTH + FIRESTORE — DỰ ÁN RIÊNG modskinff-2cb52)
  * ==========================================================================*/
 const V = "10.12.2";
 const fbUrl = m => `https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
@@ -1233,8 +1233,8 @@ const app = initializeApp(firebaseConfig);
 const auth = A.getAuth(app);
 const db = F.getFirestore(app);
 const userRef = uid => F.doc(db, 'users', uid);
-const cfgRef = F.doc(db, 'config_ff', 'settings');
-const histRef = F.doc(db, 'config_ff', 'admin_history');
+const cfgRef = F.doc(db, 'config', 'settings');
+const histRef = F.doc(db, 'config', 'admin_history');
 
 const viaMsg = e => ({
   'auth/email-already-in-use': 'Email đã được đăng ký',
@@ -1359,7 +1359,7 @@ function authView(mode='login'){
 }
 
 /* ============================================================================
- * 8. CƠ CHẾ LẤY ĐIỂM (LIÊN HỆ AD Y NGUYÊN V85 + KHUNG API TOKEN CẬP NHẬT SAU)
+ * 8. CƠ CHẾ LẤY ĐIỂM (LIÊN HỆ AD + KHUNG API TOKEN CẬP NHẬT SAU)
  * ==========================================================================*/
 const getPend = () => {
   try{
