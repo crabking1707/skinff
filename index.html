@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MODSKIN FF - PREMIUM | Make by Hiếu gamer</title>
+<style>
+:root{
+  --ink:#0f172a;--mut:#64748b;--card:#ffffff;--cy:#22d3ee;
+  --bg1:#dff5ff;--bg2:#f3e8ff;--bg3:#e0f7fa;
+  --accent:#7c3aed;--ok:#10b981;--err:#dc2626;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%) fixed;
+  min-height:100vh;padding-bottom:135px;
+}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font:inherit}
+.hide{display:none!important}
+
+/* HEADER chuẩn giao diện mẫu */
+header{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(180deg,rgba(218,248,255,.94),rgba(255,255,255,.88));
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(203,213,225,.75);
+}
+.logo{
+  width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;
+  background:#fff;border:2.5px solid #fff;
+  box-shadow:0 4px 14px rgba(15,23,42,.12);
+  display:grid;place-items:center;
+}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:15px;line-height:1.15;letter-spacing:.2px}
+.brand small{display:block;color:#475569;font-weight:800;font-size:11px;letter-spacing:.8px;text-transform:uppercase;margin-top:2px}
+.credit{
+  display:flex;align-items:center;gap:4px;
+  background:#fff;border:1.5px solid #e2e8f0;
+  border-radius:999px;padding:3px 4px 3px 8px;
+  box-shadow:0 6px 18px rgba(15,23,42,.08);font-weight:900;
+}
+.credit .n{
+  font-size:17px;min-width:24px;text-align:center;padding:2px 6px;border-radius:10px;cursor:pointer;
+}
+.credit .n.adm{background:#fef08a;outline:2px dashed #eab308}
+.credit .plus{
+  width:28px;height:28px;border-radius:50%;background:#111827;color:#fff;
+  font-size:18px;font-weight:800;display:grid;place-items:center;line-height:1;
+}
+.credit.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.avatar,.stepn{
+  width:34px;height:34px;border-radius:50%;background:#111827;color:#fff;
+  font-weight:900;font-size:14px;display:grid;place-items:center;flex:none;
+  box-shadow:0 4px 12px rgba(15,23,42,.18);
+}
+
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{
+  background:rgba(255,255,255,.94);border-radius:24px;padding:16px;
+  box-shadow:0 8px 26px rgba(15,23,42,.06);margin-bottom:14px;
+}
+h1{font-size:26px;margin:10px 0 6px;letter-spacing:-.4px}
+h2{margin:0 0 8px;font-size:20px}
+p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
+
+.step1-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;background:#fff;
+  border:1px solid #e2e8f0;border-radius:99px;padding:7px 12px;
+  font-weight:800;font-size:12.5px;text-decoration:none;color:var(--ink);
+  box-shadow:0 3px 10px rgba(15,23,42,.04);
+}
+.pill.bug{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+.pill.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* Device cards */
+.dev{
+  display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;
+  background:#fff;border:2.5px solid transparent;border-radius:22px;padding:16px;
+  margin-bottom:12px;box-shadow:0 8px 22px rgba(15,23,42,.06);transition:.16s;
+}
+.dev:hover{transform:translateY(-2px);border-color:#c4b5fd}
+.dev.locked{opacity:.72;border-color:#fca5a5;background:#fff5f5}
+.dev .ic{font-size:38px;line-height:1;flex:none}
+.dev h3{margin:0 0 4px;font-size:18px}
+.dev p{margin:0 0 8px;color:var(--mut);font-size:13px;line-height:1.4}
+.tag{
+  display:inline-block;font-size:11px;font-weight:800;padding:4px 9px;
+  border-radius:99px;background:#0f172a;color:#fff;margin-right:6px;
+}
+.tag.l{background:#ede9fe;color:#6d28d9}
+.tag.ok{background:#dcfce7;color:#15803d}
+.tag.err{background:#fee2e2;color:#b91c1c}
+
+/* Search & Category filter */
+.search-wrap{
+  display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;
+  padding:0 12px;border:1.5px solid #e2e8f0;margin-bottom:10px;
+  box-shadow:0 4px 14px rgba(15,23,42,.04);
+}
+.search-wrap input{flex:1;border:0;outline:0;padding:11px 4px;font-size:14px;background:transparent}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{
+  white-space:nowrap;background:#fff;border:1px solid #e2e8f0;border-radius:99px;
+  padding:7px 13px;font-weight:800;font-size:12.5px;color:#334155;
+}
+.cat.active{background:#0f172a;color:#fff;border-color:#0f172a}
+
+/* Sync status bar */
+.sync-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:rgba(255,255,255,.88);border:1px solid #e2e8f0;border-radius:16px;
+  padding:9px 12px;margin-bottom:12px;font-size:12px;
+}
+.sync-bar small{display:block;color:var(--mut);margin-top:2px}
+.sync-btn{
+  background:#0f172a;color:#fff;padding:7px 12px;border-radius:99px;font-weight:800;font-size:12px;
+}
+.sync-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* GRID 4 CỘT chuẩn ảnh mẫu */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+.hcard{
+  background:#fff;border-radius:20px;padding:8px 6px 10px;text-align:center;
+  border:2.5px solid transparent;box-shadow:0 6px 18px rgba(15,23,42,.06);
+  position:relative;cursor:pointer;transition:.14s;user-select:none;
+}
+.hcard:active{transform:scale(.97)}
+.hcard.sel{
+  border-color:#22c55e;background:#f0fdf4;
+  box-shadow:0 0 0 3px rgba(34,197,94,.2),0 8px 20px rgba(34,197,94,.2);
+}
+.hcard .chk{
+  position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;
+  background:#22c55e;color:#fff;font-size:12px;font-weight:900;
+  display:none;place-items:center;z-index:2;
+}
+.hcard.sel .chk{display:grid}
+.hcard .thumb{
+  width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+  background:linear-gradient(135deg,#f1f5f9,#e2e8f0);
+  display:grid;place-items:center;margin-bottom:7px;
+}
+.hcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.hcard .thumb .fb-ic{font-size:28px}
+.hcard .nm{
+  font-weight:800;font-size:12px;line-height:1.25;color:#0f172a;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:30px;padding:0 2px;
+}
+.hcard .rl{
+  margin-top:4px;font-size:11px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+}
+
+/* FLOATING BOTTOM BAR chuẩn ảnh mẫu */
+#barwrap{
+  position:fixed;left:0;right:0;bottom:0;z-index:25;
+  padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));
+  pointer-events:none;
+}
+.bar{
+  max-width:720px;margin:0 auto;pointer-events:auto;
+  display:flex;align-items:center;gap:12px;
+  background:rgba(51,65,85,.78);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1.5px solid rgba(255,255,255,.32);
+  border-radius:999px;padding:10px 12px 10px 14px;
+  color:#fff;box-shadow:0 16px 36px rgba(15,23,42,.28);
+}
+.bar .cnt{
+  width:38px;height:38px;border-radius:50%;background:#0f172a;color:#fff;
+  font-weight:900;font-size:15px;display:grid;place-items:center;flex:none;
+}
+.bar .info{flex:1;min-width:0}
+.bar .info b{display:block;font-size:14px}
+.bar .info small{display:block;font-size:11.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .go{
+  background:rgba(15,23,42,.55);border:1.5px solid rgba(255,255,255,.55);
+  color:#fff;padding:11px 18px;border-radius:999px;font-weight:900;font-size:14px;flex:none;
+}
+.bar .go:disabled{opacity:.45;cursor:not-allowed}
+
+/* FORMS & BUTTONS */
+.cta{
+  width:100%;padding:13px 16px;border-radius:16px;font-weight:900;font-size:15px;
+  background:linear-gradient(135deg,#0f172a,#334155);color:#fff;
+  display:block;text-align:center;text-decoration:none;
+}
+.cta:disabled{opacity:.5;cursor:not-allowed}
+.cta.pri{background:linear-gradient(135deg,#0284c7,#7c3aed)}
+.cta.ok{background:linear-gradient(135deg,#059669,#10b981)}
+.box input,.box textarea,.box select{
+  width:100%;padding:11px 13px;border-radius:13px;border:1.5px solid #cbd5e1;
+  margin-bottom:10px;background:#fff;color:#0f172a;outline:none;
+}
+.box input:focus,.box textarea:focus{border-color:#7c3aed}
+.err{color:var(--err);font-size:12.5px;font-weight:700;margin:4px 0 8px}
+.link{color:#2563eb;font-weight:800;font-size:13px;text-decoration:underline}
+.big{
+  font-size:34px;font-weight:900;letter-spacing:8px;margin:16px 0;padding:14px;
+  border-radius:16px;background:#f1f5f9;color:#0f172a;user-select:all;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.box{
+  position:relative;background:#fff;border-radius:24px;padding:20px;
+  width:100%;max-width:460px;max-height:88vh;overflow-y:auto;
+  box-shadow:0 20px 50px rgba(15,23,42,.28);
+}
+.box .x{
+  position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;
+  background:#f1f5f9;font-weight:900;display:grid;place-items:center;
+}
+
+/* TOPUP & ADMIN BOX */
+.offer{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-radius:16px;margin-bottom:9px;text-align:left;
+  text-decoration:none;color:var(--ink);border:1.5px solid #e2e8f0;background:#f8fafc;
+}
+.offer.free{background:linear-gradient(135deg,#ecfeff,#ede9fe);border-color:#c4b5fd}
+.offer.free.sub{background:linear-gradient(135deg,#f0fdf4,#e0f2fe);border-color:#86efac}
+.offer small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.offer .rm{background:#0f172a;color:#fff;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;flex:none}
+.offer.paid .soon.ct{background:#16a34a;color:#fff;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800}
+.offer:disabled{opacity:.5;cursor:not-allowed}
+.admbox{margin-top:14px;padding:12px;border-radius:16px;background:#fefce8;border:1.5px dashed #eab308}
+.admbox h4{margin:0 0 8px;font-size:12px;letter-spacing:.6px;color:#854d0e}
+.admbox .swap,.admbox .lksub{
+  width:100%;padding:9px 10px;border-radius:11px;background:#0f172a;color:#fff;
+  font-weight:800;font-size:12px;margin-bottom:8px;
+}
+.admbox .lksub.on{background:#dc2626}
+.r2{display:flex;gap:8px}
+.r2 input{flex:1;margin:0}
+.r2 .go2{background:#16a34a;color:#fff;padding:0 14px;border-radius:12px;font-weight:800;font-size:13px;flex:none}
+.step{background:#f8fafc;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px;line-height:1.45}
+.lnk{display:block;text-align:center;background:#2563eb;color:#fff;padding:11px;border-radius:13px;font-weight:800;text-decoration:none;margin-bottom:10px}
+.code{text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;text-transform:uppercase}
+
+/* ADMIN USER ROWS */
+.urow{
+  display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:12.5px;
+}
+.urow>div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.urow input{width:68px;margin:0;padding:6px 8px;text-align:center;font-weight:800}
+.urow .sv{background:#0f172a;color:#fff;padding:7px 10px;border-radius:10px;font-weight:800;margin:0}
+
+.notice-banner{
+  background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1.5px solid #fdba74;
+  border-radius:18px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#9a3412;
+  line-height:1.45;
+}
+#toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;
+  background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;
+  font-weight:800;font-size:13px;max-width:92vw;text-align:center;
+  box-shadow:0 12px 28px rgba(15,23,42,.26);display:none;
+}
+</style>
+</head>
+<body>
+
+<header id="hd" class="hide">
+  <div class="logo"><img src="data:image/webp;base64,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" alt="Logo"></div>
+  <div class="brand">
+    <b>MODSKIN FF - PREMIUM</b>
+    <small>MAKE BY HIẾU GAMER</small>
+  </div>
+  <div class="credit" id="credit">
+    <span class="n" id="cn" title="Admin bấm vào số để sửa điểm">0</span>
+    <button class="plus" id="cplus" aria-label="Nạp điểm">+</button>
+  </div>
+  <button class="avatar" id="av" title="Tài khoản &amp; Admin">?</button>
+  <span class="stepn" id="stepn">1</span>
+</header>
+
+<main id="app"></main>
+<div id="barwrap"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script type="module">
+'use strict';
+
+/* ============================================================================
+ * 1. CẤU HÌNH TẬP TRUNG (GIỮ NGUYÊN FIREBASE, TÀI KHOẢN ADMIN & LIÊN HỆ V85)
+ * ==========================================================================*/
+const firebaseConfig = {
+  apiKey: "AIzaSyDMjqZzC185GkyxCJZwdTe0quEII9hyG60",
+  authDomain: "modskin-fc16a.firebaseapp.com",
+  projectId: "modskin-fc16a",
+  storageBucket: "modskin-fc16a.firebasestorage.app",
+  messagingSenderId: "812019824135",
+  appId: "1:812019824135:web:e21a898a8a6ae654889ca2",
+  measurementId: "G-NDC129VDH8"
+};
+
+// Giữ nguyên tài khoản Admin (mật khẩu xác thực trực tiếp qua Firebase Auth của modskin-fc16a)
+const ADMIN_EMAIL = "baohieudeptrai.2009@gmail.com";
+// Giữ nguyên nút liên hệ ad & báo lỗi từ v85
+const CONTACT_URL = "https://t.me/hieu_gamer";
+const FREE_PER_DAY = 4;
+const MIN_WAIT_SEC = 15;
+const PENDING_TTL = 30 * 60 * 1000;
+
+// CẤU HÌNH API LẤY ĐIỂM (CẬP NHẬT SAU KHI ĐƯA LÊN CLOUDFLARE WORKER / CÓ TOKEN)
+const SHORTENER_CONFIG = {
+  workerEndpoint: "", // Ví dụ khi triển khai Cloudflare Pages + Worker: "/api/shorten"
+  laymaToken: "",     // TODO: Cập nhật LAYMA_TOKEN sau
+  link4mToken: ""     // TODO: Cập nhật LINK4M_TOKEN sau
+};
+
+// CẤU HÌNH ĐƯỜNG DẪN ĐÓNG GÓI FREE FIRE & .3105 (CẬP NHẬT ĐƯỜNG DẪN THẬT SAU)
+const FF_PATH_CONFIG = {
+  buildTag: "TBD_UPDATE_LATER",
+  iosBundleId: "com.dts.freefireth", // Đổi sang com.dts.freefiremax nếu làm bản FF MAX
+  iosBasePath: "Documents/TBD_FF_IOS_PATH/",
+  androidBasePath: "Android/data/com.dts.freefireth/files/TBD_FF_ANDROID_PATH/",
+  author3105: "hiếu gamer"
+};
+
+// CẤU HÌNH TỰ ĐỘNG CẬP NHẬT ICON & TÊN (CHUYỂN NGUYÊN LOGIC TỪ download_ff_icons.py)
+const FF_SYNC_CONFIG = {
+  itemsApiUrl: "https://starexx.vercel.app/api/data/items",
+  cdnImageUrl: id => `https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${id}.png`,
+  cacheKey: "ff_items_cache_v1",
+  cacheTtlMs: 12 * 3600 * 1000,
+  blacklistKeywords: ['box','crate','loot','character','pet','vehicle','parachute','bundle'],
+  whitelistTypes: [
+    'weapon','weapon_skin','gun',
+    'head','helmet','hat','hair',
+    'top','shirt','jacket','outfit','clothes',
+    'bottom','pant','pants','short',
+    'shoe','shoes','boot','sneaker',
+    'mask','goggles','glasses'
+  ]
+};
+
+const CAT_COLORS = {
+  "Súng":   "#ef4444",
+  "Đầu":    "#7c3aed",
+  "Áo":     "#0ea5e9",
+  "Quần":   "#10b981",
+  "Giày":   "#f59e0b",
+  "Mặt nạ": "#0f172a"
+};
+const CAT_ORDER = ["Tất cả","Súng","Đầu","Áo","Quần","Giày","Mặt nạ"];
+
+const FALLBACK_ITEMS = [
+  {id:"907100001",cat:"Súng",type:"weapon_skin",name:"AK47 Rồng Lửa",emoji:"🔫"},
+  {id:"907100002",cat:"Súng",type:"weapon_skin",name:"M1014 Quỷ Đỏ",emoji:"💥"},
+  {id:"907100003",cat:"Súng",type:"weapon_skin",name:"MP40 Mãng Xà",emoji:"⚡"},
+  {id:"907100004",cat:"Súng",type:"weapon_skin",name:"Scar Cá Mập Đen",emoji:"🔵"},
+  {id:"211000001",cat:"Đầu",type:"head",name:"Mũ Quỷ Đỏ",emoji:"👹"},
+  {id:"211000002",cat:"Đầu",type:"hair",name:"Tóc Bạch Kim",emoji:"💇"},
+  {id:"203000001",cat:"Áo",type:"top",name:"Áo Hoodie Lửa",emoji:"🔥"},
+  {id:"203000002",cat:"Áo",type:"jacket",name:"Áo Sát Thủ Bóng Đêm",emoji:"🥷"},
+  {id:"204000001",cat:"Quần",type:"bottom",name:"Quần Jean Rách",emoji:"👖"},
+  {id:"204000002",cat:"Quần",type:"pants",name:"Quần Jogger Neon",emoji:"🏃"},
+  {id:"205000001",cat:"Giày",type:"shoes",name:"Giày Sneaker Lửa",emoji:"👟"},
+  {id:"211000010",cat:"Mặt nạ",type:"mask",name:"Mặt Nạ Quỷ Oni",emoji:"👺"}
+];
+
+/* ============================================================================
+ * 2. TIỆN ÍCH CHUNG & TRẠNG THÁI
+ * ==========================================================================*/
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const dayNow = () => Math.floor((Date.now() + 7*3600000) / 86400000);
+const vnDayKey = () => new Date(Date.now() + 7*3600000).toISOString().slice(0,10);
+const freeUsed = u => (u && u.freeDay === dayNow()) ? (u.freeCount || 0) : 0;
+const rndCode = () => {
+  const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const a = crypto.getRandomValues(new Uint8Array(5));
+  return [...a].map(x => c[x % c.length]).join('');
+};
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+function modal(html){ $('#modal').innerHTML = html || ''; }
+function bar(html){ $('#barwrap').innerHTML = html ? `<div class="bar">${html}</div>` : ''; }
+
+const st = {
+  user: null,
+  landing: false,
+  step: 1,
+  device: 'ios',
+  cat: 'Tất cả',
+  q: '',
+  selected: new Map(),
+  items: [],
+  syncLoading: false,
+  syncMsg: 'Chưa đồng bộ',
+  syncTime: 0,
+  topup: false,
+  pageLimit: 80
+};
+
+let CFG = {
+  first: 'Layma',
+  maintenanceIos: false,
+  maintenanceAndroid: false,
+  lockSubLink: true,
+  lockSubDay: '',
+  notice: ''
+};
+
+function isAdminUser(){
+  return Boolean(st.user && st.user.admin === true && String(st.user.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
+}
+function isDeviceMaint(dev){
+  if(dev === 'ios') return !!CFG.maintenanceIos;
+  if(dev === 'android') return !!CFG.maintenanceAndroid;
+  return false;
+}
+function isDeviceLocked(dev){
+  if(dev === 'both') return !isAdminUser();
+  return !isAdminUser() && isDeviceMaint(dev);
+}
+function isSubLinkLocked(){
+  if(CFG.lockSubLink) return true;
+  return String(CFG.lockSubDay || '') !== vnDayKey();
+}
+function shortenOrder(){ return CFG.first === 'Link4M' ? ['Link4M','Layma'] : ['Layma','Link4M']; }
+function shortenOrderSub(){ return CFG.first === 'Link4M' ? ['Layma','Link4M'] : ['Link4M','Layma']; }
+function shortenerFor(used, mode='main'){
+  const arr = mode === 'sub' ? shortenOrderSub() : shortenOrder();
+  return arr[used < 2 ? 0 : 1];
+}
+
+/* ============================================================================
+ * 3. SHA-256 & ĐÓNG GÓI .3105 (SCHEMA V9 NGUYÊN BẢN TỪ V85, CÓ FALLBACK PURE-JS)
+ * ==========================================================================*/
+function sha256Sync(u8){
+  const K=new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  const rrot=(x,n)=>(x>>>n)|(x<<(32-n));
+  const len=u8.length, bitLenHi=Math.floor(len/536870912), bitLenLo=(len*8)>>>0;
+  const padLen=((len+9+63)&~63);
+  const buf=new Uint8Array(padLen); buf.set(u8,0); buf[len]=0x80;
+  const dv=new DataView(buf.buffer);
+  dv.setUint32(padLen-8,bitLenHi,false); dv.setUint32(padLen-4,bitLenLo,false);
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const W=new Uint32Array(64);
+  for(let off=0;off<padLen;off+=64){
+    for(let i=0;i<16;i++) W[i]=dv.getUint32(off+i*4,false);
+    for(let i=16;i<64;i++){
+      const s0=rrot(W[i-15],7)^rrot(W[i-15],18)^(W[i-15]>>>3);
+      const s1=rrot(W[i-2],17)^rrot(W[i-2],19)^(W[i-2]>>>10);
+      W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for(let i=0;i<64;i++){
+      const S1=rrot(e,6)^rrot(e,11)^rrot(e,25);
+      const ch=(e&f)^(~e&g);
+      const t1=(h+S1+ch+K[i]+W[i])>>>0;
+      const S0=rrot(a,2)^rrot(a,13)^rrot(a,22);
+      const maj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+maj)>>>0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+    h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  return [h0,h1,h2,h3,h4,h5,h6,h7].map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+
+const PATCH3105 = (function(){
+  const MAGIC = new Uint8Array([0x33,0x31,0x30,0x35,0x50,0x41,0x54,0x43,0x48,0x00]); // "3105PATCH\0"
+  const SCHEMA_VERSION = 9;
+  const APPLE_EPOCH = 978307200; // 2001-01-01T00:00:00Z
+  const ENC = new TextEncoder();
+
+  const SBOX = new Uint8Array([
+    0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+    0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+    0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+    0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+    0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+    0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+    0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+    0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+    0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+    0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+    0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+    0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+    0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+    0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+    0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+    0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+  ]);
+  const RCON = new Uint8Array([0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36]);
+  const R4 = new Uint32Array([
+    0x00000000,0x1c200000,0x38400000,0x24600000,0x70800000,0x6ca00000,0x48c00000,0x54e00000,
+    0xe1000000,0xfd200000,0xd9400000,0xc5600000,0x91800000,0x8da00000,0xa9c00000,0xb5e00000
+  ]);
+
+  function xtime(a){ return ((a << 1) ^ ((a & 0x80) ? 0x1b : 0)) & 0xff; }
+
+  function aes256ExpandKey(key){
+    const rk = new Uint8Array(240);
+    rk.set(key, 0);
+    for(let i=8; i<60; i++){
+      let t0 = rk[(i-1)*4], t1 = rk[(i-1)*4+1], t2 = rk[(i-1)*4+2], t3 = rk[(i-1)*4+3];
+      if((i & 7) === 0){
+        const nt0 = SBOX[t1] ^ RCON[(i >> 3) - 1];
+        const nt1 = SBOX[t2], nt2 = SBOX[t3], nt3 = SBOX[t0];
+        t0 = nt0; t1 = nt1; t2 = nt2; t3 = nt3;
+      } else if((i & 7) === 4){
+        t0 = SBOX[t0]; t1 = SBOX[t1]; t2 = SBOX[t2]; t3 = SBOX[t3];
+      }
+      const p = (i-8)*4, o = i*4;
+      rk[o] = rk[p] ^ t0; rk[o+1] = rk[p+1] ^ t1; rk[o+2] = rk[p+2] ^ t2; rk[o+3] = rk[p+3] ^ t3;
+    }
+    return rk;
+  }
+
+  const _aesS = new Uint8Array(16), _aesT = new Uint8Array(16);
+  function aes256EncBlock(inp, rk, out){
+    const s = _aesS, t = _aesT;
+    for(let i=0;i<16;i++) s[i] = inp[i] ^ rk[i];
+    for(let r=1; r<14; r++){
+      t[0]=SBOX[s[0]]; t[1]=SBOX[s[5]]; t[2]=SBOX[s[10]]; t[3]=SBOX[s[15]];
+      t[4]=SBOX[s[4]]; t[5]=SBOX[s[9]]; t[6]=SBOX[s[14]]; t[7]=SBOX[s[3]];
+      t[8]=SBOX[s[8]]; t[9]=SBOX[s[13]]; t[10]=SBOX[s[2]]; t[11]=SBOX[s[7]];
+      t[12]=SBOX[s[12]]; t[13]=SBOX[s[1]]; t[14]=SBOX[s[6]]; t[15]=SBOX[s[11]];
+      const off = r * 16;
+      for(let c=0; c<4; c++){
+        const i = c * 4;
+        const a0=t[i], a1=t[i+1], a2=t[i+2], a3=t[i+3];
+        const x = a0 ^ a1 ^ a2 ^ a3;
+        s[i]   = a0 ^ x ^ xtime(a0 ^ a1) ^ rk[off + i];
+        s[i+1] = a1 ^ x ^ xtime(a1 ^ a2) ^ rk[off + i + 1];
+        s[i+2] = a2 ^ x ^ xtime(a2 ^ a3) ^ rk[off + i + 2];
+        s[i+3] = a3 ^ x ^ xtime(a3 ^ a0) ^ rk[off + i + 3];
+      }
+    }
+    const off = 224;
+    out[0]=SBOX[s[0]]^rk[off];    out[1]=SBOX[s[5]]^rk[off+1];  out[2]=SBOX[s[10]]^rk[off+2]; out[3]=SBOX[s[15]]^rk[off+3];
+    out[4]=SBOX[s[4]]^rk[off+4];  out[5]=SBOX[s[9]]^rk[off+5];  out[6]=SBOX[s[14]]^rk[off+6]; out[7]=SBOX[s[3]]^rk[off+7];
+    out[8]=SBOX[s[8]]^rk[off+8];  out[9]=SBOX[s[13]]^rk[off+9]; out[10]=SBOX[s[2]]^rk[off+10]; out[11]=SBOX[s[7]]^rk[off+11];
+    out[12]=SBOX[s[12]]^rk[off+12]; out[13]=SBOX[s[1]]^rk[off+13]; out[14]=SBOX[s[6]]^rk[off+14]; out[15]=SBOX[s[11]]^rk[off+15];
+  }
+
+  function ghashBuildTable(H){
+    const dvH = new DataView(H.buffer, H.byteOffset, 16);
+    const M = new Uint32Array(64); // 16 * 4 uint32
+    M[32]=dvH.getUint32(0,false); M[33]=dvH.getUint32(4,false); M[34]=dvH.getUint32(8,false); M[35]=dvH.getUint32(12,false);
+    function mulX(srcIdx, dstIdx){
+      let a0=M[srcIdx], a1=M[srcIdx+1], a2=M[srcIdx+2], a3=M[srcIdx+3];
+      const lsb = a3 & 1;
+      a3 = ((a3 >>> 1) | ((a2 & 1) << 31)) >>> 0;
+      a2 = ((a2 >>> 1) | ((a1 & 1) << 31)) >>> 0;
+      a1 = ((a1 >>> 1) | ((a0 & 1) << 31)) >>> 0;
+      a0 = (a0 >>> 1) >>> 0;
+      if(lsb) a0 = (a0 ^ 0xe1000000) >>> 0;
+      M[dstIdx]=a0; M[dstIdx+1]=a1; M[dstIdx+2]=a2; M[dstIdx+3]=a3;
+    }
+    mulX(32, 16); // M[4]
+    mulX(16, 8);  // M[2]
+    mulX(8, 4);   // M[1]
+    for(let i=1; i<16; i++){
+      if(i===1||i===2||i===4||i===8) continue;
+      let r0=0, r1=0, r2=0, r3=0;
+      if(i & 1){ r0^=M[4];  r1^=M[5];  r2^=M[6];  r3^=M[7]; }
+      if(i & 2){ r0^=M[8];  r1^=M[9];  r2^=M[10]; r3^=M[11]; }
+      if(i & 4){ r0^=M[16]; r1^=M[17]; r2^=M[18]; r3^=M[19]; }
+      if(i & 8){ r0^=M[32]; r1^=M[33]; r2^=M[34]; r3^=M[35]; }
+      const o = i * 4;
+      M[o]=r0>>>0; M[o+1]=r1>>>0; M[o+2]=r2>>>0; M[o+3]=r3>>>0;
+    }
+    return M;
+  }
+
+  function ghashMulInPlace(Y, M){
+    let z0=0, z1=0, z2=0, z3=0;
+    for(let bi=15; bi>=0; bi--){
+      const byte = Y[bi];
+      const lo = byte & 0x0f, hi = (byte >>> 4) & 0x0f;
+      let rem = z3 & 0x0f;
+      z3 = ((z3 >>> 4) | ((z2 & 0x0f) << 28)) >>> 0;
+      z2 = ((z2 >>> 4) | ((z1 & 0x0f) << 28)) >>> 0;
+      z1 = ((z1 >>> 4) | ((z0 & 0x0f) << 28)) >>> 0;
+      z0 = ((z0 >>> 4) ^ R4[rem]) >>> 0;
+      let mo = lo * 4;
+      z0 = (z0 ^ M[mo]) >>> 0; z1 = (z1 ^ M[mo+1]) >>> 0; z2 = (z2 ^ M[mo+2]) >>> 0; z3 = (z3 ^ M[mo+3]) >>> 0;
+
+      rem = z3 & 0x0f;
+      z3 = ((z3 >>> 4) | ((z2 & 0x0f) << 28)) >>> 0;
+      z2 = ((z2 >>> 4) | ((z1 & 0x0f) << 28)) >>> 0;
+      z1 = ((z1 >>> 4) | ((z0 & 0x0f) << 28)) >>> 0;
+      z0 = ((z0 >>> 4) ^ R4[rem]) >>> 0;
+      mo = hi * 4;
+      z0 = (z0 ^ M[mo]) >>> 0; z1 = (z1 ^ M[mo+1]) >>> 0; z2 = (z2 ^ M[mo+2]) >>> 0; z3 = (z3 ^ M[mo+3]) >>> 0;
+    }
+    Y[0]=(z0>>>24)&255; Y[1]=(z0>>>16)&255; Y[2]=(z0>>>8)&255; Y[3]=z0&255;
+    Y[4]=(z1>>>24)&255; Y[5]=(z1>>>16)&255; Y[6]=(z1>>>8)&255; Y[7]=z1&255;
+    Y[8]=(z2>>>24)&255; Y[9]=(z2>>>16)&255; Y[10]=(z2>>>8)&255; Y[11]=z2&255;
+    Y[12]=(z3>>>24)&255; Y[13]=(z3>>>16)&255; Y[14]=(z3>>>8)&255; Y[15]=z3&255;
+  }
+
+  function pureAes256GcmSeal(pt, key, nonce, aad){
+    const rk = aes256ExpandKey(key);
+    const zero = new Uint8Array(16), H = new Uint8Array(16);
+    aes256EncBlock(zero, rk, H);
+    const M = ghashBuildTable(H);
+    const j0 = new Uint8Array(16);
+    j0.set(nonce, 0); j0[15] = 1;
+    const sTag = new Uint8Array(16);
+    aes256EncBlock(j0, rk, sTag);
+
+    const out = new Uint8Array(12 + pt.length + 16);
+    out.set(nonce, 0);
+    const ct = out.subarray(12, 12 + pt.length);
+    const ctr = new Uint8Array(16), ks = new Uint8Array(16);
+    ctr.set(nonce, 0);
+    let cval = 2;
+    ctr[15] = 2;
+    for(let pos=0; pos<pt.length; pos+=16){
+      aes256EncBlock(ctr, rk, ks);
+      const n = Math.min(16, pt.length - pos);
+      for(let i=0;i<n;i++) ct[pos+i] = pt[pos+i] ^ ks[i];
+      cval = (cval + 1) >>> 0;
+      ctr[12] = (cval >>> 24) & 255; ctr[13] = (cval >>> 16) & 255;
+      ctr[14] = (cval >>> 8) & 255;  ctr[15] = cval & 255;
+    }
+
+    const Y = new Uint8Array(16);
+    function feed(buf){
+      for(let off=0; off<buf.length; off+=16){
+        const n = Math.min(16, buf.length - off);
+        for(let i=0;i<n;i++) Y[i] ^= buf[off+i];
+        ghashMulInPlace(Y, M);
+      }
+    }
+    feed(aad);
+    feed(ct);
+    const lenBlk = new Uint8Array(16);
+    const dvL = new DataView(lenBlk.buffer);
+    const aadBits = aad.length * 8, ctBits = ct.length * 8;
+    dvL.setUint32(0, Math.floor(aadBits / 4294967296), false);
+    dvL.setUint32(4, aadBits >>> 0, false);
+    dvL.setUint32(8, Math.floor(ctBits / 4294967296), false);
+    dvL.setUint32(12, ctBits >>> 0, false);
+    for(let i=0;i<16;i++) Y[i] ^= lenBlk[i];
+    ghashMulInPlace(Y, M);
+    const tagOff = 12 + pt.length;
+    for(let i=0;i<16;i++) out[tagOff + i] = Y[i] ^ sTag[i];
+    return out;
+  }
+
+  async function aes256GcmSeal(plaintext, key, nonce, aad){
+    try{
+      if(typeof crypto !== 'undefined' && crypto && crypto.subtle){
+        const ck = await crypto.subtle.importKey('raw', key, {name:'AES-GCM'}, false, ['encrypt']);
+        const encBuf = await crypto.subtle.encrypt({name:'AES-GCM', iv:nonce, additionalData:aad, tagLength:128}, ck, plaintext);
+        const enc = new Uint8Array(encBuf);
+        const combined = new Uint8Array(nonce.length + enc.length);
+        combined.set(nonce, 0);
+        combined.set(enc, nonce.length);
+        return combined;
+      }
+    }catch(_){}
+    return pureAes256GcmSeal(plaintext, key, nonce, aad);
+  }
+
+  async function sha256Bytes(u8){
+    try{
+      if(typeof crypto !== 'undefined' && crypto && crypto.subtle){
+        const d = await crypto.subtle.digest('SHA-256', u8);
+        return new Uint8Array(d);
+      }
+    }catch(_){}
+    const hex = sha256Sync(u8);
+    const out = new Uint8Array(32);
+    for(let i=0;i<32;i++) out[i] = parseInt(hex.slice(i*2, i*2+2), 16);
+    return out;
+  }
+
+  function randomBytes(n){
+    const u = new Uint8Array(n);
+    if(typeof crypto !== 'undefined' && crypto && crypto.getRandomValues){
+      crypto.getRandomValues(u);
+    } else {
+      for(let i=0;i<n;i++) u[i] = (Math.random() * 256) | 0;
+    }
+    return u;
+  }
+
+  function uuidV4Upper(){
+    const b = randomBytes(16);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let h = '';
+    for(let i=0;i<16;i++) h += b[i].toString(16).padStart(2,'0');
+    h = h.toUpperCase();
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20,32);
+  }
+
+  function encodeBplistInt(val){
+    if(val < 0){
+      const b = new Uint8Array(9), dv = new DataView(b.buffer);
+      b[0] = 0x13;
+      const hi = Math.floor(val / 4294967296);
+      dv.setInt32(1, hi, false);
+      dv.setUint32(5, val >>> 0, false);
+      return b;
+    }
+    if(val < 0x100) return new Uint8Array([0x10, val]);
+    if(val < 0x10000) return new Uint8Array([0x11, (val >>> 8) & 255, val & 255]);
+    if(val < 0x100000000) return new Uint8Array([0x12, (val >>> 24) & 255, (val >>> 16) & 255, (val >>> 8) & 255, val & 255]);
+    const b = new Uint8Array(9), dv = new DataView(b.buffer);
+    b[0] = 0x13;
+    dv.setUint32(1, Math.floor(val / 4294967296), false);
+    dv.setUint32(5, val >>> 0, false);
+    return b;
+  }
+
+  function encodeBplistLenHeader(hiNibble, len){
+    if(len < 15) return new Uint8Array([hiNibble | len]);
+    const ib = encodeBplistInt(len);
+    const out = new Uint8Array(1 + ib.length);
+    out[0] = hiNibble | 0x0f;
+    out.set(ib, 1);
+    return out;
+  }
+
+  function isAsciiStr(s){
+    for(let i=0;i<s.length;i++) if(s.charCodeAt(i) >= 128) return false;
+    return true;
+  }
+
+  function encodeBplist(rootObj){
+    const objs = [];
+    const intern = new Map();
+
+    function addObj(v){
+      if(typeof v === 'boolean'){
+        const k = v ? 'b:1' : 'b:0';
+        if(intern.has(k)) return intern.get(k);
+        const idx = objs.length; intern.set(k, idx);
+        objs.push({t:'bool', v});
+        return idx;
+      }
+      if(typeof v === 'number'){
+        const iv = Math.trunc(v);
+        const k = 'i:' + iv;
+        if(intern.has(k)) return intern.get(k);
+        const idx = objs.length; intern.set(k, idx);
+        objs.push({t:'int', v:iv});
+        return idx;
+      }
+      if(typeof v === 'string'){
+        const k = 's:' + v;
+        if(intern.has(k)) return intern.get(k);
+        const idx = objs.length; intern.set(k, idx);
+        objs.push({t:'str', v});
+        return idx;
+      }
+      if(v instanceof Date){
+        const idx = objs.length;
+        objs.push({t:'date', v:(v.getTime() / 1000) - APPLE_EPOCH});
+        return idx;
+      }
+      if(v instanceof Uint8Array){
+        const idx = objs.length;
+        objs.push({t:'data', v});
+        return idx;
+      }
+      if(Array.isArray(v)){
+        const idx = objs.length;
+        const node = {t:'array', refs:null};
+        objs.push(node);
+        const refs = new Array(v.length);
+        for(let i=0;i<v.length;i++) refs[i] = addObj(v[i]);
+        node.refs = refs;
+        return idx;
+      }
+      if(v && typeof v === 'object'){
+        const idx = objs.length;
+        const node = {t:'dict', krefs:null, vrefs:null};
+        objs.push(node);
+        const keys = Object.keys(v).filter(k => v[k] !== undefined);
+        const krefs = new Array(keys.length), vrefs = new Array(keys.length);
+        for(let i=0;i<keys.length;i++) krefs[i] = addObj(keys[i]);
+        for(let i=0;i<keys.length;i++) vrefs[i] = addObj(v[keys[i]]);
+        node.krefs = krefs; node.vrefs = vrefs;
+        return idx;
+      }
+      throw new Error('Kiểu dữ liệu bplist không hỗ trợ: ' + typeof v);
+    }
+
+    addObj(rootObj);
+    const numObjs = objs.length;
+    const refSize = numObjs < 256 ? 1 : (numObjs < 65536 ? 2 : 4);
+    const offsets = new Array(numObjs);
+    const headers = new Array(numObjs);
+    let pos = 8; // "bplist00"
+
+    for(let i=0;i<numObjs;i++){
+      offsets[i] = pos;
+      const o = objs[i];
+      if(o.t === 'bool'){
+        headers[i] = new Uint8Array([o.v ? 0x09 : 0x08]);
+        pos += 1;
+      } else if(o.t === 'int'){
+        const b = encodeBplistInt(o.v);
+        headers[i] = b;
+        pos += b.length;
+      } else if(o.t === 'date'){
+        const b = new Uint8Array(9), dv = new DataView(b.buffer);
+        b[0] = 0x33;
+        dv.setFloat64(1, o.v, false);
+        headers[i] = b;
+        pos += 9;
+      } else if(o.t === 'str'){
+        const s = o.v;
+        if(isAsciiStr(s)){
+          const hdr = encodeBplistLenHeader(0x50, s.length);
+          const b = new Uint8Array(hdr.length + s.length);
+          b.set(hdr, 0);
+          for(let j=0;j<s.length;j++) b[hdr.length + j] = s.charCodeAt(j);
+          headers[i] = b;
+          pos += b.length;
+        } else {
+          const hdr = encodeBplistLenHeader(0x60, s.length);
+          const b = new Uint8Array(hdr.length + s.length * 2);
+          b.set(hdr, 0);
+          for(let j=0;j<s.length;j++){
+            const c = s.charCodeAt(j);
+            b[hdr.length + j*2] = (c >>> 8) & 255;
+            b[hdr.length + j*2 + 1] = c & 255;
+          }
+          headers[i] = b;
+          pos += b.length;
+        }
+      } else if(o.t === 'data'){
+        const hdr = encodeBplistLenHeader(0x40, o.v.length);
+        headers[i] = hdr;
+        pos += hdr.length + o.v.length;
+      } else if(o.t === 'array'){
+        const hdr = encodeBplistLenHeader(0xa0, o.refs.length);
+        headers[i] = hdr;
+        pos += hdr.length + o.refs.length * refSize;
+      } else if(o.t === 'dict'){
+        const hdr = encodeBplistLenHeader(0xd0, o.krefs.length);
+        headers[i] = hdr;
+        pos += hdr.length + (o.krefs.length + o.vrefs.length) * refSize;
+      }
+    }
+
+    const offsetTableOff = pos;
+    const offsetSize = offsetTableOff < 256 ? 1 : (offsetTableOff < 65536 ? 2 : 4);
+    const totalSize = offsetTableOff + numObjs * offsetSize + 32;
+    const out = new Uint8Array(totalSize);
+    out.set([0x62,0x70,0x6c,0x69,0x73,0x74,0x30,0x30], 0); // "bplist00"
+
+    function writeBE(p, val, sz){
+      if(sz === 1){ out[p] = val & 255; }
+      else if(sz === 2){ out[p] = (val >>> 8) & 255; out[p+1] = val & 255; }
+      else {
+        out[p] = (val >>> 24) & 255; out[p+1] = (val >>> 16) & 255;
+        out[p+2] = (val >>> 8) & 255; out[p+3] = val & 255;
+      }
+    }
+
+    let w = 8;
+    for(let i=0;i<numObjs;i++){
+      const o = objs[i], hdr = headers[i];
+      out.set(hdr, w); w += hdr.length;
+      if(o.t === 'data'){
+        out.set(o.v, w); w += o.v.length;
+      } else if(o.t === 'array'){
+        for(let j=0;j<o.refs.length;j++){ writeBE(w, o.refs[j], refSize); w += refSize; }
+      } else if(o.t === 'dict'){
+        for(let j=0;j<o.krefs.length;j++){ writeBE(w, o.krefs[j], refSize); w += refSize; }
+        for(let j=0;j<o.vrefs.length;j++){ writeBE(w, o.vrefs[j], refSize); w += refSize; }
+      }
+    }
+
+    for(let i=0;i<numObjs;i++){ writeBE(w, offsets[i], offsetSize); w += offsetSize; }
+
+    out[w + 6] = offsetSize;
+    out[w + 7] = refSize;
+    const dvT = new DataView(out.buffer, w, 32);
+    dvT.setUint32(8, Math.floor(numObjs / 4294967296), false);
+    dvT.setUint32(12, numObjs >>> 0, false);
+    dvT.setUint32(16, 0, false);
+    dvT.setUint32(20, 0, false);
+    dvT.setUint32(24, Math.floor(offsetTableOff / 4294967296), false);
+    dvT.setUint32(28, offsetTableOff >>> 0, false);
+    return out;
+  }
+
+  function sanitizeText(raw, maxBytes, fallback){
+    let s = String(raw || '').replace(/[\x00-\x1f\x7f]/g, '').trim();
+    if(!s) s = fallback;
+    if(ENC.encode(s).length <= maxBytes) return s;
+    const chars = Array.from(s);
+    let out = '';
+    for(const ch of chars){
+      if(ENC.encode(out + ch).length > maxBytes) break;
+      out += ch;
+    }
+    return out.trim() || fallback;
+  }
+
+  function to3105RelPath(rawName, bundleID){
+    let rel = String(rawName || '').replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+/g, '/');
+    const appPrefix = 'Application/' + bundleID + '/';
+    if(rel.startsWith(appPrefix)) rel = rel.slice(appPrefix.length);
+    if(!rel.startsWith('Documents/') && !rel.startsWith('Library/')){
+      rel = 'Documents/' + rel;
+    }
+    const parts = rel.split('/');
+    if(!parts.length || parts.some(p => !p || p === '.' || p === '..')) return null;
+    return parts.join('/');
+  }
+
+  async function build(opts){
+    const bundleID = (opts && opts.bundleID) ? String(opts.bundleID) : FF_PATH_CONFIG.iosBundleId;
+    const projName = sanitizeText(opts && opts.name, 120, 'Mod Skin FF');
+    const author = sanitizeText((opts && opts.author) || 'hiếu gamer', 160, 'hiếu gamer');
+    const inputFiles = (opts && opts.files) || [];
+
+    const byPath = new Map();
+    for(const f of inputFiles){
+      if(!f || f.dir || !f.data) continue;
+      const base = String(f.name || '').split('/').pop() || '';
+      if(!base || base === 'DanhSachSkin.txt' || /\.3105$/i.test(base)) continue;
+      const rel = to3105RelPath(f.name, bundleID);
+      if(!rel) continue;
+      const u8 = f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data);
+      byPath.set(rel, u8);
+    }
+
+    const sortedPaths = Array.from(byPath.keys()).sort();
+    if(sortedPaths.length === 0) throw new Error('Không có file mod hợp lệ để tạo file .3105');
+
+    const dirSet = new Set();
+    for(const rel of sortedPaths){
+      const parts = rel.split('/');
+      let cur = '';
+      for(let i=0; i<parts.length-1; i++){
+        cur = cur ? (cur + '/' + parts[i]) : parts[i];
+        dirSet.add(cur);
+      }
+    }
+    const directories = Array.from(dirSet).sort().map(dp => ({
+      id: uuidV4Upper(),
+      containerKind: 'application',
+      bundleID: bundleID,
+      relativePath: dp
+    }));
+
+    const rules = [];
+    const replacementDigests = {};
+    for(const rel of sortedPaths){
+      const data = byPath.get(rel);
+      const rid = uuidV4Upper();
+      const fname = rel.split('/').pop();
+      rules.push({
+        id: rid,
+        operation: 'replace',
+        containerKind: 'application',
+        bundleID: bundleID,
+        relativePath: rel,
+        replacementFilename: fname,
+        replacementData: data
+      });
+      replacementDigests[rid] = await sha256Bytes(data);
+    }
+
+    const packageID = uuidV4Upper();
+    const nowDate = new Date();
+    const payloadObj = {
+      project: {
+        id: packageID,
+        name: projName,
+        author: author,
+        isPrivate: false,
+        createdAt: nowDate,
+        updatedAt: nowDate,
+        bundleIdentifiers: [bundleID],
+        appGroupIdentifiers: [],
+        systemAppGroupIdentifiers: [],
+        settings: [],
+        directories: directories,
+        rules: rules
+      },
+      replacementDigests: replacementDigests
+    };
+
+    const payloadBytes = encodeBplist(payloadObj);
+    const contentKey = randomBytes(32);
+    const keyFingerprint = await sha256Bytes(contentKey);
+    const nonce = randomBytes(12);
+    const aad = ENC.encode('3105PATCH/v' + SCHEMA_VERSION + '/payload/' + packageID);
+    const encryptedPayload = await aes256GcmSeal(payloadBytes, contentKey, nonce, aad);
+
+    const envelopeObj = {
+      schemaVersion: SCHEMA_VERSION,
+      packageID: packageID,
+      isPasswordProtected: false,
+      publicContentKey: contentKey,
+      keyFingerprint: keyFingerprint,
+      encryptedPayload: encryptedPayload
+    };
+    const envelopeBytes = encodeBplist(envelopeObj);
+    const finalBytes = new Uint8Array(MAGIC.length + envelopeBytes.length);
+    finalBytes.set(MAGIC, 0);
+    finalBytes.set(envelopeBytes, MAGIC.length);
+    return finalBytes;
+  }
+
+  return { build, encodeBplist };
+})();
+
+// Đóng gói ZIP chuẩn Store (không cần thư viện ngoài)
+function crc32(u8){
+  let c = 0xffffffff;
+  for(let i=0;i<u8.length;i++){
+    c ^= u8[i];
+    for(let k=0;k<8;k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+function zipStore(files){
+  const enc = new TextEncoder();
+  const locals = [], centrals = [];
+  let offset = 0;
+  for(const f of files){
+    const nameB = enc.encode(f.name);
+    const data = f.data instanceof Uint8Array ? f.data : enc.encode(String(f.data));
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nameB.length);
+    const ldv = new DataView(lh.buffer);
+    ldv.setUint32(0, 0x04034b50, true);
+    ldv.setUint16(4, 20, true);
+    ldv.setUint32(14, crc, true);
+    ldv.setUint32(18, data.length, true);
+    ldv.setUint32(22, data.length, true);
+    ldv.setUint16(26, nameB.length, true);
+    lh.set(nameB, 30);
+    locals.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameB.length);
+    const cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, data.length, true);
+    cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameB.length, true);
+    cdv.setUint32(42, offset, true);
+    ch.set(nameB, 46);
+    centrals.push(ch);
+    offset += lh.length + data.length;
+  }
+  const cdSize = centrals.reduce((s,c) => s + c.length, 0);
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(8, files.length, true);
+  edv.setUint16(10, files.length, true);
+  edv.setUint32(12, cdSize, true);
+  edv.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, eocd], {type:'application/zip'});
+}
+function triggerDownload(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* ============================================================================
+ * 4. TÍCH HỢP TOOL PYTHON (download_ff_icons.py) — TỰ ĐỘNG CẬP NHẬT ICON & TÊN
+ * ==========================================================================*/
+function mapTypeToCategory(typeLower){
+  if(/weapon|gun/.test(typeLower)) return 'Súng';
+  if(/mask|goggle|glass/.test(typeLower)) return 'Mặt nạ';
+  if(/head|helmet|hat|hair/.test(typeLower)) return 'Đầu';
+  if(/top|shirt|jacket|outfit|clothes/.test(typeLower)) return 'Áo';
+  if(/bottom|pant|short/.test(typeLower)) return 'Quần';
+  if(/shoe|boot|sneaker/.test(typeLower)) return 'Giày';
+  return 'Khác';
+}
+
+function isAllowedPythonRule(itemTypeStr, originalName){
+  const typeLower = String(itemTypeStr || '').toLowerCase();
+  const nameLower = String(originalName || '').toLowerCase();
+  for(const bad of FF_SYNC_CONFIG.blacklistKeywords){
+    if(typeLower.includes(bad) || nameLower.includes(bad)) return false;
+  }
+  for(const ok of FF_SYNC_CONFIG.whitelistTypes){
+    if(typeLower === ok || typeLower.includes('_' + ok) || typeLower.includes(ok + '_')) return true;
+  }
+  return false;
+}
+
+async function syncFFItems(force = false){
+  if(st.syncLoading) return;
+  if(!force){
+    try{
+      const cached = JSON.parse(localStorage.getItem(FF_SYNC_CONFIG.cacheKey) || 'null');
+      if(cached && Array.isArray(cached.items) && cached.items.length && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
+        st.items = cached.items;
+        st.syncTime = cached.ts;
+        st.syncMsg = `Đã tải ${st.items.length} vật phẩm từ bộ nhớ đệm`;
+        if(st.step === 2) renderStep2();
+        return;
+      }
+    }catch(_){}
+  }
+
+  st.syncLoading = true;
+  st.syncMsg = 'Đang đồng bộ danh sách icon & tên Free Fire...';
+  if(st.step === 2) renderStep2();
+
+  try{
+    const r = await fetch(FF_SYNC_CONFIG.itemsApiUrl, { method:'GET', mode:'cors' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const allItems = await r.json();
+    if(!Array.isArray(allItems)) throw new Error('Dữ liệu API không phải mảng');
+
+    const parsed = [];
+    const seen = new Set();
+    for(const it of allItems){
+      const id = it && it['2'];
+      const name = it && it['3'];
+      const rawType = (it && it['6']) || 'other';
+      if(!id || !name) continue;
+      const typeStr = String(rawType).replace(/\s+/g, '_').toLowerCase();
+      if(!isAllowedPythonRule(typeStr, name)) continue;
+      const sid = String(id);
+      if(seen.has(sid)) continue;
+      seen.add(sid);
+      parsed.push({
+        id: sid,
+        type: typeStr,
+        cat: mapTypeToCategory(typeStr),
+        name: String(name).trim(),
+        img: FF_SYNC_CONFIG.cdnImageUrl(sid)
+      });
+    }
+
+    if(!parsed.length) throw new Error('Không lọc được vật phẩm hợp lệ');
+    parsed.sort((a,b) => a.name.localeCompare(b.name, 'vi'));
+    st.items = parsed;
+    st.syncTime = Date.now();
+    st.syncMsg = `Đã cập nhật ${parsed.length} vật phẩm từ API Free Fire`;
+    try{
+      localStorage.setItem(FF_SYNC_CONFIG.cacheKey, JSON.stringify({ ts: st.syncTime, items: parsed.slice(0, 2500) }));
+    }catch(_){}
+    if(force) toast(`✅ Đã cập nhật ${parsed.length} icon & tên Free Fire`);
+  }catch(e){
+    if(!st.items.length){
+      st.items = FALLBACK_ITEMS.map(x => ({ ...x, id: String(x.id), img: FF_SYNC_CONFIG.cdnImageUrl(x.id) }));
+    }
+    st.syncMsg = `Dùng dữ liệu dự phòng (${st.items.length} mục) — lỗi API: ${e.message}`;
+  }finally{
+    st.syncLoading = false;
+    if(st.step === 2) renderStep2();
+  }
+}
+
+/* ============================================================================
+ * 5. TRANG NHẬN MÃ ?claim=XXXXX (TỪ LAYMA / LINK4M QUAY VỀ)
+ * ==========================================================================*/
+const claimParam = (new URLSearchParams(location.search).get('claim') || '').toUpperCase();
+if(/^[A-Z0-9]{5}$/.test(claimParam)){
+  st.landing = true;
+  $('#app').innerHTML = `
+    <div class="card" style="margin-top:46px;text-align:center">
+      <div class="logo" style="margin:0 auto 12px"><img src="data:image/webp;base64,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" alt="Logo"></div>
+      <h2 style="margin:0">Mã nhận điểm của bạn</h2>
+      <div class="big" id="bc">${claimParam}</div>
+      <button class="cta pri" id="cc">Sao chép mã</button>
+      <p class="sub" style="margin:14px 0">Quay lại trang chính, nhập mã này vào ô xác nhận để nhận +1 điểm.</p>
+      <button class="link" id="gb">← Quay lại trang chính</button>
+    </div>`;
+  $('#cc').onclick = async () => {
+    try{ await navigator.clipboard.writeText(claimParam); toast('✅ Đã sao chép mã ' + claimParam); }
+    catch(_){ toast('Hãy bôi đen mã để sao chép'); }
+  };
+  $('#gb').onclick = () => { location.href = location.pathname; };
+}
+
+/* ============================================================================
+ * 6. KẾT NỐI FIREBASE (AUTH + FIRESTORE — DÙNG CHUNG TÀI KHOẢN & ADMIN V85)
+ * ==========================================================================*/
+const V = "10.12.2";
+const fbUrl = m => `https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
+const [{initializeApp}, A, F] = await Promise.all([
+  import(fbUrl('app')), import(fbUrl('auth')), import(fbUrl('firestore'))
+]);
+const app = initializeApp(firebaseConfig);
+const auth = A.getAuth(app);
+const db = F.getFirestore(app);
+const userRef = uid => F.doc(db, 'users', uid);
+const cfgRef = F.doc(db, 'config_ff', 'settings');
+const histRef = F.doc(db, 'config_ff', 'admin_history');
+
+const viaMsg = e => ({
+  'auth/email-already-in-use': 'Email đã được đăng ký',
+  'auth/invalid-credential': 'Sai email hoặc mật khẩu',
+  'auth/weak-password': 'Mật khẩu tối thiểu 6 ký tự',
+  'auth/invalid-email': 'Email không hợp lệ',
+  'auth/too-many-requests': 'Thử lại sau vài phút'
+}[e && e.code] || (e && e.message) || 'Lỗi không xác định');
+
+let cfgCb = () => {};
+const B = {
+  async register(email, name, pw){
+    try{
+      const c = await A.createUserWithEmailAndPassword(auth, email, pw);
+      await A.updateProfile(c.user, {displayName: name});
+      await F.setDoc(userRef(c.user.uid), {
+        email, name, credits: 0, role: 'user',
+        createdAt: F.serverTimestamp(), isOnline: true, lastSeen: F.serverTimestamp()
+      });
+      if(email.toLowerCase() === ADMIN_EMAIL) A.sendEmailVerification(c.user).catch(()=>{});
+    }catch(e){ throw new Error(viaMsg(e)); }
+  },
+  async login(email, pw){
+    try{ await A.signInWithEmailAndPassword(auth, email, pw); }
+    catch(e){ throw new Error(viaMsg(e)); }
+  },
+  async logout(){
+    const cu = auth.currentUser;
+    if(cu){ try{ await F.updateDoc(userRef(cu.uid), {isOnline:false, lastSeen:F.serverTimestamp()}); }catch(_){} }
+    return A.signOut(auth);
+  },
+  pingOnline: (uid, online=true) => F.updateDoc(userRef(uid), {isOnline:!!online, lastSeen:F.serverTimestamp()}).catch(()=>{}),
+  onUser(cb){
+    let un = () => {}, uc = () => {};
+    A.onAuthStateChanged(auth, u => {
+      un(); uc();
+      if(!u){ cfgCb({}); return cb(null); }
+      uc = F.onSnapshot(cfgRef, s => cfgCb(s.data() || {}), () => cfgCb({}));
+      un = F.onSnapshot(userRef(u.uid), s => {
+        const d = s.data() || {};
+        cb({
+          uid: u.uid, email: u.email, name: d.name || u.displayName || u.email,
+          credits: Number(d.credits) || 0,
+          freeDay: Number(d.freeDay) || 0,
+          freeCount: Number(d.freeCount) || 0,
+          adminBonus: d.adminBonus || null,
+          admin: u.email.toLowerCase() === ADMIN_EMAIL && u.emailVerified,
+          adminUnverified: u.email.toLowerCase() === ADMIN_EMAIL && !u.emailVerified
+        });
+      });
+    });
+  },
+  onCfg: f => { cfgCb = f; },
+  setCfg: d => F.setDoc(cfgRef, d, {merge:true}),
+  setCredits: (uid, n, delta=0) => F.updateDoc(userRef(uid), delta > 0 ? {credits:n, adminBonus:{amt:delta, ts:Date.now()}} : {credits:n}),
+  addCredits: (uid, n) => F.updateDoc(userRef(uid), {credits: F.increment(n), adminBonus:{amt:n, ts:Date.now()}}),
+  consume: uid => F.updateDoc(userRef(uid), {credits: F.increment(-1)}),
+  claimFree: (uid, day, n) => F.updateDoc(userRef(uid), {credits: F.increment(1), freeDay: day, freeCount: n}),
+  onUsersList: (cb, errCb) => F.onSnapshot(F.collection(db,'users'), s => cb(s.docs.map(d => ({uid:d.id, ...d.data()}))), errCb),
+  async list(){ const s = await F.getDocs(F.collection(db,'users')); return s.docs.map(d => ({uid:d.id, ...d.data()})); },
+  async loadAdminHistory(){
+    try{ const s = await F.getDoc(histRef); return (s.exists() && Array.isArray(s.data().items)) ? s.data().items : []; }
+    catch(_){ return []; }
+  },
+  async saveAdminHistory(items){
+    await F.setDoc(histRef, {items: Array.isArray(items) ? items.slice(0,30) : [], updatedAt: Date.now()});
+  }
+};
+
+/* ============================================================================
+ * 7. GIAO DIỆN ĐĂNG NHẬP / ĐĂNG KÝ & HEADER
+ * ==========================================================================*/
+function renderHeader(){
+  const u = st.user;
+  $('#hd').classList.toggle('hide', !u || st.landing);
+  if(!u) return;
+  $('#cn').textContent = u.credits;
+  $('#cn').classList.toggle('adm', isAdminUser());
+  $('#av').textContent = (u.name || '?')[0].toUpperCase();
+  $('#stepn').textContent = st.step;
+}
+
+function authView(mode='login'){
+  if(st.landing) return;
+  const reg = mode === 'reg';
+  bar('');
+  $('#app').innerHTML = `
+  <div class="card" style="margin-top:36px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="logo"><img src="data:image/webp;base64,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" alt="Logo"></div>
+      <div><h2 style="margin:0">${reg?'Đăng ký tài khoản':'Đăng nhập MODSKIN FF'}</h2>
+      <p class="sub" style="margin:2px 0 0">Make by Hiếu gamer • Dùng chung tài khoản Firebase</p></div>
+    </div>
+    <div class="box" style="padding:0;box-shadow:none;max-height:none">
+      ${reg ? '<input id="a_name" placeholder="Tên hiển thị" maxlength="40">' : ''}
+      <input id="a_email" type="email" placeholder="Email (Gmail)" autocomplete="username">
+      <input id="a_pw" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" autocomplete="${reg?'new-password':'current-password'}">
+      <p class="err" id="a_err"></p>
+      <button class="cta pri" id="a_go">${reg?'Tạo tài khoản':'Đăng nhập'}</button>
+      <p style="text-align:center;margin:14px 0 0">
+        <button class="link" id="a_sw">${reg?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký ngay'}</button>
+      </p>
+    </div>
+  </div>`;
+  $('#a_sw').onclick = () => authView(reg ? 'login' : 'reg');
+  $('#a_go').onclick = async () => {
+    const email = $('#a_email').value.trim();
+    const pw = $('#a_pw').value;
+    const name = reg ? $('#a_name').value.trim() : '';
+    const err = $('#a_err');
+    err.textContent = '';
+    if(!email || !pw || (reg && !name)){ err.textContent = 'Vui lòng nhập đầy đủ thông tin'; return; }
+    $('#a_go').disabled = true;
+    try{
+      if(reg) await B.register(email, name, pw);
+      else await B.login(email, pw);
+    }catch(e){
+      err.textContent = e.message;
+      $('#a_go').disabled = false;
+    }
+  };
+}
+
+/* ============================================================================
+ * 8. CƠ CHẾ LẤY ĐIỂM (LIÊN HỆ AD Y NGUYÊN V85 + KHUNG API TOKEN CẬP NHẬT SAU)
+ * ==========================================================================*/
+const getPend = () => {
+  try{
+    const p = JSON.parse(localStorage.getItem('ff_pend') || 'null');
+    if(p && (!st.user || p.uid !== st.user.uid || Date.now() - p.t > PENDING_TTL)){
+      localStorage.removeItem('ff_pend'); return null;
+    }
+    return p;
+  }catch(_){ return null; }
+};
+const setPend = p => p ? localStorage.setItem('ff_pend', JSON.stringify(p)) : localStorage.removeItem('ff_pend');
+
+async function createShortLink(provider, longUrl, mode){
+  if(SHORTENER_CONFIG.workerEndpoint){
+    const r = await fetch(SHORTENER_CONFIG.workerEndpoint, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({provider, url: longUrl, mode})
+    });
+    const j = await r.json().catch(()=>null);
+    if(r.ok && j && j.ok && j.shortUrl) return j.shortUrl;
+    throw new Error((j && j.error) || 'Worker chưa trả về link rút gọn');
+  }
+  throw new Error(`Chưa cấu hình API Token / Worker cho ${provider} (sẽ cập nhật sau)`);
+}
+
+function closeTopup(){ st.topup = false; modal(''); }
+function openTopup(){ st.topup = true; renderTopup(); }
+
+function renderTopup(){
+  const u = st.user, used = freeUsed(u), left = FREE_PER_DAY - used, p = getPend();
+  const subLocked = isSubLinkLocked(), subBlocked = subLocked && !u.admin;
+  const o = shortenOrder(), oSub = shortenOrderSub();
+
+  const admHtml = u.admin ? `
+    <div class="admbox">
+      <h4>👑 CHỈ ADMIN</h4>
+      <button class="swap" id="swp">🔁 Đổi link • Chính: ${o[0]}→${o[1]} | Phụ: ${oSub[0]}→${oSub[1]}</button>
+      <button class="lksub${subLocked?' on':''}" id="lkSub">${subLocked?'🔓 Mở khoá link phụ (Đang khoá)':'🔒 Khoá link phụ (Đang mở)'}</button>
+      <input id="ap_u" placeholder="Gmail hoặc tên tài khoản" autocapitalize="none" autocomplete="off">
+      <div class="r2">
+        <input id="ap_n" type="number" min="1" inputmode="numeric" placeholder="Số điểm">
+        <button class="go2" id="ap_go">+ Cộng điểm</button>
+      </div>
+      <p class="err" id="ap_e"></p>
+    </div>` : '';
+
+  let body = '';
+  if(p){
+    const modeLabel = p.mode === 'sub' ? 'Link phụ' : 'Link chính';
+    body = `
+      <div class="step"><b>Bước 1:</b> vượt <b>${modeLabel}</b> (${esc(p.sh)} • lần ${used+1}/${FREE_PER_DAY}) để lấy mã 5 ký tự.</div>
+      ${p.link ? `<a class="lnk" href="${esc(p.link)}" target="_blank" rel="noopener">👉 Mở ${modeLabel} (${esc(p.sh)})</a>` : '<p class="err">Chưa có link rút gọn (cần cập nhật API token / Worker).</p>'}
+      <div class="step"><b>Bước 2:</b> nhập mã 5 ký tự vào ô bên dưới rồi bấm Xác nhận.</div>
+      <input class="code" id="cd" maxlength="5" placeholder="•••••" autocomplete="off">
+      <p class="err" id="ce"></p>
+      <button class="cta pri" id="cf">Xác nhận (+1 điểm)</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="link" id="cx" style="color:#64748b">Huỷ</button></p>`;
+  } else {
+    body = `
+      <button class="offer free" id="free" ${left>0?'':'disabled'}>
+        <div>🎁 Lấy free (Link chính)<small>${left>0?'Vượt link nhận mã • +1 điểm/lần':'Hết lượt hôm nay • reset 7:00 sáng'}</small></div>
+        <span class="rm">${left}/${FREE_PER_DAY}</span>
+      </button>
+      <button class="offer free sub" id="freeSub" ${(subBlocked||left<=0)?'disabled':''}>
+        <div>${subBlocked?'🔒 Lấy free (Link phụ)':'🔗 Lấy free (Link phụ)'}<small>${subBlocked?'Link phụ đang tạm khoá':'Vượt link dự phòng • chung lượt'}</small></div>
+        <span class="rm">${subBlocked?'Đã khoá':`${left}/${FREE_PER_DAY}`}</span>
+      </button>
+      <a class="offer paid" href="${CONTACT_URL}" target="_blank" rel="noopener"><div><b>5.000₫</b>/1 lần</div><span class="soon ct">Liên hệ ad</span></a>
+      <a class="offer paid" href="${CONTACT_URL}" target="_blank" rel="noopener"><div><b>20.000₫</b>/5 lần</div><span class="soon ct">Liên hệ ad</span></a>
+      <a class="offer paid" href="${CONTACT_URL}" target="_blank" rel="noopener"><div><b>70.000₫</b>/20 lần</div><span class="soon ct">Liên hệ ad</span></a>
+      ${admHtml}`;
+  }
+
+  modal(`<div class="modal" id="mo"><div class="box">
+    <button class="x" id="mx">✕</button>
+    <h2>Nạp điểm</h2>
+    <p class="sub">Điểm hiện có: <b>${u.credits}</b> • cần ≥ 1 điểm để tạo file</p>
+    ${body}
+  </div></div>`);
+
+  $('#mx').onclick = closeTopup;
+  $('#mo').onclick = e => { if(e.target.id === 'mo') closeTopup(); };
+
+  if(p){
+    $('#cx').onclick = () => { setPend(null); renderTopup(); };
+    $('#cd').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''); };
+    $('#cf').onclick = async () => {
+      const code = $('#cd').value.trim().toUpperCase();
+      if(code !== p.code){ $('#ce').textContent = 'Mã xác nhận không đúng'; return; }
+      if(Date.now() - p.made < MIN_WAIT_SEC * 1000){
+        $('#ce').textContent = `Vui lòng đợi đủ ${MIN_WAIT_SEC} giây sau khi mở link`; return;
+      }
+      $('#cf').disabled = true;
+      try{
+        await B.claimFree(u.uid, dayNow(), used + 1);
+        setPend(null);
+        toast('✅ +1 điểm thành công!');
+        closeTopup();
+      }catch(e){
+        $('#cf').disabled = false;
+        $('#ce').textContent = e.code === 'permission-denied' ? 'Hết lượt hôm nay hoặc chưa cập nhật firestore.rules' : e.message;
+      }
+    };
+  } else if(left > 0){
+    const startFree = async (mode) => {
+      const sh = shortenerFor(used, mode);
+      const code = rndCode();
+      const longUrl = `${location.origin}${location.pathname}?claim=${code}`;
+      try{
+        const link = await createShortLink(sh, longUrl, mode);
+        setPend({uid: u.uid, code, mode, sh, link, t: Date.now(), made: Date.now()});
+        renderTopup();
+      }catch(e){ toast(e.message); }
+    };
+    $('#free').onclick = () => startFree('main');
+    if($('#freeSub') && !subBlocked) $('#freeSub').onclick = () => startFree('sub');
+  }
+
+  if($('#swp')) $('#swp').onclick = async () => {
+    const next = CFG.first === 'Link4M' ? 'Layma' : 'Link4M';
+    try{ await B.setCfg({first: next}); CFG = {...CFG, first: next}; toast('Đã đổi thứ tự link sang ' + next); renderTopup(); }
+    catch(e){ toast('Lỗi: ' + e.message); }
+  };
+  if($('#lkSub')) $('#lkSub').onclick = async () => {
+    const next = !isSubLinkLocked(), td = vnDayKey();
+    try{ await B.setCfg({lockSubLink: next, lockSubDay: td}); CFG = {...CFG, lockSubLink: next, lockSubDay: td}; toast(next ? '🔒 Đã khoá link phụ' : '🔓 Đã mở khoá link phụ'); renderTopup(); }
+    catch(e){ toast('Lỗi: ' + e.message); }
+  };
+  if($('#ap_go')) $('#ap_go').onclick = async () => {
+    const raw = $('#ap_u').value.trim(), q = raw.toLowerCase(), n = parseInt($('#ap_n').value, 10);
+    const err = m => { $('#ap_e').textContent = m; };
+    if(!q) return err('Nhập Gmail hoặc tên tài khoản');
+    if(!Number.isInteger(n) || n < 1 || n > 100000) return err('Số điểm phải là số nguyên ≥ 1');
+    err('Đang tìm tài khoản...');
+    try{
+      const us = await B.list();
+      const k = s => String(s || '').trim().toLowerCase();
+      let m = us.filter(x => k(x.email) === q);
+      if(!m.length && !q.includes('@')) m = us.filter(x => k(x.email) === q + '@gmail.com');
+      if(!m.length) m = us.filter(x => k(x.name) === q);
+      if(!m.length) return err('Không tìm thấy tài khoản "' + raw + '"');
+      if(m.length > 1) return err('Trùng tên, hãy nhập Gmail chính xác');
+      await B.addCredits(m[0].uid, n);
+      toast(`✅ Đã cộng +${n} điểm cho ${m[0].name || m[0].email}`);
+      err(''); $('#ap_u').value = ''; $('#ap_n').value = '';
+    }catch(e){ err('Lỗi: ' + e.message); }
+  };
+}
+
+/* ============================================================================
+ * 9. FULL CHỨC NĂNG ADMIN (USER REALTIME, BẢO TRÌ, THÔNG BÁO, LỊCH SỬ)
+ * ==========================================================================*/
+let _admUnsub = null, _admTick = null;
+function cleanupAdmin(){
+  if(_admUnsub){ try{ _admUnsub(); }catch(_){} _admUnsub = null; }
+  if(_admTick){ clearInterval(_admTick); _admTick = null; }
+}
+function tsToMs(v){
+  if(!v) return 0;
+  if(typeof v === 'number') return v;
+  if(typeof v.toMillis === 'function') return v.toMillis();
+  if(typeof v.seconds === 'number') return v.seconds * 1000;
+  return 0;
+}
+function isUserOnline(x, now = Date.now()){
+  return x && x.isOnline === true && (now - tsToMs(x.lastSeen)) < 180000;
+}
+
+function openAdminUsers(){
+  cleanupAdmin();
+  modal(`<div class="modal" id="mo"><div class="box"><button class="x" id="mx">✕</button><h2>Quản lý người dùng</h2><p class="sub">Đang tải realtime...</p></div></div>`);
+  $('#mx').onclick = () => { cleanupAdmin(); modal(''); };
+  $('#mo').onclick = e => { if(e.target.id === 'mo'){ cleanupAdmin(); modal(''); } };
+
+  let curUsers = [];
+  let onlyOnline = false;
+  const dirtyInputs = new Map();
+
+  const renderPanel = (users, forceRebuild = false) => {
+    const box = $('#mo .box');
+    if(!box) return cleanupAdmin();
+    curUsers = Array.isArray(users) ? users.slice() : [];
+    const now = Date.now();
+    const onSet = new Set(curUsers.filter(x => isUserOnline(x, now)).map(x => x.uid));
+    const active = document.activeElement;
+    if(!forceRebuild && active && box.contains(active) && active.tagName === 'INPUT') return;
+
+    const sorted = curUsers.slice().sort((a,b) => (onSet.has(b.uid) - onSet.has(a.uid)) || String(a.name||a.email||'').localeCompare(String(b.name||b.email||''), 'vi'));
+    const shown = onlyOnline ? sorted.filter(x => onSet.has(x.uid)) : sorted;
+    const todayEarned = curUsers.reduce((s,x) => s + (x.freeDay === dayNow() ? (Number(x.freeCount)||0) : 0), 0);
+
+    box.innerHTML = `<button class="x" id="mx">✕</button>
+      <h2>Người dùng (${onSet.size}/${curUsers.length} online)</h2>
+      <p class="sub">Điểm kiếm free hôm nay: <b>${todayEarned}</b></p>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="pill ${!onlyOnline?'active':''}" id="fAll">Tất cả (${curUsers.length})</button>
+        <button class="pill ${onlyOnline?'active':''}" id="fOn">🟢 Online (${onSet.size})</button>
+      </div>
+      ${shown.map(x => {
+        const val = dirtyInputs.has(x.uid) ? dirtyInputs.get(x.uid) : (Number(x.credits) || 0);
+        return `
+        <div class="urow">
+          <div>
+            <b><span class="dot" style="background:${onSet.has(x.uid)?'#10b981':'#cbd5e1'}"></span> ${esc(x.name||'Không tên')}</b><br>
+            <small style="color:#64748b">${esc(x.email||'')}</small>
+          </div>
+          <input type="number" min="0" value="${esc(val)}" data-u="${esc(x.uid)}">
+          <button class="sv" data-u="${esc(x.uid)}">Lưu</button>
+        </div>`;
+      }).join('') || '<p class="sub">Chưa có người dùng phù hợp.</p>'}`;
+
+    $('#mx').onclick = () => { cleanupAdmin(); modal(''); };
+    $('#fAll').onclick = () => { onlyOnline = false; renderPanel(curUsers, true); };
+    $('#fOn').onclick = () => { onlyOnline = true; renderPanel(curUsers, true); };
+    box.querySelectorAll('input[data-u]').forEach(inp => {
+      inp.oninput = () => dirtyInputs.set(inp.dataset.u, inp.value);
+    });
+    box.querySelectorAll('.sv').forEach(btn => btn.onclick = async () => {
+      const uid = btn.dataset.u;
+      const inp = box.querySelector(`input[data-u="${CSS.escape(uid)}"]`);
+      const n = Math.max(0, parseInt(inp.value, 10) || 0);
+      const prev = curUsers.find(u => u.uid === uid);
+      const delta = prev ? Math.max(0, n - (Number(prev.credits)||0)) : 0;
+      try{
+        await B.setCredits(uid, n, delta);
+        dirtyInputs.delete(uid);
+        toast('✅ Đã lưu điểm');
+      }catch(e){ toast('Lỗi: ' + e.message); }
+    });
+  };
+
+  _admUnsub = B.onUsersList(
+    users => renderPanel(users),
+    err => { const box = $('#mo .box'); if(box) box.innerHTML = `<button class="x" id="mx">✕</button><p class="err">${esc(err.message)}</p>`; }
+  );
+  _admTick = setInterval(() => { if(curUsers.length) renderPanel(curUsers); }, 15000);
+}
+
+async function openAdminHistory(){
+  const list = await B.loadAdminHistory();
+  modal(`<div class="modal" id="mo"><div class="box">
+    <button class="x" id="mx">✕</button>
+    <h2>🕘 Lịch sử chọn skin (Admin)</h2>
+    <p class="sub">Lưu tối đa 30 bộ skin đã chọn gần đây trên Firebase.</p>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="h_name" placeholder="Tên bộ skin để lưu..." style="margin:0">
+      <button class="cta pri" id="h_save" style="width:auto;padding:10px 14px;flex:none">Lưu hiện tại</button>
+    </div>
+    ${list.map((h, idx) => `
+      <div class="urow">
+        <div><b>${esc(h.name || 'Bộ #' + (idx+1))}</b><br><small style="color:#64748b">${(h.ids||[]).length} vật phẩm • ${esc(h.device||'ios')}</small></div>
+        <button class="sv" data-load="${idx}">Nạp</button>
+        <button class="sv" style="background:#dc2626" data-del="${idx}">Xóa</button>
+      </div>`).join('') || '<p class="sub">Chưa có lịch sử.</p>'}
+  </div></div>`);
+  $('#mx').onclick = () => modal('');
+  $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
+  $('#h_save').onclick = async () => {
+    if(!st.selected.size) return toast('Chưa chọn vật phẩm nào');
+    const nm = $('#h_name').value.trim() || `FF_${st.selected.size}skin_${new Date().toLocaleTimeString('vi-VN')}`;
+    const next = [{name: nm, device: st.device, ids: [...st.selected.keys()], ts: Date.now()}, ...list].slice(0,30);
+    await B.saveAdminHistory(next);
+    toast('✅ Đã lưu lịch sử'); openAdminHistory();
+  };
+  document.querySelectorAll('[data-load]').forEach(b => b.onclick = () => {
+    const entry = list[Number(b.dataset.load)];
+    if(!entry) return;
+    st.selected.clear();
+    const byId = new Map(st.items.map(x => [x.id, x]));
+    for(const id of (entry.ids || [])){ if(byId.has(String(id))) st.selected.set(String(id), byId.get(String(id))); }
+    st.device = entry.device || 'ios';
+    modal(''); st.step = 2; renderStep2(); toast(`Đã nạp ${st.selected.size} vật phẩm`);
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const next = list.filter((_, i) => i !== Number(b.dataset.del));
+    await B.saveAdminHistory(next);
+    toast('Đã xóa'); openAdminHistory();
+  });
+}
+
+function openAdminNotice(){
+  modal(`<div class="modal" id="mo"><div class="box">
+    <button class="x" id="mx">✕</button>
+    <h2>📢 Thông báo trang chủ</h2>
+    <textarea id="n_txt" rows="4" placeholder="Nhập thông báo hiển thị cho toàn bộ user (để trống để tắt)...">${esc(CFG.notice || '')}</textarea>
+    <button class="cta pri" id="n_save">Lưu thông báo</button>
+  </div></div>`);
+  $('#mx').onclick = () => modal('');
+  $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
+  $('#n_save').onclick = async () => {
+    const notice = $('#n_txt').value.trim();
+    try{ await B.setCfg({notice}); CFG = {...CFG, notice}; toast('✅ Đã cập nhật thông báo'); modal(''); renderCurrent(); }
+    catch(e){ toast('Lỗi: ' + e.message); }
+  };
+}
+
+$('#cn').onclick = async () => {
+  const u = st.user; if(!u) return;
+  if(!u.admin) return toast(u.adminUnverified ? 'Hãy xác minh email admin để dùng quyền admin' : 'Chỉ admin mới sửa trực tiếp số điểm');
+  const v = prompt('Nhập số điểm mới cho tài khoản Admin:', u.credits);
+  if(v === null) return;
+  const n = Math.max(0, parseInt(v, 10));
+  if(Number.isNaN(n)) return toast('Số không hợp lệ');
+  try{ await B.setCredits(u.uid, n); toast('✅ Đã cập nhật điểm Admin'); }
+  catch(e){ toast('Lỗi: ' + e.message); }
+};
+$('#cplus').onclick = openTopup;
+
+$('#av').onclick = () => {
+  const u = st.user; if(!u) return;
+  const mIos = !!CFG.maintenanceIos, mAnd = !!CFG.maintenanceAndroid;
+  modal(`<div class="modal" id="mo"><div class="box">
+    <button class="x" id="mx">✕</button>
+    <h2>${esc(u.name)}</h2>
+    <p class="sub">${esc(u.email)}${u.admin?' • 👑 Admin':''}</p>
+    ${u.adminUnverified ? '<p class="err">Email admin chưa xác minh — kiểm tra hộp thư Gmail để kích hoạt quyền admin.</p>' : ''}
+    ${u.admin ? `
+      <button class="cta" id="admUsers" style="margin-bottom:8px">👥 Quản lý người dùng</button>
+      <button class="cta pri" id="admHist" style="margin-bottom:8px">🕘 Lịch sử chọn skin</button>
+      <button class="cta" id="admNotice" style="margin-bottom:8px;background:linear-gradient(135deg,#ec4899,#f97316)">📢 Thông báo${CFG.notice?' (Đang bật)':''}</button>
+      <button class="cta" id="btnMIos" style="margin-bottom:8px;background:${mIos?'#dc2626':'#f59e0b'}">${mIos?'🔓 Tắt bảo trì iOS (Đang BẬT)':'🍎 Bật bảo trì iOS'}</button>
+      <button class="cta" id="btnMAnd" style="margin-bottom:8px;background:${mAnd?'#dc2626':'#f59e0b'}">${mAnd?'🔓 Tắt bảo trì Android (Đang BẬT)':'🤖 Bật bảo trì Android'}</button>
+      <button class="cta ok" id="admSync" style="margin-bottom:10px">🔄 Cập nhật icon &amp; tên FF ngay</button>
+    ` : ''}
+    <button class="cta" id="lo" style="background:#fff;color:#0f172a;border:2px solid #0f172a">Đăng xuất</button>
+  </div></div>`);
+
+  $('#mx').onclick = () => modal('');
+  $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
+  $('#lo').onclick = () => { cleanupAdmin(); modal(''); B.logout(); };
+  if(u.admin){
+    $('#admUsers').onclick = openAdminUsers;
+    $('#admHist').onclick = openAdminHistory;
+    $('#admNotice').onclick = openAdminNotice;
+    $('#btnMIos').onclick = async () => { await B.setCfg({maintenanceIos: !mIos}); CFG.maintenanceIos = !mIos; toast('Đã cập nhật bảo trì iOS'); modal(''); renderCurrent(); };
+    $('#btnMAnd').onclick = async () => { await B.setCfg({maintenanceAndroid: !mAnd}); CFG.maintenanceAndroid = !mAnd; toast('Đã cập nhật bảo trì Android'); modal(''); renderCurrent(); };
+    $('#admSync').onclick = () => { modal(''); syncFFItems(true); };
+  }
+};
+
+/* ============================================================================
+ * 10. BƯỚC 1 (CHỌN THIẾT BỊ: iOS / ANDROID / CHỌN CẢ 2 CHO ADMIN)
+ * ==========================================================================*/
+function renderStep1(){
+  if(st.landing) return;
+  st.step = 1; renderHeader(); bar('');
+  const adm = isAdminUser();
+  const lockIos = isDeviceLocked('ios'), lockAnd = isDeviceLocked('android');
+  $('#app').innerHTML = `
+    <div class="step1-top">
+      <a class="pill bug" href="${CONTACT_URL}" target="_blank" rel="noopener">🐞 Báo lỗi</a>
+      <span class="pill"><span class="dot" style="background:#10b981"></span>Free Fire • Auto Icon</span>
+    </div>
+    ${CFG.notice ? `<div class="notice-banner">📢 <b>Thông báo:</b> ${esc(CFG.notice)}</div>` : ''}
+    <h1>Chọn thiết bị của bạn</h1>
+    <p class="sub">Chọn hệ điều hành để đóng gói đúng cấu trúc file mod Free Fire (hỗ trợ xuất file .3105 Schema v9 cho iOS).</p>
+
+    <button class="dev ${lockIos?'locked':''}" id="d_ios">
+      <div class="ic">🍎</div>
+      <div>
+        <h3>iOS ${CFG.maintenanceIos?'<span class="tag err">BẢO TRÌ</span>':''}</h3>
+        <p>Xuất file ZIP + tệp <b>.3105</b> (Schema v9) cho iPhone / iPad.</p>
+        <span class="tag">KHUYÊN DÙNG</span><span class="tag l">ZIP + .3105</span>
+      </div>
+    </button>
+
+    <button class="dev ${lockAnd?'locked':''}" id="d_and">
+      <div class="ic">🤖</div>
+      <div>
+        <h3>Android ${CFG.maintenanceAndroid?'<span class="tag err">BẢO TRÌ</span>':''}</h3>
+        <p>Xuất file ZIP theo cấu trúc thư mục Android (đường dẫn sẽ cập nhật sau).</p>
+        <span class="tag ok">DỄ CÀI ĐẶT</span><span class="tag l">ZIP Android</span>
+      </div>
+    </button>
+
+    ${adm ? `
+    <button class="dev" id="d_both" style="border-color:#818cf8;background:linear-gradient(135deg,#f0f9ff,#f5f3ff)">
+      <div class="ic">⚡</div>
+      <div>
+        <h3>Chọn cả 2 (iOS + Android)</h3>
+        <p>Chọn skin 1 lần → xuất đồng thời <b>adroi.zip + ios.zip + .3105</b>.</p>
+        <span class="tag" style="background:linear-gradient(135deg,#0284c7,#7c3aed)">CHỈ ADMIN</span>
+        <span class="tag l">iOS + Android + .3105</span>
+      </div>
+    </button>` : ''}
+  `;
+
+  $('#d_ios').onclick = () => { if(lockIos) return toast('🛠️ iOS đang bảo trì'); st.device='ios'; st.step=2; renderStep2(); };
+  $('#d_and').onclick = () => { if(lockAnd) return toast('🛠️ Android đang bảo trì'); st.device='android'; st.step=2; renderStep2(); };
+  if($('#d_both')) $('#d_both').onclick = () => { st.device='both'; st.step=2; renderStep2(); };
+}
+
+/* ============================================================================
+ * 11. BƯỚC 2 (KHO SKIN FREE FIRE — GIAO DIỆN LƯỚI GIỐNG ẢNH MẪU)
+ * ==========================================================================*/
+function renderStep2(){
+  if(st.landing) return;
+  st.step = 2; renderHeader();
+  const q = st.q.toLowerCase().trim();
+  const filtered = st.items.filter(it =>
+    (st.cat === 'Tất cả' || it.cat === st.cat) &&
+    (!q || it.name.toLowerCase().includes(q) || it.id.includes(q))
+  );
+  const shown = filtered.slice(0, st.pageLimit);
+  const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
+
+  $('#app').innerHTML = `
+    <div class="step1-top">
+      <button class="pill" id="btnBack">← Quay lại</button>
+      <span class="pill active">${devLabel}</span>
+      <button class="pill" id="btnClr">🗑 Xóa chọn</button>
+    </div>
+    ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
+    <div class="sync-bar">
+      <div>
+        <b>${esc(st.syncMsg)}</b>
+        <small>Nguồn Python tích hợp: starexx API + ShahGCreator CDN • Đường dẫn mod: ${esc(FF_PATH_CONFIG.buildTag)}</small>
+      </div>
+      ${isAdminUser() ? `<button class="sync-btn" id="btnSync" ${st.syncLoading?'disabled':''}>${st.syncLoading?'Đang tải...':'🔄 Cập nhật'}</button>` : ''}
+    </div>
+    <div class="search-wrap">
+      <span>🔍</span>
+      <input id="qInp" value="${esc(st.q)}" placeholder="Tìm tên vật phẩm hoặc ID...">
+      ${st.q ? '<button id="qClr" style="font-weight:900;color:#64748b">✕</button>' : ''}
+    </div>
+    <div class="cats">
+      ${CAT_ORDER.map(c => {
+        const cnt = c === 'Tất cả' ? st.items.length : st.items.filter(x => x.cat === c).length;
+        return `<button class="cat ${st.cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)} (${cnt})</button>`;
+      }).join('')}
+    </div>
+    <div class="grid" id="grid">
+      ${shown.map(it => {
+        const isSel = st.selected.has(it.id);
+        const col = CAT_COLORS[it.cat] || '#64748b';
+        return `
+        <div class="hcard ${isSel?'sel':''}" data-id="${esc(it.id)}">
+          <span class="chk">✓</span>
+          <div class="thumb">
+            <img loading="lazy" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span class="fb-ic" style="display:none">${it.emoji || '🔥'}</span>
+          </div>
+          <div class="nm">${esc(it.name)}</div>
+          <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${esc(it.cat)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    ${filtered.length > shown.length ? `<button class="cta" id="btnMore" style="margin-top:14px">Xem thêm (${filtered.length - shown.length} vật phẩm)</button>` : ''}
+  `;
+
+  $('#btnBack').onclick = renderStep1;
+  $('#btnClr').onclick = () => { st.selected.clear(); renderStep2(); };
+  if($('#btnSync')) $('#btnSync').onclick = () => syncFFItems(true);
+  $('#qInp').oninput = e => { st.q = e.target.value; st.pageLimit = 80; renderStep2(); };
+  if($('#qClr')) $('#qClr').onclick = () => { st.q = ''; renderStep2(); };
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { st.cat = b.dataset.cat; st.pageLimit = 80; renderStep2(); });
+  document.querySelectorAll('.hcard').forEach(el => el.onclick = () => {
+    const id = el.dataset.id;
+    if(st.selected.has(id)) st.selected.delete(id);
+    else {
+      const it = st.items.find(x => x.id === id);
+      if(it) st.selected.set(id, it);
+    }
+    renderStep2();
+  });
+  if($('#btnMore')) $('#btnMore').onclick = () => { st.pageLimit += 80; renderStep2(); };
+
+  const cnt = st.selected.size;
+  const previewNames = [...st.selected.values()].slice(0,3).map(x => x.name).join(', ');
+  bar(`
+    <span class="cnt">${cnt}</span>
+    <div class="info">
+      <b>Đã chọn ${cnt} vật phẩm</b>
+      <small>${cnt ? esc(previewNames) : 'Chưa chọn vật phẩm nào'}</small>
+    </div>
+    <button class="go" id="btnConfirm" ${cnt?'':'disabled'}>Xác nhận (${cnt}) →</button>
+  `);
+  $('#btnConfirm').onclick = buildModPackage;
+}
+
+/* ============================================================================
+ * 12. TẠO FILE MOD (ZIP + .3105 SCHEMA V9, TRỪ 1 ĐIỂM)
+ * ==========================================================================*/
+async function buildModPackage(){
+  const u = st.user;
+  if(!u) return;
+  if(!st.selected.size) return toast('Chưa chọn vật phẩm nào');
+  if(u.credits < 1){
+    const c = $('#credit'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    return toast('Bạn cần ít nhất 1 điểm để tạo file — Hãy nạp điểm');
+  }
+
+  const chosen = [...st.selected.values()];
+  const listTxt = [
+    `MODSKIN FF - MAKE BY HIẾU GAMER`,
+    `Thiết bị: ${st.device.toUpperCase()}`,
+    `Đường dẫn cấu hình: ${FF_PATH_CONFIG.buildTag}`,
+    `Số lượng: ${chosen.length} vật phẩm`,
+    `--- DANH SÁCH ---`,
+    ...chosen.map((x,i) => `${i+1}. [${x.cat}] ${x.name} (ID: ${x.id})`)
+  ].join('\n');
+
+  const enc = new TextEncoder();
+  const manifestJson = enc.encode(JSON.stringify({
+    game: "FreeFire",
+    device: st.device,
+    pathConfig: FF_PATH_CONFIG,
+    createdAt: new Date().toISOString(),
+    items: chosen.map(x => ({id: x.id, name: x.name, cat: x.cat, type: x.type}))
+  }, null, 2));
+
+  modal(`<div class="modal"><div class="box" style="text-align:center"><h2>⏳ Đang đóng gói...</h2><p class="sub">Đang tạo cấu trúc file ${st.device==='android'?'ZIP':'ZIP + .3105 (Schema v9)'}</p></div></div>`);
+
+  try{
+    const baseSlug = `Modskin_FF_${st.device}_${chosen.length}skin`;
+    let patch3105Bytes = null, patch3105Name = null;
+
+    if(st.device === 'ios' || st.device === 'both'){
+      patch3105Name = baseSlug + '.3105';
+      patch3105Bytes = await PATCH3105.build({
+        bundleID: FF_PATH_CONFIG.iosBundleId,
+        name: `Mod Skin FF (${chosen.length} skin)`,
+        author: FF_PATH_CONFIG.author3105,
+        files: [
+          { name: FF_PATH_CONFIG.iosBasePath + 'ff_mod_manifest.json', data: manifestJson }
+        ]
+      });
+      if(!(patch3105Bytes instanceof Uint8Array) || patch3105Bytes.length < 64 || patch3105Bytes[0] !== 0x33 || patch3105Bytes[1] !== 0x31 || patch3105Bytes[2] !== 0x30 || patch3105Bytes[3] !== 0x35){
+        throw new Error('File .3105 đóng gói không hợp lệ. CHƯA trừ điểm.');
+      }
+    }
+
+    let finalZipBlob, finalZipName;
+    if(st.device === 'both'){
+      const iosZip = new Uint8Array(await zipStore([
+        { name: FF_PATH_CONFIG.iosBasePath + 'ff_mod_manifest.json', data: manifestJson },
+        { name: 'DanhSachSkin.txt', data: listTxt }
+      ]).arrayBuffer());
+      const andZip = new Uint8Array(await zipStore([
+        { name: FF_PATH_CONFIG.androidBasePath + 'ff_mod_manifest.json', data: manifestJson },
+        { name: 'DanhSachSkin.txt', data: listTxt }
+      ]).arrayBuffer());
+      finalZipName = baseSlug + '_BOTH.zip';
+      finalZipBlob = zipStore([
+        { name: 'ios.zip', data: iosZip },
+        { name: 'adroi.zip', data: andZip },
+        { name: patch3105Name, data: patch3105Bytes },
+        { name: 'DanhSachSkin.txt', data: listTxt }
+      ]);
+    } else if(st.device === 'ios'){
+      finalZipName = baseSlug + '.zip';
+      finalZipBlob = zipStore([
+        { name: FF_PATH_CONFIG.iosBasePath + 'ff_mod_manifest.json', data: manifestJson },
+        { name: patch3105Name, data: patch3105Bytes },
+        { name: 'DanhSachSkin.txt', data: listTxt }
+      ]);
+    } else {
+      finalZipName = baseSlug + '.zip';
+      finalZipBlob = zipStore([
+        { name: FF_PATH_CONFIG.androidBasePath + 'ff_mod_manifest.json', data: manifestJson },
+        { name: 'DanhSachSkin.txt', data: listTxt }
+      ]);
+    }
+
+    await B.consume(u.uid);
+
+    modal(`<div class="modal" id="mo"><div class="box">
+      <button class="x" id="mx">✕</button>
+      <h2>🎉 Tạo file thành công!</h2>
+      <p class="sub">Đã trừ 1 điểm • Gói gồm <b>${chosen.length}</b> vật phẩm (${esc(st.device.toUpperCase())}).<br>
+      <small>Đường dẫn hiện tại: <code>${esc(FF_PATH_CONFIG.buildTag)}</code> (cập nhật trong <code>FF_PATH_CONFIG</code>).</small></p>
+      <button class="cta pri" id="dlZip" style="margin-bottom:8px">⬇️ Tải ${esc(finalZipName)}</button>
+      ${patch3105Bytes ? `<button class="cta ok" id="dl3105" style="margin-bottom:8px">📦 Tải riêng ${esc(patch3105Name)}</button>` : ''}
+      <button class="cta" id="dlTxt" style="background:#f1f5f9;color:#0f172a">📄 Tải DanhSachSkin.txt</button>
+    </div></div>`);
+
+    $('#mx').onclick = () => modal('');
+    $('#dlZip').onclick = () => triggerDownload(finalZipBlob, finalZipName);
+    if($('#dl3105')) $('#dl3105').onclick = () => triggerDownload(new Blob([patch3105Bytes], {type:'application/octet-stream'}), patch3105Name);
+    $('#dlTxt').onclick = () => triggerDownload(new Blob([listTxt], {type:'text/plain;charset=utf-8'}), 'DanhSachSkin.txt');
+  }catch(e){
+    modal('');
+    toast('Lỗi tạo file (chưa trừ điểm): ' + e.message);
+  }
+}
+
+function renderCurrent(){
+  if(st.landing) return;
+  if(!st.user) return authView('login');
+  if(st.step === 2) renderStep2();
+  else renderStep1();
+}
+
+/* ============================================================================
+ * 13. KHỞI CHẠY & ĐỒNG BỘ REALTIME
+ * ==========================================================================*/
+let presenceTimer = null;
+B.onCfg(c => {
+  CFG = {
+    first: c.first === 'Link4M' ? 'Link4M' : 'Layma',
+    maintenanceIos: !!c.maintenanceIos,
+    maintenanceAndroid: !!c.maintenanceAndroid,
+    lockSubLink: c.lockSubLink === undefined ? true : !!c.lockSubLink,
+    lockSubDay: String(c.lockSubDay || ''),
+    notice: String(c.notice || '')
+  };
+  if(st.user && !st.landing) renderCurrent();
+});
+
+B.onUser(u => {
+  const prevUid = st.user && st.user.uid;
+  st.user = u;
+  clearInterval(presenceTimer);
+  if(st.landing) return;
+  if(!u){
+    renderHeader();
+    authView('login');
+    return;
+  }
+  if(u.adminBonus && u.adminBonus.ts && (Date.now() - u.adminBonus.ts) < 15000){
+    const k = 'ff_bonus_' + u.adminBonus.ts;
+    if(!sessionStorage.getItem(k)){
+      sessionStorage.setItem(k, '1');
+      toast(`✅ +${u.adminBonus.amt} điểm — cảm ơn bạn đã ủng hộ web!`);
+    }
+  }
+  if(prevUid !== u.uid){
+    B.pingOnline(u.uid, true);
+    presenceTimer = setInterval(() => B.pingOnline(u.uid, true), 60000);
+    window.addEventListener('beforeunload', () => B.pingOnline(u.uid, false));
+    syncFFItems(false);
+    renderStep1();
+  } else {
+    renderHeader();
+  }
+});
+</script>
+</body>
+</html>
