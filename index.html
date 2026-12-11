@@ -340,19 +340,14 @@ const FF_PATH_CONFIG = {
 // CẤU HÌNH TỰ ĐỘNG CẬP NHẬT ICON & TÊN — CHỈ LẤY 6 MỤC (SÚNG, ĐẦU, ÁO, QUẦN, GIÀY, MẶT NẠ)
 const FF_SYNC_CONFIG = {
   localJsonUrl: "./ff_items.json",
-  workerItemsEndpoint: "", // Nếu sau này có Cloudflare Worker proxy, điền "/api/ff-items"
+  workerItemsEndpoint: "", // Khi lên Cloudflare Pages có Worker proxy thì điền "/api/ff-items"
   itemsApiUrl: "https://starexx.vercel.app/api/data/items",
-  corsProxies: [
-    u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
-    u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-    u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
-  ],
   cdnImageUrl: id => `https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${id}.png`,
   cacheTtlMs: 12 * 3600 * 1000,
-  idbName: "ff_catalog_db_v3",
+  idbName: "ff_catalog_db_v4",
   idbStore: "catalog",
-  idbKey: "items_6cats_v3",
-  // Chặn tuyệt đối các mục không thuộc 6 loại trên (giữ nguyên danh sách chặn từ tool Python + mở rộng rác hệ thống)
+  idbKey: "items_6cats_clean_v4",
+  // Chặn tuyệt đối các mục không thuộc 6 loại trên (đồng bộ bộ lọc từ download_ff_icons.py)
   blacklistKeywords: [
     'box','crate','loot','character','pet','vehicle','parachute','bundle',
     'backpack','surfboard','skateboard','skyboard','emote','dance',
@@ -369,21 +364,6 @@ const CAT_COLORS = {
   "Mặt nạ": "#0f172a"
 };
 const CAT_ORDER = ["Tất cả","Súng","Đầu","Áo","Quần","Giày","Mặt nạ"];
-
-const FALLBACK_ITEMS = [
-  {id:"907100001",cat:"Súng",type:"weapon_skin",name:"AK47 Rồng Lửa",emoji:"🔫"},
-  {id:"907100002",cat:"Súng",type:"weapon_skin",name:"M1014 Quỷ Đỏ",emoji:"💥"},
-  {id:"907100003",cat:"Súng",type:"weapon_skin",name:"MP40 Mãng Xà",emoji:"⚡"},
-  {id:"907100004",cat:"Súng",type:"weapon_skin",name:"Scar Cá Mập Đen",emoji:"🔵"},
-  {id:"211000001",cat:"Đầu",type:"head",name:"Mũ Quỷ Đỏ",emoji:"👹"},
-  {id:"211000002",cat:"Đầu",type:"hair",name:"Tóc Bạch Kim",emoji:"💇"},
-  {id:"203000001",cat:"Áo",type:"top",name:"Áo Hoodie Lửa",emoji:"🔥"},
-  {id:"203000002",cat:"Áo",type:"jacket",name:"Áo Sát Thủ Bóng Đêm",emoji:"🥷"},
-  {id:"204000001",cat:"Quần",type:"bottom",name:"Quần Jean Rách",emoji:"👖"},
-  {id:"204000002",cat:"Quần",type:"pants",name:"Quần Jogger Neon",emoji:"🏃"},
-  {id:"205000001",cat:"Giày",type:"shoes",name:"Giày Sneaker Lửa",emoji:"👟"},
-  {id:"211000010",cat:"Mặt nạ",type:"mask",name:"Mặt Nạ Quỷ Oni",emoji:"👺"}
-];
 
 /* ============================================================================
  * 2. TIỆN ÍCH CHUNG & TRẠNG THÁI
@@ -1257,15 +1237,12 @@ async function fetchRawItemsMultiSource(){
   const attempts = [];
   const candidates = [];
   if(FF_SYNC_CONFIG.localJsonUrl){
-    candidates.push({ label: 'ff_items.json (Repo)', url: FF_SYNC_CONFIG.localJsonUrl + '?t=' + Math.floor(Date.now()/60000), timeout: 10000 });
+    candidates.push({ label: 'ff_items.json (Repo)', url: FF_SYNC_CONFIG.localJsonUrl + '?t=' + Math.floor(Date.now()/60000), timeout: 12000 });
   }
   if(FF_SYNC_CONFIG.workerItemsEndpoint){
     candidates.push({ label: 'Cloudflare Worker', url: FF_SYNC_CONFIG.workerItemsEndpoint, timeout: 15000 });
   }
-  candidates.push({ label: 'API trực tiếp', url: FF_SYNC_CONFIG.itemsApiUrl, timeout: 12000 });
-  FF_SYNC_CONFIG.corsProxies.forEach((mk, idx) => {
-    candidates.push({ label: `CORS Proxy #${idx + 1}`, url: mk(FF_SYNC_CONFIG.itemsApiUrl), timeout: 18000 });
-  });
+  candidates.push({ label: 'API trực tiếp', url: FF_SYNC_CONFIG.itemsApiUrl, timeout: 10000 });
 
   for(const cand of candidates){
     try{
@@ -1335,11 +1312,19 @@ async function importLocalCatalogFile(file){
   }
 }
 
+function exportCatalogJson(){
+  if(!st.items.length) return toast('Chưa có dữ liệu để xuất ff_items.json');
+  const compact = st.items.map(x => ({ '2': x.id, '3': x.name, '6': x.type }));
+  const blob = new Blob([JSON.stringify(compact)], { type: 'application/json;charset=utf-8' });
+  triggerDownload(blob, 'ff_items.json');
+  toast(`✅ Đã xuất ff_items.json (${compact.length.toLocaleString('vi-VN')} mục)`);
+}
+
 async function syncFFItems(force = false){
   if(st.syncLoading) return;
   if(!force){
     const cached = await idbGetCatalog();
-    if(cached && Array.isArray(cached.items) && cached.items.length > 12 && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
+    if(cached && Array.isArray(cached.items) && cached.items.length > 0 && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
       st.items = cached.items;
       st.syncTime = cached.ts;
       st.syncSource = cached.source || 'Cache IndexedDB';
@@ -1351,7 +1336,7 @@ async function syncFFItems(force = false){
   }
 
   st.syncLoading = true;
-  st.syncMsg = 'Đang đồng bộ full 6 mục (Súng, Đầu, Áo, Quần, Giày, Mặt nạ)...';
+  st.syncMsg = 'Đang đồng bộ dữ liệu thật (6 mục: Súng, Đầu, Áo, Quần, Giày, Mặt nạ)...';
   st.syncError = '';
   if(st.step === 2) renderStep2();
 
@@ -1361,16 +1346,16 @@ async function syncFFItems(force = false){
     st.syncTime = Date.now();
     st.syncSource = source;
     st.syncError = '';
-    st.syncMsg = `Đã cập nhật ${items.length.toLocaleString('vi-VN')} vật phẩm (6 mục • ${source})`;
+    st.syncMsg = `Đã cập nhật ${items.length.toLocaleString('vi-VN')} vật phẩm thật (${source})`;
     await idbSetCatalog({ ts: st.syncTime, source, items });
-    if(force) toast(`✅ Đã tải ${items.length.toLocaleString('vi-VN')} icon & tên (6 mục)!`);
+    if(force) toast(`✅ Đã tải ${items.length.toLocaleString('vi-VN')} icon & tên thật!`);
   }catch(e){
-    if(!st.items.length){
-      st.items = FALLBACK_ITEMS.map(x => ({ ...x, id: String(x.id), img: FF_SYNC_CONFIG.cdnImageUrl(x.id) }));
-    }
+    // Không chèn icon mẫu — giữ nguyên danh sách trống nếu chưa có ff_items.json
     st.syncError = String(e && e.message || e);
-    st.syncMsg = `Chỉ tải được dữ liệu dự phòng (${st.items.length} mục) — bấm Cập nhật hoặc thêm ff_items.json`;
-    if(force) toast('⚠️ Không kết nối được API từ trình duyệt — xem chi tiết lỗi ở thanh đồng bộ');
+    st.syncMsg = st.items.length
+      ? `Giữ lại ${st.items.length.toLocaleString('vi-VN')} vật phẩm đã lưu (lỗi cập nhật mới)`
+      : `Chưa có dữ liệu icon thật — hãy chạy GitHub Action tạo ff_items.json hoặc Nhập JSON/CSV`;
+    if(force) toast('⚠️ Chưa tải được ff_items.json — xem hướng dẫn bên dưới');
   }finally{
     st.syncLoading = false;
     if(st.step === 2) renderStep2();
@@ -1963,7 +1948,7 @@ function renderStep2(){
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="sync-btn" id="btnSync" ${st.syncLoading?'disabled':''}>${st.syncLoading?'Đang tải...':'🔄 Cập nhật'}</button>
-        ${isAdminUser() ? `<button class="sync-btn" id="btnImportCat" style="background:#0284c7">📂 Nhập JSON/CSV</button><input type="file" id="inpImportCat" accept=".json,.csv,application/json,text/csv" class="hide">` : ''}
+        ${isAdminUser() ? `<button class="sync-btn" id="btnImportCat" style="background:#0284c7">📂 Nhập JSON/CSV</button>${st.items.length ? '<button class="sync-btn" id="btnExportCat" style="background:#059669">💾 Xuất ff_items.json</button>' : ''}<input type="file" id="inpImportCat" accept=".json,.csv,application/json,text/csv" class="hide">` : ''}
       </div>
     </div>
     <div class="search-wrap">
@@ -1986,12 +1971,15 @@ function renderStep2(){
           <span class="chk">✓</span>
           <div class="thumb">
             <img loading="lazy" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-            <span class="fb-ic" style="display:none">${it.emoji || '🔥'}</span>
+            <span class="fb-ic" style="display:none;font-size:11px;font-weight:800;color:#64748b">#${esc(it.id)}</span>
           </div>
           <div class="nm">${esc(it.name)}</div>
           <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${esc(it.cat)}</div>
         </div>`;
-      }).join('') || '<div class="card" style="grid-column:1/-1;text-align:center"><p class="sub" style="margin:0">Không có vật phẩm nào trong mục này.</p></div>'}
+      }).join('') || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px 16px">
+        <b style="display:block;font-size:15px;margin-bottom:6px">${st.items.length ? 'Không tìm thấy vật phẩm phù hợp' : 'Chưa có dữ liệu icon thật'}</b>
+        <p class="sub" style="margin:0">${st.items.length ? 'Thử đổi từ khóa hoặc chọn danh mục khác.' : 'Thêm tệp <code>ff_items.json</code> vào cùng thư mục với <code>index.html</code> (chạy GitHub Action <b>sync-ff.yml</b> 1 lần) hoặc bấm <b>Nhập JSON/CSV</b>.'}</p>
+      </div>`}
     </div>
     ${filtered.length > shown.length ? `<button class="cta" id="btnMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} vật phẩm)</button>` : ''}
   `;
@@ -2007,6 +1995,7 @@ function renderStep2(){
       e.target.value = '';
     };
   }
+  if($('#btnExportCat')) $('#btnExportCat').onclick = exportCatalogJson;
   $('#qInp').oninput = e => { st.q = e.target.value; st.pageLimit = 80; renderStep2(); };
   if($('#qClr')) $('#qClr').onclick = () => { st.q = ''; renderStep2(); };
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { st.cat = b.dataset.cat; st.pageLimit = 80; renderStep2(); });
