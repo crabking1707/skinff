@@ -1,7 +1,7 @@
 name: Auto Sync FF 6 Categories
 on:
   schedule:
-    - cron: '0 17 * * *' # 00:00 giờ Việt Nam (UTC+7)
+    - cron: '0 17 * * *'
   workflow_dispatch:
 
 permissions:
@@ -17,29 +17,48 @@ jobs:
           python-version: '3.11'
       - name: Fetch FF 6 Categories
         run: |
-          python -c "
+          python3 - <<'EOF'
           import urllib.request, json, re
-          BLACKLIST = ('box','crate','loot','character','pet','vehicle','parachute','bundle',
-                       'backpack','surfboard','skateboard','skyboard','emote','dance',
-                       'voucher','token','fragment','ticket','avatar','banner','pin','music','room')
-          ALLOW_RX = re.compile(r'weapon|gun|rifle|smg|shotgun|sniper|pistol|launcher|melee|fist|katana|pan|bat|scythe|machete|grenade|gloo|armory|mask|facepaint|face_paint|face|goggle|glass|eyewear|beard|makeup|head|helmet|hat|hair|headwear|cap|crown|hood|top|shirt|jacket|upper|coat|hoodie|vest|sweater|jersey|torso|outfit|clothes|bottom|pant|short|lower|trouser|skirt|jean|shoe|boot|sneaker|foot|footwear|sandal')
-          req = urllib.request.Request('https://starexx.vercel.app/api/data/items', headers={'User-Agent': 'Mozilla/5.0'})
+
+          BLACKLIST = (
+              'box','crate','loot','character','pet','vehicle','parachute','bundle',
+              'backpack','surfboard','skateboard','skyboard','emote','dance',
+              'voucher','token','fragment','ticket','avatar','banner','pin','music','room'
+          )
+          ALLOW_RX = re.compile(
+              r'weapon|gun|rifle|smg|shotgun|sniper|pistol|launcher|melee|fist|katana|pan|bat|scythe|machete|grenade|gloo|armory'
+              r'|mask|facepaint|face_paint|face|goggle|glass|eyewear|beard|makeup'
+              r'|head|helmet|hat|hair|headwear|cap|crown|hood'
+              r'|top|shirt|jacket|upper|coat|hoodie|vest|sweater|jersey|torso|outfit|clothes'
+              r'|bottom|pant|short|lower|trouser|skirt|jean'
+              r'|shoe|boot|sneaker|foot|footwear|sandal'
+          )
+
+          req = urllib.request.Request(
+              'https://starexx.vercel.app/api/data/items',
+              headers={'User-Agent': 'Mozilla/5.0'}
+          )
           with urllib.request.urlopen(req, timeout=60) as r:
               data = json.loads(r.read().decode('utf-8'))
+
           out, seen = [], set()
           for it in data:
               iid = str(it.get('2') or '').strip()
               name = str(it.get('3') or '').strip()
               typ = str(it.get('6') or 'other').strip().replace(' ', '_').lower()
-              if not iid or not name or iid in seen: continue
-              if any(b in typ or b in name.lower() for b in BLACKLIST): continue
-              if not ALLOW_RX.search(typ): continue
+              if not iid or not name or iid in seen:
+                  continue
+              if any(b in typ or b in name.lower() for b in BLACKLIST):
+                  continue
+              if not ALLOW_RX.search(typ):
+                  continue
               seen.add(iid)
               out.append({'2': iid, '3': name, '6': typ})
+
           with open('ff_items.json', 'w', encoding='utf-8') as f:
               json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
           print('Saved 6-cat items:', len(out))
-          "
+          EOF
       - name: Commit ff_items.json
         run: |
           git config user.name "github-actions[bot]"
