@@ -1,0 +1,45 @@
+name: Auto Sync FF Items
+on:
+  schedule:
+    - cron: '0 17 * * *' # 00:00 giờ Việt Nam (UTC+7)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch Full FF Catalog
+        run: |
+          python -c "
+          import urllib.request, json
+          req = urllib.request.Request('https://starexx.vercel.app/api/data/items', headers={'User-Agent': 'Mozilla/5.0'})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              data = json.loads(r.read().decode('utf-8'))
+          out = []
+          seen = set()
+          for it in data:
+              iid = str(it.get('2') or '').strip()
+              name = str(it.get('3') or '').strip()
+              typ = str(it.get('6') or 'other').strip()
+              if not iid or not name or iid in seen:
+                  continue
+              seen.add(iid)
+              out.append({'2': iid, '3': name, '6': typ})
+          with open('ff_items.json', 'w', encoding='utf-8') as f:
+              json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+          print('Saved items:', len(out))
+          "
+      - name: Commit ff_items.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ff_items.json
+          git diff --staged --quiet || git commit -m "chore: auto sync full ff_items.json"
+          git push
