@@ -149,9 +149,16 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
 }
 .hcard.sel .chk{display:grid}
 .hcard .thumb{
-  width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
+  position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
   background:linear-gradient(135deg,#f1f5f9,#e2e8f0);
   display:grid;place-items:center;margin-bottom:7px;
+  border:2px solid transparent;
+}
+.hcard .rtag{
+  position:absolute;left:4px;bottom:4px;z-index:2;
+  padding:2px 6px;border-radius:999px;font-size:9px;font-weight:900;line-height:1.2;
+  color:#fff;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.28);
+  pointer-events:none;
 }
 .hcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .hcard .thumb .fb-ic{font-size:28px}
@@ -344,9 +351,9 @@ const FF_SYNC_CONFIG = {
   itemsApiUrl: "https://starexx.vercel.app/api/data/items",
   cdnImageUrl: id => `https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${id}.png`,
   cacheTtlMs: 12 * 3600 * 1000,
-  idbName: "ff_catalog_db_v4",
+  idbName: "ff_catalog_db_v5",
   idbStore: "catalog",
-  idbKey: "items_6cats_clean_v4",
+  idbKey: "items_6cats_rarity_v5",
   // Chặn tuyệt đối các mục không thuộc 6 loại trên (đồng bộ bộ lọc từ download_ff_icons.py)
   blacklistKeywords: [
     'box','crate','loot','character','pet','vehicle','parachute','bundle',
@@ -364,6 +371,42 @@ const CAT_COLORS = {
   "Mặt nạ": "#0f172a"
 };
 const CAT_ORDER = ["Tất cả","Súng","Đầu","Áo","Quần","Giày","Mặt nạ"];
+
+// THỨ TỰ MÀU (ĐỘ HIẾM TRƯỜNG "5" TỪ API STAREXX) TỪ CAO XUỐNG THẤP
+const RARITY_ORDER = ["RED","ORANGE_PLUS","ORANGE","PURPLE_PLUS","PURPLE","BLUE","GREEN","WHITE"];
+const RARITY_META = {
+  RED:         { rank: 0, label: "Đỏ",    color: "#dc2626", bg: "linear-gradient(135deg,#450a0a,#991b1b 55%,#ef4444)", border: "#ef4444" },
+  ORANGE_PLUS: { rank: 1, label: "Cam+",  color: "#ea580c", bg: "linear-gradient(135deg,#431407,#c2410c 50%,#facc15)", border: "#f59e0b" },
+  ORANGE:      { rank: 2, label: "Cam",   color: "#f97316", bg: "linear-gradient(135deg,#431407,#9a3412 55%,#fb923c)", border: "#fb923c" },
+  PURPLE_PLUS: { rank: 3, label: "Tím+",  color: "#a21caf", bg: "linear-gradient(135deg,#3b0764,#86198f 50%,#f472b6)", border: "#d946ef" },
+  PURPLE:      { rank: 4, label: "Tím",   color: "#7c3aed", bg: "linear-gradient(135deg,#2e1065,#5b21b6 55%,#a78bfa)", border: "#8b5cf6" },
+  BLUE:        { rank: 5, label: "Xanh",  color: "#0284c7", bg: "linear-gradient(135deg,#082f49,#0369a1 55%,#38bdf8)", border: "#0ea5e9" },
+  GREEN:       { rank: 6, label: "Lá",    color: "#16a34a", bg: "linear-gradient(135deg,#052e16,#15803d 55%,#4ade80)", border: "#22c55e" },
+  WHITE:       { rank: 7, label: "Trắng", color: "#64748b", bg: "linear-gradient(135deg,#334155,#64748b 60%,#cbd5e1)", border: "#94a3b8" }
+};
+function normalizeRarity(raw){
+  let s = String(raw || '').trim().toUpperCase().replace(/[\s-]+/g, '_').replace(/\+/g, '_PLUS');
+  s = s.replace(/_+/g, '_').replace(/^_|_$/g, '');
+  if(s === 'RED_PLUS') s = 'RED';
+  if(s === 'GOLD' || s === 'YELLOW' || s === 'MYTHIC') s = 'ORANGE_PLUS';
+  if(s === 'LEGENDARY') s = 'ORANGE';
+  if(s === 'EPIC') s = 'PURPLE';
+  if(s === 'RARE') s = 'BLUE';
+  if(s === 'UNCOMMON') s = 'GREEN';
+  if(s === 'COMMON' || s === 'GRAY' || s === 'GREY') s = 'WHITE';
+  return RARITY_META[s] ? s : '';
+}
+function rarityRank(r){
+  const m = RARITY_META[r];
+  return m ? m.rank : 99;
+}
+function compareByRarity(a, b){
+  const diff = rarityRank(a.rarity) - rarityRank(b.rarity);
+  if(diff !== 0) return diff;
+  const nm = String(a.name || '').localeCompare(String(b.name || ''), 'vi');
+  if(nm !== 0) return nm;
+  return String(a.id || '').localeCompare(String(b.id || ''));
+}
 
 /* ============================================================================
  * 2. TIỆN ÍCH CHUNG & TRẠNG THÁI
@@ -1195,6 +1238,7 @@ function normalizeRawCatalog(rawData){
     if(!it || typeof it !== 'object') continue;
     const id = it['2'] ?? it.id ?? it.itemID ?? it.itemId ?? it.ID ?? it.Id;
     const name = it['3'] ?? it.name ?? it.Name ?? it.title ?? it.description ?? it.original_name;
+    const rawRarity = it['5'] ?? it.rarity ?? it.color ?? it.rare ?? it.Rare ?? '';
     const rawType = it['6'] ?? it.type ?? it.itemType ?? it.category ?? it.Type ?? 'other';
     const rawSub = it['7'] ?? it.subType ?? it.collectionType ?? it.slot ?? '';
     if(!id || !name) continue;
@@ -1211,11 +1255,12 @@ function normalizeRawCatalog(rawData){
       id: sid,
       type: typeStr,
       cat,
+      rarity: normalizeRarity(rawRarity),
       name: sname,
       img: it.img || FF_SYNC_CONFIG.cdnImageUrl(sid)
     });
   }
-  parsed.sort((a,b) => a.name.localeCompare(b.name, 'vi'));
+  parsed.sort(compareByRarity);
   return parsed;
 }
 
@@ -1280,7 +1325,7 @@ function parseCsvTextToItems(csvText){
     }
     cols.push(cur.trim());
     if(cols.length >= 3 && cols[0] && cols[2]){
-      raw.push({ '2': cols[0], '6': cols[1] || 'other', '3': cols[2] });
+      raw.push({ '2': cols[0], '6': cols[1] || 'other', '3': cols[2], '5': cols[3] || '' });
     }
   }
   const parsed = normalizeRawCatalog(raw);
@@ -1314,7 +1359,7 @@ async function importLocalCatalogFile(file){
 
 function exportCatalogJson(){
   if(!st.items.length) return toast('Chưa có dữ liệu để xuất ff_items.json');
-  const compact = st.items.map(x => ({ '2': x.id, '3': x.name, '6': x.type }));
+  const compact = st.items.map(x => ({ '2': x.id, '3': x.name, '5': x.rarity || '', '6': x.type }));
   const blob = new Blob([JSON.stringify(compact)], { type: 'application/json;charset=utf-8' });
   triggerDownload(blob, 'ff_items.json');
   toast(`✅ Đã xuất ff_items.json (${compact.length.toLocaleString('vi-VN')} mục)`);
@@ -1324,8 +1369,8 @@ async function syncFFItems(force = false){
   if(st.syncLoading) return;
   if(!force){
     const cached = await idbGetCatalog();
-    if(cached && Array.isArray(cached.items) && cached.items.length > 0 && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
-      st.items = cached.items;
+    if(cached && Array.isArray(cached.items) && cached.items.length > 0 && cached.items.some(x => x && x.rarity) && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
+      st.items = cached.items.slice().sort(compareByRarity);
       st.syncTime = cached.ts;
       st.syncSource = cached.source || 'Cache IndexedDB';
       st.syncError = '';
@@ -1940,17 +1985,19 @@ function renderStep2(){
       <button class="pill" id="btnClr">🗑 Xóa chọn</button>
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
-    <div class="sync-bar">
+    ${isAdminUser() ? `<div class="sync-bar">
       <div style="flex:1;min-width:180px">
         <b>${esc(st.syncMsg)}</b>
-        <small>Chỉ lấy 6 mục: Súng, Đầu, Áo, Quần, Giày, Mặt nạ • Lưu toàn bộ vào IndexedDB</small>
+        <small>Chỉ lấy 6 mục • Sắp xếp theo màu: Đỏ → Cam+ → Cam → Tím+ → Tím → Xanh → Lá</small>
         ${st.syncError ? `<small style="color:#dc2626">Chi tiết: ${esc(st.syncError.slice(0, 220))}</small>` : ''}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="sync-btn" id="btnSync" ${st.syncLoading?'disabled':''}>${st.syncLoading?'Đang tải...':'🔄 Cập nhật'}</button>
-        ${isAdminUser() ? `<button class="sync-btn" id="btnImportCat" style="background:#0284c7">📂 Nhập JSON/CSV</button>${st.items.length ? '<button class="sync-btn" id="btnExportCat" style="background:#059669">💾 Xuất ff_items.json</button>' : ''}<input type="file" id="inpImportCat" accept=".json,.csv,application/json,text/csv" class="hide">` : ''}
+        <button class="sync-btn" id="btnImportCat" style="background:#0284c7">📂 Nhập JSON/CSV</button>
+        ${st.items.length ? '<button class="sync-btn" id="btnExportCat" style="background:#059669">💾 Xuất ff_items.json</button>' : ''}
+        <input type="file" id="inpImportCat" accept=".json,.csv,application/json,text/csv" class="hide">
       </div>
-    </div>
+    </div>` : ''}
     <div class="search-wrap">
       <span>🔍</span>
       <input id="qInp" value="${esc(st.q)}" placeholder="Tìm tên vật phẩm hoặc ID...">
@@ -1966,19 +2013,23 @@ function renderStep2(){
       ${shown.map(it => {
         const isSel = st.selected.has(it.id);
         const col = CAT_COLORS[it.cat] || '#64748b';
+        const rm = RARITY_META[it.rarity] || null;
+        const thumbStyle = rm ? `background:${rm.bg};border-color:${rm.border}` : '';
+        const rTagHtml = rm ? `<span class="rtag" style="background:${rm.color}">${rm.label}</span>` : '';
         return `
         <div class="hcard ${isSel?'sel':''}" data-id="${esc(it.id)}">
           <span class="chk">✓</span>
-          <div class="thumb">
+          <div class="thumb" style="${thumbStyle}">
             <img loading="lazy" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-            <span class="fb-ic" style="display:none;font-size:11px;font-weight:800;color:#64748b">#${esc(it.id)}</span>
+            <span class="fb-ic" style="display:none;font-size:11px;font-weight:800;color:#fff">#${esc(it.id)}</span>
+            ${rTagHtml}
           </div>
           <div class="nm">${esc(it.name)}</div>
           <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${esc(it.cat)}</div>
         </div>`;
       }).join('') || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px 16px">
-        <b style="display:block;font-size:15px;margin-bottom:6px">${st.items.length ? 'Không tìm thấy vật phẩm phù hợp' : 'Chưa có dữ liệu icon thật'}</b>
-        <p class="sub" style="margin:0">${st.items.length ? 'Thử đổi từ khóa hoặc chọn danh mục khác.' : 'Thêm tệp <code>ff_items.json</code> vào cùng thư mục với <code>index.html</code> (chạy GitHub Action <b>sync-ff.yml</b> 1 lần) hoặc bấm <b>Nhập JSON/CSV</b>.'}</p>
+        <b style="display:block;font-size:15px;margin-bottom:6px">${st.items.length ? 'Không tìm thấy vật phẩm phù hợp' : (st.syncLoading ? 'Đang tải danh sách vật phẩm...' : 'Chưa có dữ liệu vật phẩm')}</b>
+        <p class="sub" style="margin:0">${st.items.length ? 'Thử đổi từ khóa hoặc chọn danh mục khác.' : (isAdminUser() ? 'Chạy GitHub Action <b>sync-ff.yml</b> để cập nhật <code>ff_items.json</code> (kèm trường màu <code>"5"</code>) hoặc bấm <b>Nhập JSON/CSV</b>.' : 'Vui lòng đợi vài giây hoặc tải lại trang.')}</p>
       </div>`}
     </div>
     ${filtered.length > shown.length ? `<button class="cta" id="btnMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} vật phẩm)</button>` : ''}
@@ -1986,7 +2037,7 @@ function renderStep2(){
 
   $('#btnBack').onclick = renderStep1;
   $('#btnClr').onclick = () => { st.selected.clear(); renderStep2(); };
-  $('#btnSync').onclick = () => syncFFItems(true);
+  if($('#btnSync')) $('#btnSync').onclick = () => syncFFItems(true);
   if($('#btnImportCat')){
     $('#btnImportCat').onclick = () => $('#inpImportCat').click();
     $('#inpImportCat').onchange = e => {
