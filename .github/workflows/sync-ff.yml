@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Fetch FF 6 Categories
+      - name: Fetch FF 6 Categories with Rarity Color
         run: |
           python3 - <<'EOF'
           import urllib.request, json, re
@@ -33,6 +33,11 @@ jobs:
               r'|bottom|pant|short|lower|trouser|skirt|jean'
               r'|shoe|boot|sneaker|foot|footwear|sandal'
           )
+          RARITY_RANK = {
+              'RED': 0, 'ORANGE_PLUS': 1, 'ORANGE': 2,
+              'PURPLE_PLUS': 3, 'PURPLE': 4, 'BLUE': 5,
+              'GREEN': 6, 'WHITE': 7
+          }
 
           req = urllib.request.Request(
               'https://starexx.vercel.app/api/data/items',
@@ -45,6 +50,7 @@ jobs:
           for it in data:
               iid = str(it.get('2') or '').strip()
               name = str(it.get('3') or '').strip()
+              rarity = str(it.get('5') or '').strip().upper().replace(' ', '_').replace('+', '_PLUS')
               typ = str(it.get('6') or 'other').strip().replace(' ', '_').lower()
               if not iid or not name or iid in seen:
                   continue
@@ -53,16 +59,18 @@ jobs:
               if not ALLOW_RX.search(typ):
                   continue
               seen.add(iid)
-              out.append({'2': iid, '3': name, '6': typ})
+              out.append({'2': iid, '3': name, '5': rarity, '6': typ})
+
+          out.sort(key=lambda x: (RARITY_RANK.get(x['5'], 99), x['3'].lower(), x['2']))
 
           with open('ff_items.json', 'w', encoding='utf-8') as f:
               json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-          print('Saved 6-cat items:', len(out))
+          print('Saved 6-cat items with rarity:', len(out))
           EOF
       - name: Commit ff_items.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add ff_items.json
-          git diff --staged --quiet || git commit -m "chore: sync ff_items.json (6 categories)"
+          git diff --staged --quiet || git commit -m "chore: sync ff_items.json (6 categories + rarity)"
           git push
