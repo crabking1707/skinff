@@ -1,76 +1,148 @@
-name: Auto Sync FF 6 Categories
+name: Index iOS ContentCache
 on:
-  schedule:
-    - cron: '0 17 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  sync:
+  index:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Fetch FF 6 Categories with Rarity Color
+      - name: Download and Index contentcache_ios.zip
         run: |
+          curl -fL "https://github.com/crabking1707/timestop/releases/download/1.4/contentcache_ios.zip" -o contentcache_ios.zip
           python3 - <<'EOF'
-          import urllib.request, json, re
+          import zipfile, struct, lzma, json, re
 
-          BLACKLIST = (
-              'box','crate','loot','character','pet','vehicle','parachute','bundle',
-              'backpack','surfboard','skateboard','skyboard','emote','dance',
-              'voucher','token','fragment','ticket','avatar','banner','pin','music','room'
-          )
-          ALLOW_RX = re.compile(
-              r'weapon|gun|rifle|smg|shotgun|sniper|pistol|launcher|melee|fist|katana|pan|bat|scythe|machete|grenade|gloo|armory'
-              r'|mask|facepaint|face_paint|face|goggle|glass|eyewear|beard|makeup'
-              r'|head|helmet|hat|hair|headwear|cap|crown|hood'
-              r'|top|shirt|jacket|upper|coat|hoodie|vest|sweater|jersey|torso|outfit|clothes'
-              r'|bottom|pant|short|lower|trouser|skirt|jean'
-              r'|shoe|boot|sneaker|foot|footwear|sandal'
-          )
-          RARITY_RANK = {
-              'RED': 0, 'ORANGE_PLUS': 1, 'ORANGE': 2,
-              'PURPLE_PLUS': 3, 'PURPLE': 4, 'BLUE': 5,
-              'GREEN': 6, 'WHITE': 7
-          }
+          def lz4_dec(src, usize):
+              out = bytearray(); i = 0; n = len(src)
+              while i < n:
+                  tok = src[i]; i += 1
+                  ll = tok >> 4
+                  if ll == 15:
+                      while i < n:
+                          b = src[i]; i += 1; ll += b
+                          if b != 255: break
+                  out.extend(src[i:i+ll]); i += ll
+                  if i >= n: break
+                  off = src[i] | (src[i+1] << 8); i += 2
+                  ml = (tok & 15) + 4
+                  if (tok & 15) == 15:
+                      while i < n:
+                          b = src[i]; i += 1; ml += b
+                          if b != 255: break
+                  st = len(out) - off
+                  for k in range(ml): out.append(out[st + k])
+              return bytes(out)
 
-          req = urllib.request.Request(
-              'https://starexx.vercel.app/api/data/items',
-              headers={'User-Agent': 'Mozilla/5.0'}
-          )
-          with urllib.request.urlopen(req, timeout=60) as r:
-              data = json.loads(r.read().decode('utf-8'))
+          def dec_blk(data, usize, ctype):
+              if ctype == 0: return data
+              if ctype == 1:
+                  return lzma.decompress(data[:5] + struct.pack('<Q', usize) + data[5:], format=lzma.FORMAT_ALONE)
+              if ctype in (2, 3): return lz4_dec(data, usize)
+              raise ValueError(f"Unsupported comp {ctype}")
 
-          out, seen = [], set()
-          for it in data:
-              iid = str(it.get('2') or '').strip()
-              name = str(it.get('3') or '').strip()
-              rarity = str(it.get('5') or '').strip().upper().replace(' ', '_').replace('+', '_PLUS')
-              typ = str(it.get('6') or 'other').strip().replace(' ', '_').lower()
-              if not iid or not name or iid in seen:
-                  continue
-              if any(b in typ or b in name.lower() for b in BLACKLIST):
-                  continue
-              if not ALLOW_RX.search(typ):
-                  continue
-              seen.add(iid)
-              out.append({'2': iid, '3': name, '5': rarity, '6': typ})
+          def scan_unityfs(buf):
+              if not buf.startswith(b'UnityFS\x00'):
+                  return None
+              pos = 0
+              for idx in range(3):
+                  if idx == 1: pos += 4
+                  pos = buf.index(b'\x00', pos) + 1
+              size, ci, ui, fl = struct.unpack_from('>QIII', buf, pos); pos += 20
+              pos = (pos + 15) & ~15
+              info_raw = buf[len(buf)-ci:] if (fl & 0x80) else buf[pos:pos+ci]
+              dp = pos if (fl & 0x80) else ((pos+ci+15)&~15 if (fl & 0x200) else pos+ci)
+              info = dec_blk(info_raw, ui, fl & 0x3F)
+              ip = 16; bc = struct.unpack_from('>I', info, ip)[0]; ip += 4
+              blocks = [struct.unpack_from('>IIH', info, ip+i*10) for i in range(bc)]; ip += bc*10
+              nc = struct.unpack_from('>I', info, ip)[0]; ip += 4
+              nodes = []
+              for _ in range(nc):
+                  o, s, nf = struct.unpack_from('>QQI', info, ip); ip += 20
+                  e = info.index(b'\x00', ip)
+                  nodes.append((o, s, info[ip:e].decode('utf-8', 'replace')))
+                  ip = e + 1
+              cab_node = next((nd for nd in nodes if not nd[2].endswith('.resS') and not nd[2].endswith('.resource')), None)
+              if not cab_node:
+                  return {'meshes': [], 'textures': []}
+              need_end = cab_node[0] + cab_node[1]
+              stream = bytearray(); cur = dp
+              for ub, cb, bf in blocks:
+                  if len(stream) >= need_end: break
+                  stream.extend(dec_blk(buf[cur:cur+cb], ub, bf & 0x3F))
+                  cur += cb
+              cab = bytes(stream[cab_node[0]:cab_node[0]+cab_node[1]])
+              ver = struct.unpack_from('>I', cab, 8)[0]
+              if ver < 22:
+                  return {'meshes': [], 'textures': []}
+              le = (cab[16] == 0)
+              bo = '<' if le else '>'
+              _, _, data_off = struct.unpack_from('>IQQ', cab, 20)
+              p = cab.index(b'\x00', 48) + 1 + 4
+              enable_tt = cab[p]; p += 1
+              tc = struct.unpack_from(bo+'i', cab, p)[0]; p += 4
+              types = []
+              for _ in range(tc):
+                  cid = struct.unpack_from(bo+'i', cab, p)[0]; p += 7
+                  if cid == 114: p += 16
+                  p += 16
+                  is_uma = False
+                  if enable_tt:
+                      nn, sbl = struct.unpack_from(bo+'ii', cab, p); p += 8 + nn*32
+                      if cid == 114 and b'UMAMeshData' in cab[p:p+sbl]: is_uma = True
+                      p += sbl
+                      dc = struct.unpack_from(bo+'i', cab, p)[0]; p += 4 + dc*4
+                  types.append((cid, is_uma))
+              oc = struct.unpack_from(bo+'i', cab, p)[0]; p += 4
+              meshes, textures = [], []
+              for _ in range(oc):
+                  p = (p + 3) & ~3
+                  pid, bs, bsz, tidx = struct.unpack_from(bo+'qQIi', cab, p); p += 24
+                  cid, is_uma = types[tidx]
+                  raw = cab[data_off+bs : data_off+bs+bsz]
+                  if cid == 114 and is_uma and len(raw) >= 32:
+                      nl = struct.unpack_from(bo+'I', raw, 28)[0]
+                      if 0 < nl < 200 and 32 + nl <= len(raw):
+                          nm = raw[32:32+nl].decode('utf-8', 'replace')
+                          meshes.append([str(pid), nm])
+                  elif cid == 28 and len(raw) >= 4:
+                      nl = struct.unpack_from(bo+'I', raw, 0)[0]
+                      if 0 < nl < 200 and 4 + nl <= len(raw):
+                          nm = raw[4:4+nl].decode('utf-8', 'replace')
+                          textures.append([str(pid), nm])
+              return {'meshes': meshes, 'textures': textures}
 
-          out.sort(key=lambda x: (RARITY_RANK.get(x['5'], 99), x['3'].lower(), x['2']))
+          bundles = {}
+          with zipfile.ZipFile('contentcache_ios.zip', 'r') as z:
+              names = [n for n in z.namelist() if not n.endswith('/') and '__MACOSX/' not in n]
+              print("Total files in contentcache_ios.zip:", len(names))
+              print("Sample paths:", names[:5])
+              for n in names:
+                  raw = z.read(n)
+                  if not raw.startswith(b'UnityFS\x00'): continue
+                  try:
+                      info = scan_unityfs(raw)
+                      if info and (info['meshes'] or info['textures']):
+                          bundles[n] = {'size': len(raw), 'm': info['meshes'], 't': info['textures']}
+                  except Exception as e:
+                      print("Skip", n, ":", e)
 
-          with open('ff_items.json', 'w', encoding='utf-8') as f:
+          out = {'source': 'crabking1707/timestop@1.4/contentcache_ios.zip', 'count': len(bundles), 'bundles': bundles}
+          with open('ios_bundle_index.json', 'w', encoding='utf-8') as f:
               json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-          print('Saved 6-cat items with rarity:', len(out))
+          print("Indexed UnityFS bundles:", len(bundles))
           EOF
-      - name: Commit ff_items.json
+          rm -f contentcache_ios.zip
+      - name: Commit ios_bundle_index.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ff_items.json
-          git diff --staged --quiet || git commit -m "chore: sync ff_items.json (6 categories + rarity)"
+          git add ios_bundle_index.json
+          git diff --staged --quiet || git commit -m "chore: generate ios_bundle_index.json from Release 1.4"
           git push
