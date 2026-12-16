@@ -172,6 +172,62 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
 }
 
+/* CHỌN NHÂN VẬT MOD (BƯỚC 2 — 2 CỘT GIỐNG ẢNH MẪU) */
+.char-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:680px){.char-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ccard{
+  background:linear-gradient(180deg,#18181f 0%,#0f1117 100%);
+  border:2px solid rgba(148,163,184,.22);border-radius:20px;overflow:hidden;
+  color:#f8fafc;text-align:left;position:relative;cursor:pointer;
+  box-shadow:0 12px 26px rgba(15,23,42,.18);transition:.16s;display:flex;flex-direction:column;
+}
+.ccard:active{transform:scale(.98)}
+.ccard.vfx{border-color:#f97316;box-shadow:0 0 0 1px rgba(249,115,22,.4),0 12px 28px rgba(249,115,22,.22)}
+.ccard.active{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.35),0 12px 28px rgba(34,197,94,.25)}
+.ccard .cimg{
+  position:relative;width:100%;aspect-ratio:1/1.05;
+  background:radial-gradient(circle at 50% 35%,#3b1d5a 0%,#14121d 78%);
+  display:grid;place-items:center;overflow:hidden;
+}
+.ccard.vfx .cimg{background:radial-gradient(circle at 50% 35%,#7c2d12 0%,#1a1215 78%)}
+.ccard .cimg img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.ccard .cimg .cfb{
+  width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.12);
+  border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;
+  font-size:26px;font-weight:900;color:#fff;
+}
+.ccard .vfx-pill{
+  position:absolute;top:8px;right:8px;padding:4px 9px;border-radius:999px;
+  background:linear-gradient(135deg,#f97316,#fbbf24);color:#fff;
+  font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(249,115,22,.45);
+}
+.ccard .pick-pill{
+  position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:999px;
+  background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.25);
+  color:#fff;font-size:11px;font-weight:800;backdrop-filter:blur(8px);
+}
+.ccard .fx-ribbon{
+  position:absolute;left:8px;right:8px;bottom:8px;padding:5px 9px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(234,88,12,.92),rgba(245,158,11,.92));
+  color:#fff;font-size:11px;font-weight:800;text-align:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.ccard .cbody{
+  padding:10px 11px 12px;border-top:2px solid rgba(168,85,247,.55);
+  display:flex;flex-direction:column;gap:5px;flex:1;
+}
+.ccard.vfx .cbody{border-top-color:#f97316}
+.ccard .cname{font-size:15px;font-weight:900;color:#fff;line-height:1.2}
+.ccard.vfx .cname{color:#fb923c}
+.ccard .cmeta{font-size:11.5px;color:#94a3b8;font-weight:700}
+.ccard .ctags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.ccard .ctag{
+  font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;
+  background:rgba(30,41,59,.95);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;
+}
+.ccard .ctag.ok{background:rgba(6,78,59,.75);border-color:#10b981;color:#a7f3d0}
+.ccard .ctag.gun{background:rgba(12,74,110,.75);border-color:#38bdf8;color:#bae6fd}
+
 /* FLOATING BOTTOM BAR chuẩn ảnh mẫu */
 #barwrap{
   position:fixed;left:0;right:0;bottom:0;z-index:25;
@@ -343,8 +399,11 @@ const FF_PATH_CONFIG = {
   iosResZipUrl: "https://github.com/crabking1707/timestop/releases/download/1.4/contentcache_ios.zip",
   iosResName: "contentcache_ios.zip",
   iosResSha256Prefix: "10633c3e570b199ce09006544",
-  iosResWorkerUrl: "", // Khi lên Cloudflare Pages có Worker proxy thì điền "/api/res?device=ios"
+  iosResWorkerUrl: "https://skinff.shiroko-1707.workers.dev/api/res?device=ios", // Worker proxy vượt CORS 100%
+  iosResSameOriginApi: "/api/res?device=ios", // Tự động chạy 0 CORS khi nối Cloudflare Pages + _worker.js
+  iosResPartsManifest: "./res_ios_parts.json", // Tự động chạy 0 CORS ngay trên GitHub Pages nếu chia mảnh
   iosIndexJsonUrl: "./ios_bundle_index.json", // Tự sinh từ GitHub Actions quét contentcache_ios.zip
+  charactersJsonUrl: "./ff_characters.json",  // Tự sinh từ GitHub Actions (danh sách nhân vật + icon thật)
   androidBasePath: "Android/data/com.dts.freefireth/files/TBD_FF_ANDROID_PATH/",
   author3105: "hiếu gamer"
 };
@@ -352,7 +411,7 @@ const FF_PATH_CONFIG = {
 // CẤU HÌNH TỰ ĐỘNG CẬP NHẬT ICON & TÊN — CHỈ LẤY 6 MỤC (SÚNG, ĐẦU, ÁO, QUẦN, GIÀY, MẶT NẠ)
 const FF_SYNC_CONFIG = {
   localJsonUrl: "./ff_items.json",
-  workerItemsEndpoint: "", // Khi lên Cloudflare Pages có Worker proxy thì điền "/api/ff-items"
+  workerItemsEndpoint: "https://skinff.shiroko-1707.workers.dev/api/ff-items", // Proxy API vượt CORS từ Worker
   itemsApiUrl: "https://starexx.vercel.app/api/data/items",
   cdnImageUrl: id => `https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${id}.png`,
   cacheTtlMs: 12 * 3600 * 1000,
@@ -438,11 +497,34 @@ function toast(msg){
 function modal(html){ $('#modal').innerHTML = html || ''; }
 function bar(html){ $('#barwrap').innerHTML = html ? `<div class="bar">${html}</div>` : ''; }
 
+// DANH SÁCH NHÂN VẬT MOD (BƯỚC 2)
+// Chỉ Ignis đã được xác minh trực tiếp từ gốc.zip + RinStore (codename: Superteen, bundle: optionalab_avatar_68).
+// Các nhân vật khác sẽ tự khớp từ ios_bundle_index.json & ff_characters.json (không bịa PathID/hash).
+const DEFAULT_CHARACTERS = [
+  { id: "ignis",   name: "Ignis",          gender: "male",   verified: true,  vfx: true,  fxText: "✨ Hiệu ứng của đồ", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["superteen","ignis"], bundleHint: "optionalab_avatar_68", imgId: "" },
+  { id: "alok_aw", name: "Alok Thức Tỉnh", gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["alok","dj_alok","awakened_alok"], bundleHint: "", imgId: "" },
+  { id: "dimitri", name: "Dimitri",        gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["dimitri"], bundleHint: "", imgId: "" },
+  { id: "kapella", name: "Kapella",        gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kapella"], bundleHint: "", imgId: "" },
+  { id: "kelly",   name: "Kelly",          gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kelly","runner"], bundleHint: "", imgId: "" },
+  { id: "hayato",  name: "Hayato",         gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["hayato","samurai"], bundleHint: "", imgId: "" },
+  { id: "moco",    name: "Moco",           gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["moco","hacker"], bundleHint: "", imgId: "" },
+  { id: "maxim",   name: "Maxim",          gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["maxim"], bundleHint: "", imgId: "" },
+  { id: "orion",   name: "Orion",          gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["orion"], bundleHint: "", imgId: "" },
+  { id: "tatsuya", name: "Tatsuya",        gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["tatsuya"], bundleHint: "", imgId: "" },
+  { id: "chrono",  name: "Chrono",         gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["chrono","cr7"], bundleHint: "", imgId: "" },
+  { id: "skyler",  name: "Skyler",         gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["skyler","sontung"], bundleHint: "", imgId: "" },
+  { id: "sonia",   name: "Sonia",          gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["sonia"], bundleHint: "", imgId: "" },
+  { id: "santino", name: "Santino",        gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["santino"], bundleHint: "", imgId: "" }
+];
+
 const st = {
   user: null,
   landing: false,
-  step: 1,
+  step: 1,       // 1 = Chọn thiết bị, 2 = Chọn nhân vật mod, 3 = Chọn đồ mod
   device: 'ios',
+  char: null,    // Nhân vật mod đã chọn ở Bước 2
+  charQ: '',
+  characters: DEFAULT_CHARACTERS.map(c => ({ ...c })),
   cat: 'Tất cả',
   q: '',
   selected: new Map(),
@@ -1294,7 +1376,7 @@ async function clearIosResCache(){
   IOS_RES.zipBytes = null; IOS_RES.zipName = ''; IOS_RES.entries = new Map(); IOS_RES.entryList = [];
   IOS_RES.status = 'Đã xóa cache contentcache_ios.zip';
   try{ if(typeof caches !== 'undefined') await caches.delete(RES_CACHE_NAME); }catch(_){}
-  if(st.step === 2) renderStep2();
+  if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
 }
 
 async function loadIosBundleIndex(){
@@ -1305,7 +1387,7 @@ async function loadIosBundleIndex(){
     const j = await r.json();
     if(j && typeof j === 'object'){
       IOS_RES.bundleIndex = j;
-      if(st.step === 2) renderStep2();
+      if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
       return j;
     }
   }catch(_){}
@@ -1316,7 +1398,7 @@ async function loadIosResFromFile(file){
   if(!file) return;
   IOS_RES.loading = true;
   IOS_RES.status = `⏳ Đang đọc ${file.name} (${Math.round(file.size/1048576)} MB)...`;
-  if(st.step === 2) renderStep2();
+  if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
   try{
     const u8 = new Uint8Array(await file.arrayBuffer());
     if(u8.length < 1024 || u8[0] !== 0x50 || u8[1] !== 0x4B) throw new Error('Không phải file ZIP hợp lệ');
@@ -1333,69 +1415,272 @@ async function loadIosResFromFile(file){
     toast(IOS_RES.status);
   }finally{
     IOS_RES.loading = false;
-    if(st.step === 2) renderStep2();
+    if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
   }
 }
 
-async function fetchIosResOnline(){
-  const urls = [];
-  if(FF_PATH_CONFIG.iosResWorkerUrl) urls.push({ label: 'Cloudflare Worker', url: FF_PATH_CONFIG.iosResWorkerUrl });
-  urls.push({ label: 'GitHub Release 1.4', url: FF_PATH_CONFIG.iosResZipUrl });
+let _iosAutoTried = false;
 
-  IOS_RES.loading = true;
-  IOS_RES.status = '⏳ Đang kết nối tải contentcache_ios.zip (238 MB)...';
-  if(st.step === 2) renderStep2();
+async function fetchIosResViaSplitParts(manifestUrl){
+  const mr = await fetch(manifestUrl + '?t=' + Math.floor(Date.now()/60000), { cache:'no-store' });
+  if(!mr.ok) throw new Error('HTTP ' + mr.status);
+  const meta = await mr.json();
+  if(!meta || !Array.isArray(meta.parts) || !meta.parts.length) throw new Error('Manifest mảnh không hợp lệ');
+  const totalParts = meta.parts.length;
+  const totalBytes = Number(meta.totalSize) || 0;
+  const chunks = [];
+  let loaded = 0;
+  for(let i = 0; i < totalParts; i++){
+    const partUrl = meta.parts[i];
+    IOS_RES.status = `⏳ Đang tự tải mảnh ${i+1}/${totalParts} (${(loaded/1048576).toFixed(1)} MB)...`;
+    const stEl = $('#iosResSt'); if(stEl) stEl.textContent = IOS_RES.status;
+    const pr = await fetch(partUrl, { cache:'force-cache' });
+    if(!pr.ok) throw new Error(`Mảnh #${i+1} HTTP ${pr.status}`);
+    const ab = await pr.arrayBuffer();
+    const u = new Uint8Array(ab);
+    chunks.push(u);
+    loaded += u.length;
+  }
+  const merged = new Uint8Array(loaded);
+  let off = 0;
+  for(const c of chunks){ merged.set(c, off); off += c.length; }
+  return { u8: merged, name: meta.name || FF_PATH_CONFIG.iosResName, label: `Repo Split (${totalParts} mảnh)` };
+}
 
-  let lastErr = '';
-  for(const cand of urls){
-    try{
-      const resp = await fetch(cand.url, { mode:'cors', redirect:'follow' });
-      if(!resp.ok) throw new Error('HTTP ' + resp.status);
-      const total = parseInt(resp.headers.get('content-length') || '0', 10) || 249561088;
-      const reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
-      let u8;
-      if(!reader){
-        u8 = new Uint8Array(await resp.arrayBuffer());
-      } else {
-        const chunks = [];
-        let loaded = 0, lastUi = 0;
-        while(true){
-          const { done, value } = await reader.read();
-          if(done) break;
-          if(!value || !value.length) continue;
-          chunks.push(value);
-          loaded += value.length;
-          const now = Date.now();
-          if(now - lastUi > 300){
-            lastUi = now;
-            IOS_RES.status = `⏳ Đang tải (${cand.label}): ${Math.round(loaded*100/total)}% (${(loaded/1048576).toFixed(1)} MB)...`;
-            const stEl = $('#iosResSt'); if(stEl) stEl.textContent = IOS_RES.status;
-          }
-        }
-        u8 = new Uint8Array(loaded);
-        let off = 0;
-        for(const c of chunks){ u8.set(c, off); off += c.length; }
+async function fetchIosResStream(url, label){
+  const resp = await fetch(url, { method:'GET', mode:'cors', redirect:'follow' });
+  if(!resp.ok) throw new Error('HTTP ' + resp.status);
+  const ct = (resp.headers.get('content-type') || '').toLowerCase();
+  if(ct.includes('text/html')) throw new Error('Trả về HTML (chưa bật Worker /api/res)');
+  const total = parseInt(resp.headers.get('content-length') || '0', 10) || 249561088;
+  const reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
+  let u8;
+  if(!reader){
+    u8 = new Uint8Array(await resp.arrayBuffer());
+  } else {
+    const chunks = [];
+    let loaded = 0, lastUi = 0;
+    while(true){
+      const { done, value } = await reader.read();
+      if(done) break;
+      if(!value || !value.length) continue;
+      if(loaded === 0 && value.length >= 2 && (value[0] !== 0x50 || value[1] !== 0x4B)){
+        try{ reader.cancel(); }catch(_){}
+        throw new Error('Phản hồi không phải tệp ZIP');
       }
-      if(u8.length < 1000000 || u8[0] !== 0x50 || u8[1] !== 0x4B) throw new Error('Dữ liệu tải về không phải ZIP');
-      const { map, list } = parseZipCentralDirectory(u8);
-      IOS_RES.zipBytes = u8;
-      IOS_RES.zipName = FF_PATH_CONFIG.iosResName;
+      chunks.push(value);
+      loaded += value.length;
+      const now = Date.now();
+      if(now - lastUi > 250){
+        lastUi = now;
+        const pct = Math.min(99, Math.round(loaded * 100 / total));
+        IOS_RES.status = `⏳ Đang tự tải (${label}): ${pct}% (${(loaded/1048576).toFixed(1)} MB)...`;
+        const stEl = $('#iosResSt'); if(stEl) stEl.textContent = IOS_RES.status;
+      }
+    }
+    u8 = new Uint8Array(loaded);
+    let off = 0;
+    for(const c of chunks){ u8.set(c, off); off += c.length; }
+  }
+  if(u8.length < 1000000 || u8[0] !== 0x50 || u8[1] !== 0x4B) throw new Error('Tệp tải về không phải ZIP hợp lệ');
+  return { u8, name: FF_PATH_CONFIG.iosResName, label };
+}
+
+async function fetchIosResOnline(silent = false){
+  if(IOS_RES.loading || IOS_RES.zipBytes) return !!IOS_RES.zipBytes;
+  IOS_RES.loading = true;
+  IOS_RES.status = '⏳ Đang tự động tải contentcache_ios.zip...';
+  if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
+
+  const errors = [];
+  const tryOrder = [];
+  const isGhPagesHost = /github\.io$/i.test(location.hostname || '');
+  // 1. Same-origin /api/res khi mở trực tiếp qua Worker / Cloudflare Pages
+  if(!isGhPagesHost && FF_PATH_CONFIG.iosResSameOriginApi && location.protocol.startsWith('http')){
+    tryOrder.push({ kind:'stream', label:'Cloudflare /api/res', url: FF_PATH_CONFIG.iosResSameOriginApi });
+  }
+  // 2. Worker URL riêng (skinff.shiroko-1707.workers.dev) — chạy vượt CORS ngay cả trên github.io
+  if(FF_PATH_CONFIG.iosResWorkerUrl){
+    tryOrder.push({ kind:'stream', label:'Worker skinff', url: FF_PATH_CONFIG.iosResWorkerUrl });
+  }
+  // 3. Same-origin split parts trên chính GitHub Pages (0 CORS trên crabking1707.github.io)
+  if(FF_PATH_CONFIG.iosResPartsManifest){
+    tryOrder.push({ kind:'parts', label:'Repo Split Parts', url: FF_PATH_CONFIG.iosResPartsManifest });
+  }
+  // 4. Direct GitHub Release URL (chỉ thành công nếu môi trường không bị CORS)
+  if(!silent && FF_PATH_CONFIG.iosResZipUrl){
+    tryOrder.push({ kind:'stream', label:'GitHub Release 1.4', url: FF_PATH_CONFIG.iosResZipUrl });
+  }
+
+  for(const cand of tryOrder){
+    try{
+      const res = cand.kind === 'parts'
+        ? await fetchIosResViaSplitParts(cand.url)
+        : await fetchIosResStream(cand.url, cand.label);
+      const { map, list } = parseZipCentralDirectory(res.u8);
+      IOS_RES.zipBytes = res.u8;
+      IOS_RES.zipName = res.name;
       IOS_RES.entries = map;
       IOS_RES.entryList = list;
-      const saved = await saveIosResToCache(u8, FF_PATH_CONFIG.iosResName);
-      IOS_RES.status = `✅ Đã tải & lưu cache ${FF_PATH_CONFIG.iosResName} (${Math.round(u8.length/1048576)} MB • ${list.length.toLocaleString('vi-VN')} tệp${saved?'':' • RAM'})`;
+      const saved = await saveIosResToCache(res.u8, res.name);
+      IOS_RES.status = `✅ Đã tự tải (${res.label}): ${res.name} (${Math.round(res.u8.length/1048576)} MB • ${list.length.toLocaleString('vi-VN')} tệp${saved?' • Đã lưu cache':''})`;
       IOS_RES.loading = false;
-      toast('✅ Đã tải xong contentcache_ios.zip!');
-      if(st.step === 2) renderStep2();
-      return;
+      if(!silent) toast('✅ Đã tự động tải xong contentcache_ios.zip!');
+      if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
+      return true;
     }catch(e){
-      lastErr = `${cand.label}: ${e && e.message || e}`;
+      errors.push(`${cand.label}: ${e && e.message || e}`);
     }
   }
+
   IOS_RES.loading = false;
-  IOS_RES.status = `⚠️ Trình duyệt chặn tải thẳng từ GitHub (CORS: ${lastErr}). Hãy bấm nút "⬇️ Tải ZIP về máy" rồi chọn lại bằng "📂 Nạp ZIP" 1 lần duy nhất!`;
-  toast('GitHub chặn CORS trên trình duyệt — hãy tải về Tệp rồi nạp 1 lần');
-  if(st.step === 2) renderStep2();
+  const isGhPages = /github\.io$/i.test(location.hostname || '');
+  IOS_RES.status = isGhPages
+    ? `⚠️ GitHub Pages không có máy chủ proxy nên GitHub Release bị chặn CORS. Hãy triển khai lên Cloudflare Pages kèm _worker.js để tự tải 100%, HOẶC bấm "⬇️ Tải ZIP (238MB)" → "📂 Nạp ZIP" 1 lần (lưu cache máy).`
+    : `⚠️ Chưa tự tải được (${errors.join(' | ')}). Hãy kiểm tra _worker.js hoặc bấm "📂 Nạp ZIP" 1 lần.`;
+  if(!silent) toast('Chưa có proxy /api/res — hãy dùng Cloudflare _worker.js hoặc Nạp ZIP 1 lần');
+  if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
+  return false;
+}
+
+async function loadCharactersJson(){
+  try{
+    const r = await fetch(FF_PATH_CONFIG.charactersJsonUrl + '?t=' + Math.floor(Date.now()/60000), { cache:'no-store' });
+    if(!r.ok) return;
+    const arr = await r.json();
+    if(!Array.isArray(arr) || !arr.length) return;
+    // Gắn ảnh icon thật & codename vào DEFAULT_CHARACTERS, đồng thời thêm các nhân vật khác từ API
+    const byNorm = new Map();
+    for(const raw of arr){
+      const id = String(raw['2'] ?? raw.id ?? '').trim();
+      const name = String(raw['3'] ?? raw.name ?? '').trim();
+      const code = String(raw['1'] ?? raw.code ?? '').trim();
+      if(!id || !name) continue;
+      byNorm.set(name.toLowerCase(), { id, name, code });
+    }
+    const merged = DEFAULT_CHARACTERS.map(c => {
+      const low = c.name.toLowerCase();
+      let hit = byNorm.get(low);
+      if(!hit){
+        for(const [k, v] of byNorm.entries()){
+          if(low.includes(k) || k.includes(low.split(' ')[0])){ hit = v; break; }
+        }
+      }
+      if(!hit) return { ...c };
+      const extraCode = hit.code ? hit.code.toLowerCase().replace(/^icon_char_|^icon_avatar_/g, '') : '';
+      const codes = extraCode && !c.codenames.includes(extraCode) ? [...c.codenames, extraCode] : c.codenames.slice();
+      return { ...c, imgId: hit.id, codenames: codes };
+    });
+    // Bổ sung thêm nhân vật thật khác từ ff_characters.json
+    const existingNames = new Set(merged.map(x => x.name.toLowerCase()));
+    for(const raw of arr){
+      const id = String(raw['2'] ?? raw.id ?? '').trim();
+      const name = String(raw['3'] ?? raw.name ?? '').trim();
+      const code = String(raw['1'] ?? raw.code ?? '').trim();
+      if(!id || !name || existingNames.has(name.toLowerCase())) continue;
+      if(/bundle|box|crate|fragment|voucher|card|token|memory/i.test(name)) continue;
+      existingNames.add(name.toLowerCase());
+      const cleanCode = code.toLowerCase().replace(/^icon_char_|^icon_avatar_/g, '');
+      merged.push({
+        id: 'char_' + id,
+        name,
+        gender: /female|girl/i.test(code) ? 'female' : 'male',
+        verified: false,
+        vfx: false,
+        fxText: '',
+        slots: 6,
+        tags: ['Dáng đứng'],
+        codenames: cleanCode ? [cleanCode, name.toLowerCase()] : [name.toLowerCase()],
+        bundleHint: '',
+        imgId: id
+      });
+    }
+    st.characters = merged;
+    if(st.step === 2) renderStep2Char();
+  }catch(_){}
+}
+
+// Chuẩn hóa bộ lọc bộ phận theo danh mục đồ
+function categoryPartRegex(cat){
+  if(cat === 'Áo') return /_Top_|_Body_/i;
+  if(cat === 'Quần') return /_Bottom_/i;
+  if(cat === 'Đầu') return /_Head_|_Hair_/i;
+  if(cat === 'Giày') return /_Shoe|_Foot_/i;
+  if(cat === 'Mặt nạ') return /_Mask_|_Accessory_|_Facepaint_/i;
+  return null;
+}
+
+// Tìm Bundle Đích của nhân vật trong IOS_RES / ios_bundle_index.json
+function resolveCharacterTargetBundle(ch){
+  if(!ch) return null;
+  if(ch.customBundlePath){
+    const rec = IOS_RES.entries.get(ch.customBundlePath.toLowerCase());
+    if(rec) return rec.name;
+    return ch.customBundlePath;
+  }
+  // 1. Ưu tiên khớp bundleHint đã xác minh (vd Ignis -> optionalab_avatar_68)
+  if(ch.bundleHint && IOS_RES.entryList.length){
+    const h = ch.bundleHint.toLowerCase();
+    const hit = IOS_RES.entryList.find(e => e.basename.toLowerCase().startsWith(h + '.') || e.basename.toLowerCase().includes(h));
+    if(hit) return hit.name;
+  }
+  // 2. Khớp tên mã nhân vật trong ios_bundle_index.json (m: meshes, t: textures)
+  if(IOS_RES.bundleIndex && IOS_RES.bundleIndex.bundles){
+    const bundles = IOS_RES.bundleIndex.bundles;
+    const keys = (ch.codenames || []).map(x => String(x).toLowerCase()).filter(x => x.length >= 3);
+    if(ch.bundleHint){
+      for(const bpath of Object.keys(bundles)){
+        if(bpath.toLowerCase().includes(ch.bundleHint.toLowerCase())) return bpath;
+      }
+    }
+    for(const [bpath, info] of Object.entries(bundles)){
+      const meshes = (info.m || []).map(x => String(x[1] || '').toLowerCase());
+      for(const kw of keys){
+        if(meshes.some(mn => mn.includes('_sc_' + kw) || mn.includes('_' + kw + '_'))) return bpath;
+      }
+    }
+  }
+  return null;
+}
+
+// Trích xuất tập từ khóa đặc trưng từ codename API ("1") và tên vật phẩm ("3") để khớp donor trong ios_bundle_index.json
+function extractItemTokens(it){
+  const stop = new Set(['icon','avatar','male','female','cos','sc','top','bottom','head','hair','shoe','shoes','mask','accessory','facepaint','headadditive','weapon','skin','skins','the','of','and','for','in','on','set','part','mesh','basic']);
+  const raw = `${it.code || ''} ${it.name || ''}`.toLowerCase();
+  const toks = raw.replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(t => t.length >= 3 && !stop.has(t));
+  return [...new Set(toks)];
+}
+
+function resolveDonorBundleForItem(it, targetBundlePath){
+  if(!IOS_RES.bundleIndex || !IOS_RES.bundleIndex.bundles) return null;
+  const partRx = categoryPartRegex(it.cat);
+  const toks = extractItemTokens(it);
+  if(!toks.length) return null;
+  const codeCore = String(it.code || '').toLowerCase()
+    .replace(/^icon_avatar_(?:male_|female_)?(?:cos_|sc_)?(?:top_|bottom_|head_|hair_|shoe_|shoes_|mask_|accessory_|headadditive_)?/i, '')
+    .replace(/^icon_/i, '')
+    .trim();
+
+  let bestPath = null, bestScore = 0;
+  for(const [bpath, info] of Object.entries(IOS_RES.bundleIndex.bundles)){
+    if(targetBundlePath && bpath.toLowerCase() === targetBundlePath.toLowerCase()) continue;
+    const meshNames = (info.m || []).map(x => String(x[1] || ''));
+    const texNames = (info.t || []).map(x => String(x[1] || ''));
+    const candMeshes = partRx ? meshNames.filter(n => partRx.test(n)) : meshNames;
+    const candTexs = partRx ? texNames.filter(n => partRx.test(n)) : texNames;
+    if(!candMeshes.length && !candTexs.length) continue;
+
+    const hay = (candMeshes.join(' ') + ' ' + candTexs.join(' ')).toLowerCase();
+    let score = 0;
+    if(codeCore && codeCore.length >= 4 && hay.includes(codeCore)) score += 100;
+    let matchedToks = 0;
+    for(const tk of toks){
+      if(hay.includes(tk)){ matchedToks++; score += (tk.length >= 5 ? 12 : 7); }
+    }
+    if(matchedToks === toks.length && toks.length >= 1) score += 25;
+    if(score > bestScore){ bestScore = score; bestPath = bpath; }
+  }
+  return bestScore >= 20 ? { bundlePath: bestPath, score: bestScore } : null;
 }
 
 // BỘ MÁY UNITYFS + SERIALIZEDFILE V22 + LZMA EXACT-SIZE REPACKER (ĐÃ KIỂM CHỨNG 100% TRÊN BUNDLE THẬT)
@@ -1871,7 +2156,82 @@ const UNITYFS_TOOL = (() => {
     return { ...packed, patchedCount: repl.size, log };
   }
 
-  return { inspectBundle, autoPatchBundles };
+  async function patchCharacterMultiPart(targetRaw, patchJobs){
+    // patchJobs: Array<{ label, cat, filterPart, donorRaw }>
+    const tInfo = await inspectBundle(targetRaw);
+    const repl = new Map();
+    const zeroSlices = [];
+    const log = [];
+
+    for(const job of patchJobs){
+      const dInfo = await inspectBundle(job.donorRaw);
+      const partRx = job.filterPart ? new RegExp(job.filterPart, 'i') : null;
+      const tMeshes = partRx ? tInfo.meshes.filter(m => partRx.test(m.name)) : tInfo.meshes;
+      const dMeshes = partRx ? dInfo.meshes.filter(m => partRx.test(m.name)) : dInfo.meshes;
+      const tTexs = partRx ? tInfo.textures.filter(t => partRx.test(t.name)) : tInfo.textures;
+      const dTexs = partRx ? dInfo.textures.filter(t => partRx.test(t.name)) : dInfo.textures;
+
+      const dMeshBySlot = new Map();
+      for(const dm of dMeshes){
+        const k = slotKey(dm.name) || 'mesh';
+        if(!dMeshBySlot.has(k)) dMeshBySlot.set(k, dm);
+      }
+      let jobHits = 0;
+      for(const tm of tMeshes){
+        const k = slotKey(tm.name) || 'mesh';
+        const dm = dMeshBySlot.get(k) || dMeshes[0];
+        if(!dm) continue;
+        repl.set(tm.pid, swapUmaMesh(tm.data, dm.data, tInfo.sf.le));
+        log.push(`[${job.cat}] Mesh: ${tm.name} ← ${dm.name}`);
+        jobHits++;
+      }
+
+      const dTexBySlot = new Map();
+      for(const dt of dTexs){
+        const k = slotKey(dt.name);
+        if(k && !dTexBySlot.has(k)) dTexBySlot.set(k, dt);
+      }
+      for(const tt of tTexs){
+        const k = slotKey(tt.name);
+        const dt = k ? dTexBySlot.get(k) : null;
+        if(!dt) continue;
+        const swapped = swapTex2DInline(tt.data, dt.data, dInfo.ressNode ? dInfo.ressNode.data : null, tInfo.sf.le);
+        repl.set(tt.pid, swapped.bytes);
+        if(swapped.oldSlice[1] > 0) zeroSlices.push(swapped.oldSlice);
+        log.push(`[${job.cat}] Texture: ${tt.name} ← ${dt.name}`);
+        jobHits++;
+      }
+      if(!jobHits){
+        log.push(`[${job.cat}] ⚠️ Không tìm thấy cặp slot khớp cho "${job.label}"`);
+      }
+    }
+
+    if(!repl.size) throw new Error('Không ghép được đối tượng UMAMeshData/Texture2D nào vào bundle đích.');
+
+    const newCab = rebuildSF22(tInfo.sf, repl);
+    const nodeMap = new Map();
+    for(const nd of tInfo.parsed.nodes){
+      if(nd.path === tInfo.cabNode.path){
+        nodeMap.set(nd.path, newCab);
+      } else if(tInfo.ressNode && nd.path === tInfo.ressNode.path){
+        const ress = new Uint8Array(nd.data);
+        for(const [off, sz] of zeroSlices){
+          if(off >= 0 && off + sz <= ress.length) ress.fill(0, off, off + sz);
+        }
+        nodeMap.set(nd.path, ress);
+      } else {
+        nodeMap.set(nd.path, nd.data);
+      }
+    }
+
+    const packed = await packUnityFSLzmaExact(tInfo.parsed, nodeMap, targetRaw.length);
+    if(!(packed.bytes instanceof Uint8Array) || packed.bytes.length < 1024 || packed.bytes[0] !== 0x55 || packed.bytes[1] !== 0x6E){
+      throw new Error('Bundle UnityFS sau khi đóng gói không hợp lệ');
+    }
+    return { ...packed, patchedCount: repl.size, log };
+  }
+
+  return { inspectBundle, autoPatchBundles, patchCharacterMultiPart };
 })();
 
 async function openDirectBundlePatcher(){
@@ -2209,7 +2569,7 @@ async function importLocalCatalogFile(file){
     st.syncMsg = `Đã nạp ${parsed.length.toLocaleString('vi-VN')} vật phẩm (6 mục) từ ${file.name}`;
     await idbSetCatalog({ ts: st.syncTime, source: st.syncSource, items: parsed });
     toast(`✅ Đã nạp ${parsed.length.toLocaleString('vi-VN')} vật phẩm!`);
-    if(st.step === 2) renderStep2();
+    if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
   }catch(e){
     toast('Lỗi đọc file: ' + (e.message || e));
   }
@@ -2233,7 +2593,7 @@ async function syncFFItems(force = false){
       st.syncSource = cached.source || 'Cache IndexedDB';
       st.syncError = '';
       st.syncMsg = `Đã tải ${st.items.length.toLocaleString('vi-VN')} vật phẩm (6 mục • ${st.syncSource})`;
-      if(st.step === 2) renderStep2();
+      if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
       return;
     }
   }
@@ -2241,7 +2601,7 @@ async function syncFFItems(force = false){
   st.syncLoading = true;
   st.syncMsg = 'Đang đồng bộ dữ liệu thật (6 mục: Súng, Đầu, Áo, Quần, Giày, Mặt nạ)...';
   st.syncError = '';
-  if(st.step === 2) renderStep2();
+  if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
 
   try{
     const { items, source } = await fetchRawItemsMultiSource();
@@ -2261,7 +2621,7 @@ async function syncFFItems(force = false){
     if(force) toast('⚠️ Chưa tải được ff_items.json — xem hướng dẫn bên dưới');
   }finally{
     st.syncLoading = false;
-    if(st.step === 2) renderStep2();
+    if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
   }
 }
 
@@ -2697,7 +3057,7 @@ async function openAdminHistory(){
     const byId = new Map(st.items.map(x => [x.id, x]));
     for(const id of (entry.ids || [])){ if(byId.has(String(id))) st.selected.set(String(id), byId.get(String(id))); }
     st.device = entry.device || 'ios';
-    modal(''); st.step = 2; renderStep2(); toast(`Đã nạp ${st.selected.size} vật phẩm`);
+    modal(''); if(!st.char) st.char = st.characters[0]; st.step = 3; renderStep3Items(); toast(`Đã nạp ${st.selected.size} vật phẩm`);
   });
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const next = list.filter((_, i) => i !== Number(b.dataset.del));
@@ -2777,17 +3137,17 @@ function renderStep1(){
   $('#app').innerHTML = `
     <div class="step1-top">
       <a class="pill bug" href="${CONTACT_URL}" target="_blank" rel="noopener">🐞 Báo lỗi</a>
-      <span class="pill"><span class="dot" style="background:#10b981"></span>Free Fire • Auto Icon</span>
+      <span class="pill"><span class="dot" style="background:#10b981"></span>Free Fire • Auto Mod</span>
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 <b>Thông báo:</b> ${esc(CFG.notice)}</div>` : ''}
     <h1>Chọn thiết bị của bạn</h1>
-    <p class="sub">Chọn hệ điều hành để đóng gói đúng cấu trúc file mod Free Fire (hỗ trợ xuất file .3105 Schema v9 cho iOS).</p>
+    <p class="sub">Bước 1/3: Chọn hệ điều hành → Chọn nhân vật mod → Chọn đồ để xuất file UnityFS đã mod thật.</p>
 
     <button class="dev ${lockIos?'locked':''}" id="d_ios">
       <div class="ic">🍎</div>
       <div>
         <h3>iOS ${CFG.maintenanceIos?'<span class="tag err">BẢO TRÌ</span>':''}</h3>
-        <p>Xuất file ZIP + tệp <b>.3105</b> (Schema v9) cho iPhone / iPad.</p>
+        <p>Xuất file <b>UnityFS đã mod</b> đúng đường dẫn iOS + tệp <b>.3105</b> (Schema v9).</p>
         <span class="tag">KHUYÊN DÙNG</span><span class="tag l">ZIP + .3105</span>
       </div>
     </button>
@@ -2796,8 +3156,8 @@ function renderStep1(){
       <div class="ic">🤖</div>
       <div>
         <h3>Android ${CFG.maintenanceAndroid?'<span class="tag err">BẢO TRÌ</span>':''}</h3>
-        <p>Xuất file ZIP theo cấu trúc thư mục Android (đường dẫn sẽ cập nhật sau).</p>
-        <span class="tag ok">DỄ CÀI ĐẶT</span><span class="tag l">ZIP Android</span>
+        <p>Chọn nhân vật &amp; đồ Android (cần bổ sung gói tài nguyên Android để ghép file thật).</p>
+        <span class="tag ok">ANDROID</span><span class="tag l">ZIP Android</span>
       </div>
     </button>
 
@@ -2806,24 +3166,118 @@ function renderStep1(){
       <div class="ic">⚡</div>
       <div>
         <h3>Chọn cả 2 (iOS + Android)</h3>
-        <p>Chọn skin 1 lần → xuất đồng thời <b>adroi.zip + ios.zip + .3105</b>.</p>
+        <p>Chế độ quản trị: chọn nhân vật &amp; đồ để kiểm thử và xuất gói mod.</p>
         <span class="tag" style="background:linear-gradient(135deg,#0284c7,#7c3aed)">CHỈ ADMIN</span>
-        <span class="tag l">iOS + Android + .3105</span>
+        <span class="tag l">iOS + .3105</span>
       </div>
     </button>` : ''}
   `;
 
-  $('#d_ios').onclick = () => { if(lockIos) return toast('🛠️ iOS đang bảo trì'); st.device='ios'; st.step=2; renderStep2(); };
-  $('#d_and').onclick = () => { if(lockAnd) return toast('🛠️ Android đang bảo trì'); st.device='android'; st.step=2; renderStep2(); };
-  if($('#d_both')) $('#d_both').onclick = () => { st.device='both'; st.step=2; renderStep2(); };
+  const goChar = (dev) => {
+    st.device = dev;
+    st.step = 2;
+    if((dev === 'ios' || dev === 'both') && !IOS_RES.zipBytes && !_iosAutoTried){
+      _iosAutoTried = true;
+      fetchIosResOnline(true);
+    }
+    renderStep2Char();
+  };
+  $('#d_ios').onclick = () => { if(lockIos) return toast('🛠️ iOS đang bảo trì'); goChar('ios'); };
+  $('#d_and').onclick = () => { if(lockAnd) return toast('🛠️ Android đang bảo trì'); goChar('android'); };
+  if($('#d_both')) $('#d_both').onclick = () => goChar('both');
 }
 
 /* ============================================================================
- * 11. BƯỚC 2 (KHO SKIN FREE FIRE — GIAO DIỆN LƯỚI GIỐNG ẢNH MẪU)
+ * 11A. BƯỚC 2 (CHỌN NHÂN VẬT MOD — TRƯỚC KHI CHỌN ĐỒ)
  * ==========================================================================*/
-function renderStep2(){
+function renderStep2Char(){
   if(st.landing) return;
-  st.step = 2; renderHeader();
+  st.step = 2; renderHeader(); bar('');
+  const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
+  const q = st.charQ.toLowerCase().trim();
+  const list = st.characters.filter(c => !q || c.name.toLowerCase().includes(q) || (c.codenames||[]).some(k => k.includes(q)));
+
+  $('#app').innerHTML = `
+    <div class="step1-top">
+      <button class="pill" id="btnBack1">← Đổi thiết bị</button>
+      <span class="pill active">${devLabel}</span>
+      <span class="pill">👤 Bước 2/3: Chọn nhân vật mod</span>
+    </div>
+    ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
+    ${(st.device === 'ios' || st.device === 'both') ? `
+    <div class="sync-bar" style="background:linear-gradient(135deg,#f0f9ff,#eef2ff);border-color:#c7d2fe">
+      <div style="flex:1;min-width:190px">
+        <b id="iosResSt">${esc(IOS_RES.status)}</b>
+        <small>Nguồn iOS Release 1.4 • Index: ${IOS_RES.bundleIndex ? ('✅ ' + Object.keys(IOS_RES.bundleIndex.bundles || {}).length + ' bundle') : 'chưa có ios_bundle_index.json'}</small>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="sync-btn" id="btnFetchRes2" ${IOS_RES.loading?'disabled':''}>${IOS_RES.loading?'Đang tải...':'⚡ Tự tải'}</button>
+        <a class="sync-btn" style="background:#0284c7;text-decoration:none" href="${esc(FF_PATH_CONFIG.iosResZipUrl)}" target="_blank" rel="noopener">⬇️ Tải ZIP</a>
+        <button class="sync-btn" id="btnPickRes2" style="background:#7c3aed">📂 Nạp ZIP</button>
+        <input type="file" id="inpResZip2" accept=".zip,application/zip" class="hide">
+      </div>
+    </div>` : ''}
+    <h1 style="margin-bottom:4px">Chọn nhân vật gốc để mod</h1>
+    <p class="sub">Chọn nhân vật bạn đang mặc trong game. Toàn bộ Áo, Quần, Đầu, Giày, Mặt nạ ở bước sau sẽ được ghép vào đúng bundle của nhân vật này.</p>
+    <div class="search-wrap">
+      <span>🔍</span>
+      <input id="cqInp" value="${esc(st.charQ)}" placeholder="Tìm nhân vật... vd: Ignis, Alok, Dimitri, Kapella...">
+      ${st.charQ ? '<button id="cqClr" style="font-weight:900;color:#64748b">✕</button>' : ''}
+    </div>
+    <div class="char-grid">
+      ${list.map(c => {
+        const matchedBundle = resolveCharacterTargetBundle(c);
+        const isSel = st.char && st.char.id === c.id;
+        const imgUrl = c.imgId ? FF_SYNC_CONFIG.cdnImageUrl(c.imgId) : '';
+        const initials = c.name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+        return `
+        <div class="ccard ${c.vfx?'vfx':''} ${isSel?'active':''}" data-cid="${esc(c.id)}">
+          <div class="cimg">
+            ${imgUrl ? `<img loading="lazy" src="${esc(imgUrl)}" alt="${esc(c.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="cfb" style="display:none">${esc(initials)}</span>` : `<span class="cfb">${esc(initials)}</span>`}
+            ${c.vfx ? '<span class="vfx-pill">✨ VFX</span>' : '<span class="pick-pill">Chọn</span>'}
+            ${c.fxText ? `<span class="fx-ribbon">${esc(c.fxText)}</span>` : ''}
+          </div>
+          <div class="cbody">
+            <div class="cname">${esc(c.name)}</div>
+            <div class="cmeta">${c.slots} vị trí${c.verified ? ' • Đã xác minh' : ''}</div>
+            <div class="ctags">
+              ${(c.tags || []).map(t => `<span class="ctag ${t.includes('Súng')?'gun':''}">${t.includes('Súng')?'🔫 ':'🧍 '}${esc(t)}</span>`).join('')}
+              ${matchedBundle ? `<span class="ctag ok">✅ ${esc(matchedBundle.split('/').pop().split('.')[0])}</span>` : ''}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  $('#btnBack1').onclick = renderStep1;
+  if($('#btnFetchRes2')) $('#btnFetchRes2').onclick = () => fetchIosResOnline(false);
+  if($('#btnPickRes2')){
+    $('#btnPickRes2').onclick = () => $('#inpResZip2').click();
+    $('#inpResZip2').onchange = e => {
+      const f = e.target.files && e.target.files[0];
+      if(f) loadIosResFromFile(f);
+      e.target.value = '';
+    };
+  }
+  $('#cqInp').oninput = e => { st.charQ = e.target.value; renderStep2Char(); };
+  if($('#cqClr')) $('#cqClr').onclick = () => { st.charQ = ''; renderStep2Char(); };
+  document.querySelectorAll('.ccard').forEach(el => el.onclick = () => {
+    const ch = st.characters.find(x => x.id === el.dataset.cid);
+    if(!ch) return;
+    st.char = ch;
+    st.step = 3;
+    renderStep3Items();
+  });
+}
+
+/* ============================================================================
+ * 11B. BƯỚC 3 (KHO SKIN FREE FIRE — GIAO DIỆN LƯỚI 4 CỘT + CHỌN ĐỒ MOD)
+ * ==========================================================================*/
+function renderStep3Items(){
+  if(st.landing) return;
+  if(!st.char) return renderStep2Char();
+  st.step = 3; renderHeader();
   const q = st.q.toLowerCase().trim();
   const filtered = st.items.filter(it =>
     (st.cat === 'Tất cả' || it.cat === st.cat) &&
@@ -2831,6 +3285,7 @@ function renderStep2(){
   );
   const shown = filtered.slice(0, st.pageLimit);
   const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
+  const targetBundle = resolveCharacterTargetBundle(st.char);
 
   const catCounts = {};
   for(const it of st.items) catCounts[it.cat] = (catCounts[it.cat] || 0) + 1;
@@ -2838,8 +3293,9 @@ function renderStep2(){
 
   $('#app').innerHTML = `
     <div class="step1-top">
-      <button class="pill" id="btnBack">← Quay lại</button>
+      <button class="pill" id="btnBack2">← Đổi nhân vật</button>
       <span class="pill active">${devLabel}</span>
+      <span class="pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">👤 ${esc(st.char.name)}${targetBundle ? ' ✅' : ''}</span>
       <button class="pill" id="btnClr">🗑 Xóa chọn</button>
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
@@ -2856,18 +3312,18 @@ function renderStep2(){
         <input type="file" id="inpImportCat" accept=".json,.csv,application/json,text/csv" class="hide">
       </div>
     </div>` : ''}
-    ${(st.device === 'ios' || st.device === 'both') ? `
+    ${((st.device === 'ios' || st.device === 'both') && (isAdminUser() || !IOS_RES.zipBytes || IOS_RES.loading)) ? `
     <div class="sync-bar" style="background:linear-gradient(135deg,#f0f9ff,#eef2ff);border-color:#c7d2fe">
       <div style="flex:1;min-width:190px">
         <b id="iosResSt">${esc(IOS_RES.status)}</b>
-        <small>Nguồn iOS Release 1.4 (<code>crabking1707/timestop</code>) • Index: ${IOS_RES.bundleIndex ? ('✅ ' + Object.keys(IOS_RES.bundleIndex.bundles || {}).length + ' bundle') : 'chưa có ios_bundle_index.json'}</small>
+        <small>Nhân vật đích: <b>${esc(st.char.name)}</b> ${targetBundle ? `(${esc(targetBundle.split('/').pop())})` : '(chưa khớp bundle)'} • Index: ${IOS_RES.bundleIndex ? ('✅ ' + Object.keys(IOS_RES.bundleIndex.bundles || {}).length + ' bundle') : 'chưa có ios_bundle_index.json'}</small>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="sync-btn" id="btnFetchRes" ${IOS_RES.loading?'disabled':''}>${IOS_RES.loading?'Đang tải...':'⚡ Tự tải ZIP'}</button>
         <a class="sync-btn" style="background:#0284c7;text-decoration:none" href="${esc(FF_PATH_CONFIG.iosResZipUrl)}" target="_blank" rel="noopener">⬇️ Tải ZIP (238MB)</a>
         <button class="sync-btn" id="btnPickRes" style="background:#7c3aed">📂 Nạp ZIP</button>
-        <button class="sync-btn" id="btnDirectPatch" style="background:#059669">🔧 Ghép 2 Bundle</button>
-        ${IOS_RES.zipBytes ? '<button class="sync-btn" id="btnClrRes" style="background:#dc2626">🗑</button>' : ''}
+        ${isAdminUser() ? '<button class="sync-btn" id="btnDirectPatch" style="background:#059669">🔧 Ghép thủ công</button>' : ''}
+        ${IOS_RES.zipBytes && isAdminUser() ? '<button class="sync-btn" id="btnClrRes" style="background:#dc2626">🗑</button>' : ''}
         <input type="file" id="inpResZip" accept=".zip,application/zip" class="hide">
       </div>
     </div>` : ''}
@@ -2902,16 +3358,16 @@ function renderStep2(){
         </div>`;
       }).join('') || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px 16px">
         <b style="display:block;font-size:15px;margin-bottom:6px">${st.items.length ? 'Không tìm thấy vật phẩm phù hợp' : (st.syncLoading ? 'Đang tải danh sách vật phẩm...' : 'Chưa có dữ liệu vật phẩm')}</b>
-        <p class="sub" style="margin:0">${st.items.length ? 'Thử đổi từ khóa hoặc chọn danh mục khác.' : (isAdminUser() ? 'Chạy GitHub Action <b>sync-ff.yml</b> để cập nhật <code>ff_items.json</code> (kèm trường màu <code>"5"</code>) hoặc bấm <b>Nhập JSON/CSV</b>.' : 'Vui lòng đợi vài giây hoặc tải lại trang.')}</p>
+        <p class="sub" style="margin:0">${st.items.length ? 'Thử đổi từ khóa hoặc chọn danh mục khác.' : (isAdminUser() ? 'Chạy GitHub Action <b>sync-ff.yml</b> để cập nhật <code>ff_items.json</code> hoặc bấm <b>Nhập JSON/CSV</b>.' : 'Vui lòng đợi vài giây hoặc tải lại trang.')}</p>
       </div>`}
     </div>
     ${filtered.length > shown.length ? `<button class="cta" id="btnMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} vật phẩm)</button>` : ''}
   `;
 
-  $('#btnBack').onclick = renderStep1;
-  $('#btnClr').onclick = () => { st.selected.clear(); renderStep2(); };
+  $('#btnBack2').onclick = renderStep2Char;
+  $('#btnClr').onclick = () => { st.selected.clear(); renderStep3Items(); };
   if($('#btnSync')) $('#btnSync').onclick = () => syncFFItems(true);
-  if($('#btnFetchRes')) $('#btnFetchRes').onclick = fetchIosResOnline;
+  if($('#btnFetchRes')) $('#btnFetchRes').onclick = () => fetchIosResOnline(false);
   if($('#btnPickRes')){
     $('#btnPickRes').onclick = () => $('#inpResZip').click();
     $('#inpResZip').onchange = e => {
@@ -2931,9 +3387,9 @@ function renderStep2(){
     };
   }
   if($('#btnExportCat')) $('#btnExportCat').onclick = exportCatalogJson;
-  $('#qInp').oninput = e => { st.q = e.target.value; st.pageLimit = 80; renderStep2(); };
-  if($('#qClr')) $('#qClr').onclick = () => { st.q = ''; renderStep2(); };
-  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { st.cat = b.dataset.cat; st.pageLimit = 80; renderStep2(); });
+  $('#qInp').oninput = e => { st.q = e.target.value; st.pageLimit = 80; renderStep3Items(); };
+  if($('#qClr')) $('#qClr').onclick = () => { st.q = ''; renderStep3Items(); };
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { st.cat = b.dataset.cat; st.pageLimit = 80; renderStep3Items(); });
   document.querySelectorAll('.hcard').forEach(el => el.onclick = () => {
     const id = el.dataset.id;
     if(st.selected.has(id)) st.selected.delete(id);
@@ -2941,16 +3397,16 @@ function renderStep2(){
       const it = st.items.find(x => x.id === id);
       if(it) st.selected.set(id, it);
     }
-    renderStep2();
+    renderStep3Items();
   });
-  if($('#btnMore')) $('#btnMore').onclick = () => { st.pageLimit += 120; renderStep2(); };
+  if($('#btnMore')) $('#btnMore').onclick = () => { st.pageLimit += 120; renderStep3Items(); };
 
   const cnt = st.selected.size;
   const previewNames = [...st.selected.values()].slice(0,3).map(x => x.name).join(', ');
   bar(`
     <span class="cnt">${cnt}</span>
     <div class="info">
-      <b>Đã chọn ${cnt} vật phẩm</b>
+      <b>Đã chọn ${cnt} món • ${esc(st.char.name)}</b>
       <small>${cnt ? esc(previewNames) : 'Chưa chọn vật phẩm nào'}</small>
     </div>
     <button class="go" id="btnConfirm" ${cnt?'':'disabled'}>Xác nhận (${cnt}) →</button>
@@ -2959,115 +3415,252 @@ function renderStep2(){
 }
 
 /* ============================================================================
- * 12. TẠO FILE MOD (ZIP + .3105 SCHEMA V9, TRỪ 1 ĐIỂM)
+ * 12. TẠO FILE MOD THẬT (GHÉP UNITYFS + LZMA KHỚP KÍCH THƯỚC + .3105, KHÔNG XUẤT MANIFEST GIẢ)
  * ==========================================================================*/
+function partFilterStringForCat(cat){
+  if(cat === 'Áo') return '_Top_|_Body_';
+  if(cat === 'Quần') return '_Bottom_';
+  if(cat === 'Đầu') return '_Head_|_Hair_';
+  if(cat === 'Giày') return '_Shoe|_Foot_';
+  if(cat === 'Mặt nạ') return '_Mask_|_Accessory_|_Facepaint_';
+  return '';
+}
+
+async function executeRealIosBuild(targetBundlePath, resolvedJobs){
+  const u = st.user;
+  if(!u) return;
+  const targetRec = IOS_RES.entries.get(targetBundlePath.toLowerCase());
+  if(!targetRec) throw new Error('Không tìm thấy bundle đích trong contentcache_ios.zip: ' + targetBundlePath);
+
+  modal(`<div class="modal"><div class="box" style="text-align:center">
+    <h2>⏳ Đang ghép file UnityFS thật...</h2>
+    <p class="sub" id="bldSt">Đang giải nén bundle đích (${esc(targetRec.basename)}) và ${resolvedJobs.length} bundle nguồn...</p>
+  </div></div>`);
+
+  const targetRaw = await extractZipEntryBytes(IOS_RES.zipBytes, targetRec);
+  const patchJobs = [];
+  const donorCache = new Map();
+
+  for(let i = 0; i < resolvedJobs.length; i++){
+    const job = resolvedJobs[i];
+    const stEl = $('#bldSt');
+    if(stEl) stEl.textContent = `Đang trích xuất nguồn ${i+1}/${resolvedJobs.length}: ${job.item.name}...`;
+    let donorRaw = donorCache.get(job.donorBundlePath);
+    if(!donorRaw){
+      const dRec = IOS_RES.entries.get(job.donorBundlePath.toLowerCase());
+      if(!dRec) throw new Error('Không tìm thấy bundle nguồn trong ZIP: ' + job.donorBundlePath);
+      donorRaw = await extractZipEntryBytes(IOS_RES.zipBytes, dRec);
+      donorCache.set(job.donorBundlePath, donorRaw);
+    }
+    patchJobs.push({
+      label: job.item.name,
+      cat: job.item.cat,
+      filterPart: partFilterStringForCat(job.item.cat),
+      donorRaw
+    });
+  }
+
+  const stEl = $('#bldSt');
+  if(stEl) stEl.textContent = 'Đang ghép UMAMeshData + Texture2D và nén LZMA khớp kích thước gốc...';
+
+  const res = await UNITYFS_TOOL.patchCharacterMultiPart(targetRaw, patchJobs);
+  const outPath = normalizeIosBundleOutPath(targetRec.name);
+  const chosenSummary = resolvedJobs.map(j => `${j.item.cat} (${j.item.name})`).join(', ');
+  const safeCharSlug = String(st.char.name || 'FF').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const baseSlug = `Modskin_FF_iOS_${safeCharSlug}_${resolvedJobs.length}mon`;
+  const patch3105Name = baseSlug + '.3105';
+
+  // Đóng gói .3105 CHỈ CHỨA TỆP UNITYFS ĐÃ MOD THẬT TẠI ĐÚNG ĐƯỜNG DẪN GAME
+  const patch3105Bytes = await PATCH3105.build({
+    bundleID: FF_PATH_CONFIG.iosBundleId,
+    name: `Mod ${st.char.name} (${resolvedJobs.length} món)`,
+    author: FF_PATH_CONFIG.author3105,
+    files: [{ name: outPath, data: res.bytes }]
+  });
+  if(!(patch3105Bytes instanceof Uint8Array) || patch3105Bytes.length < 64 || patch3105Bytes[0] !== 0x33 || patch3105Bytes[1] !== 0x31 || patch3105Bytes[2] !== 0x30 || patch3105Bytes[3] !== 0x35){
+    throw new Error('Lỗi đóng gói tệp .3105 không hợp lệ. CHƯA trừ điểm.');
+  }
+
+  const nowStr = new Date().toLocaleString('vi-VN');
+  const guideTxt = [
+    '=====================================================',
+    '   MODSKIN FF - HƯỚNG DẪN CÀI ĐẶT MOD SKIN iOS',
+    '=====================================================',
+    '',
+    '1. Cài bằng App 3105: mở trực tiếp file ' + patch3105Name + '.',
+    '2. Hoặc cài thủ công qua Filza:',
+    '   - Giải nén file ZIP này ra.',
+    '   - Sao chép thư mục [Documents] bên trong.',
+    '   - Dán vào thư mục dữ liệu ứng dụng Free Fire:',
+    '     /var/mobile/Containers/Data/Application/Free Fire/',
+    '   - Chọn "Ghi đè tất cả" (Replace all).',
+    '3. Đóng hoàn toàn Free Fire và mở lại game.',
+    '====================================================='
+  ].join('\n');
+
+  const infoTxt = [
+    '=====================================================',
+    '        MODSKIN FF - MAKE BY HIẾU GAMER',
+    '=====================================================',
+    'Thời gian tạo: ' + nowStr,
+    'Phiên bản game: Free Fire (iOS)',
+    'Nhân vật: ' + st.char.name,
+    'Các bộ phận đã mod: ' + chosenSummary,
+    'Tệp đã mod: ' + outPath,
+    `Kích thước: ${res.bytes.length} byte (gốc ${targetRaw.length} byte • ${res.exactMatch ? 'KHỚP 100%, đệm ' + res.gap + ' B' : 'vượt gốc'})`,
+    'Số đối tượng đã thay: ' + res.patchedCount,
+    '--- CHI TIẾT GHÉP ---',
+    ...res.log,
+    '====================================================='
+  ].join('\n');
+
+  // ZIP ĐẦU RA THẬT: chỉ đặt tệp UnityFS đã mod vào đúng thư mục gameassetbundles/ (chỉ xuất file UnityFS đã mod thật)
+  const finalZipName = baseSlug + '.zip';
+  const finalZipBlob = zipStore([
+    { name: outPath, data: res.bytes },
+    { name: patch3105Name, data: patch3105Bytes },
+    { name: 'HUONG_DAN_CAI_DAT.txt', data: guideTxt },
+    { name: 'THONG_TIN_MOD.txt', data: infoTxt }
+  ]);
+
+  // Chỉ trừ điểm SAU KHI tệp UnityFS và .3105 thật đã tạo & kiểm chứng xong
+  await B.consume(u.uid);
+
+  modal(`<div class="modal" id="mo"><div class="box">
+    <button class="x" id="mx">✕</button>
+    <h2>🎉 Đã mod &amp; tạo file thành công!</h2>
+    <p class="sub">Đã trừ 1 điểm • Nhân vật: <b>${esc(st.char.name)}</b> • Đã ghép <b>${res.patchedCount}</b> đối tượng vào tệp UnityFS thật.<br>
+    <small>Kích thước: <b>${res.bytes.length.toLocaleString('vi-VN')} B</b> (${res.exactMatch ? '✅ khớp 100% file gốc' : '⚠️ lớn hơn gốc'})<br>
+    Đường dẫn: <code>${esc(outPath)}</code></small></p>
+    <button class="cta pri" id="dlZip" style="margin-bottom:8px">⬇️ Tải ${esc(finalZipName)}</button>
+    <button class="cta ok" id="dl3105" style="margin-bottom:8px">📦 Tải riêng ${esc(patch3105Name)}</button>
+    <button class="cta" id="dlTxt" style="background:#f1f5f9;color:#0f172a;margin-bottom:10px">📄 Tải THONG_TIN_MOD.txt</button>
+    <pre style="background:#f8fafc;padding:8px;border-radius:10px;font-size:11px;max-height:130px;overflow:auto;white-space:pre-wrap">${esc(res.log.join('\n'))}</pre>
+  </div></div>`);
+
+  $('#mx').onclick = () => modal('');
+  $('#dlZip').onclick = () => triggerDownload(finalZipBlob, finalZipName);
+  $('#dl3105').onclick = () => triggerDownload(new Blob([patch3105Bytes], {type:'application/octet-stream'}), patch3105Name);
+  $('#dlTxt').onclick = () => triggerDownload(new Blob([infoTxt], {type:'text/plain;charset=utf-8'}), 'THONG_TIN_MOD.txt');
+}
+
+function openBundleResolveModal(targetBundlePath, itemMatches){
+  const bundleEntries = IOS_RES.entryList.filter(e => !/\.(txt|json|png|jpg|plist)$/i.test(e.basename) && e.uncompSize > 1024);
+  const mkOpts = (selectedPath) => {
+    const top = bundleEntries.slice(0, 350);
+    const hasSel = selectedPath && top.some(e => e.name.toLowerCase() === selectedPath.toLowerCase());
+    let html = '<option value="">-- Chọn bundle nguồn trong contentcache_ios.zip --</option>';
+    if(selectedPath && !hasSel){
+      const rec = IOS_RES.entries.get(selectedPath.toLowerCase());
+      if(rec) html += `<option value="${esc(rec.name)}" selected>✅ ${esc(rec.basename)} (${Math.round(rec.uncompSize/1024)} KB)</option>`;
+    }
+    html += top.map(e => `<option value="${esc(e.name)}" ${selectedPath && e.name.toLowerCase()===selectedPath.toLowerCase()?'selected':''}>${esc(e.basename)} (${Math.round(e.uncompSize/1024)} KB)</option>`).join('');
+    return html;
+  };
+
+  modal(`<div class="modal" id="mo"><div class="box">
+    <button class="x" id="mx">✕</button>
+    <h2>🔗 Xác nhận Bundle để ghép thật</h2>
+    <p class="sub">${IOS_RES.bundleIndex ? 'Một số món chưa tự khớp tên trong <code>ios_bundle_index.json</code>.' : 'Chưa có tệp <code>ios_bundle_index.json</code> nên chưa thể tự dò tên bundle.'} Hãy chọn bundle tương ứng bên dưới (CHƯA trừ điểm).</p>
+    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">👤 Bundle ĐÍCH của nhân vật ${esc(st.char.name)}:</label>
+    <select id="mr_target">${mkOpts(targetBundlePath || '')}</select>
+    ${itemMatches.map((m, idx) => `
+      <label style="font-size:12px;font-weight:800;display:block;margin:6px 0 4px">${idx+1}. [${esc(m.item.cat)}] ${esc(m.item.name)} ${m.donorBundlePath?'✅':'⚠️'}:</label>
+      <select class="mr_donor" data-idx="${idx}">${mkOpts(m.donorBundlePath || '')}</select>
+    `).join('')}
+    <p class="err" id="mr_err"></p>
+    <button class="cta pri" id="mr_go">⚡ Ghép UnityFS thật &amp; Xuất file (-1 điểm)</button>
+  </div></div>`);
+
+  $('#mx').onclick = () => modal('');
+  $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
+  $('#mr_go').onclick = async () => {
+    const err = $('#mr_err'); err.textContent = '';
+    const tPath = $('#mr_target').value;
+    if(!tPath) return err('Vui lòng chọn Bundle đích cho nhân vật ' + st.char.name);
+    const jobs = [];
+    document.querySelectorAll('.mr_donor').forEach(sel => {
+      const idx = Number(sel.dataset.idx);
+      const dPath = sel.value;
+      if(dPath) jobs.push({ item: itemMatches[idx].item, donorBundlePath: dPath });
+    });
+    if(!jobs.length) return err('Hãy chọn ít nhất 1 Bundle nguồn để ghép.');
+    st.char.customBundlePath = tPath;
+    try{
+      await executeRealIosBuild(tPath, jobs);
+    }catch(e){
+      modal('');
+      toast('Lỗi ghép file (CHƯA trừ điểm): ' + (e.message || e));
+    }
+  };
+}
+
 async function buildModPackage(){
   const u = st.user;
   if(!u) return;
+  if(!st.char) return toast('Vui lòng chọn nhân vật mod ở Bước 2');
   if(!st.selected.size) return toast('Chưa chọn vật phẩm nào');
   if(u.credits < 1){
     const c = $('#credit'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
     return toast('Bạn cần ít nhất 1 điểm để tạo file — Hãy nạp điểm');
   }
 
+  // Android chưa có gói tài nguyên gốc -> chặn trung thực, KHÔNG xuất manifest giả, KHÔNG trừ điểm
+  if(st.device === 'android'){
+    return toast('⚠️ Chưa có gói tài nguyên Android để ghép file thật (CHƯA trừ điểm). Hãy chọn iOS.');
+  }
+
+  // Đảm bảo đã có contentcache_ios.zip (tự thử tải nếu chưa có)
+  if(!IOS_RES.zipBytes){
+    const ok = await fetchIosResOnline(false);
+    if(!ok || !IOS_RES.zipBytes){
+      modal(`<div class="modal" id="mo"><div class="box">
+        <button class="x" id="mx">✕</button>
+        <h2>📦 Cần nạp contentcache_ios.zip</h2>
+        <p class="sub">Để xuất file <b>UnityFS đã mod thật</b> (không phải file JSON rỗng), trình duyệt cần có gói <code>contentcache_ios.zip</code> (238 MB). <b>CHƯA trừ điểm.</b></p>
+        <a class="cta pri" style="margin-bottom:8px" href="${esc(FF_PATH_CONFIG.iosResZipUrl)}" target="_blank" rel="noopener">⬇️ 1. Tải contentcache_ios.zip về máy</a>
+        <button class="cta ok" id="mPickZip" style="margin-bottom:8px">📂 2. Chọn file ZIP vừa tải (lưu cache 1 lần)</button>
+        <p class="sub" style="margin:6px 0 0;font-size:12px">Mẹo: Khi đẩy repo kèm <code>_worker.js</code> lên Cloudflare Pages, bước này sẽ <b>tự tải 100%</b> không cần tải tay.</p>
+      </div></div>`);
+      $('#mx').onclick = () => modal('');
+      $('#mPickZip').onclick = () => { modal(''); if($('#inpResZip')) $('#inpResZip').click(); };
+      return;
+    }
+  }
+
   const chosen = [...st.selected.values()];
-  const listTxt = [
-    `MODSKIN FF - MAKE BY HIẾU GAMER`,
-    `Thiết bị: ${st.device.toUpperCase()}`,
-    `Đường dẫn cấu hình: ${FF_PATH_CONFIG.buildTag}`,
-    `Số lượng: ${chosen.length} vật phẩm`,
-    `--- DANH SÁCH ---`,
-    ...chosen.map((x,i) => `${i+1}. [${x.cat}] ${x.name} (ID: ${x.id})`)
-  ].join('\n');
+  const unsupportedGuns = chosen.filter(x => x.cat === 'Súng');
+  const avatarItems = chosen.filter(x => x.cat !== 'Súng');
+  if(!avatarItems.length && unsupportedGuns.length){
+    return toast('⚠️ Bộ ghép UnityFS hiện mới hỗ trợ 5 mục trang phục UMA (Đầu, Áo, Quần, Giày, Mặt nạ); mục Súng chưa có mẫu bundle kiểm chứng. CHƯA trừ điểm.');
+  }
 
-  const enc = new TextEncoder();
-  const manifestJson = enc.encode(JSON.stringify({
-    game: "FreeFire",
-    device: st.device,
-    pathConfig: FF_PATH_CONFIG,
-    createdAt: new Date().toISOString(),
-    items: chosen.map(x => ({id: x.id, name: x.name, cat: x.cat, type: x.type}))
-  }, null, 2));
+  const targetBundlePath = resolveCharacterTargetBundle(st.char);
+  const itemMatches = avatarItems.map(item => {
+    const m = resolveDonorBundleForItem(item, targetBundlePath);
+    return { item, donorBundlePath: m ? m.bundlePath : '' };
+  });
 
-  modal(`<div class="modal"><div class="box" style="text-align:center"><h2>⏳ Đang đóng gói...</h2><p class="sub">Đang tạo cấu trúc file ${st.device==='android'?'ZIP':'ZIP + .3105 (Schema v9)'}</p></div></div>`);
+  const allMatched = Boolean(targetBundlePath) && itemMatches.every(m => Boolean(m.donorBundlePath));
+  if(!allMatched){
+    // Mở bảng xác nhận/chọn bundle thay vì xuất file giả
+    openBundleResolveModal(targetBundlePath, itemMatches);
+    return;
+  }
 
   try{
-    const baseSlug = `Modskin_FF_${st.device}_${chosen.length}skin`;
-    let patch3105Bytes = null, patch3105Name = null;
-
-    if(st.device === 'ios' || st.device === 'both'){
-      patch3105Name = baseSlug + '.3105';
-      patch3105Bytes = await PATCH3105.build({
-        bundleID: FF_PATH_CONFIG.iosBundleId,
-        name: `Mod Skin FF (${chosen.length} skin)`,
-        author: FF_PATH_CONFIG.author3105,
-        files: [
-          { name: FF_PATH_CONFIG.iosBasePath + 'ff_mod_manifest.json', data: manifestJson }
-        ]
-      });
-      if(!(patch3105Bytes instanceof Uint8Array) || patch3105Bytes.length < 64 || patch3105Bytes[0] !== 0x33 || patch3105Bytes[1] !== 0x31 || patch3105Bytes[2] !== 0x30 || patch3105Bytes[3] !== 0x35){
-        throw new Error('File .3105 đóng gói không hợp lệ. CHƯA trừ điểm.');
-      }
-    }
-
-    let finalZipBlob, finalZipName;
-    if(st.device === 'both'){
-      const iosZip = new Uint8Array(await zipStore([
-        { name: FF_PATH_CONFIG.iosBasePath + 'ff_mod_manifest.json', data: manifestJson },
-        { name: 'DanhSachSkin.txt', data: listTxt }
-      ]).arrayBuffer());
-      const andZip = new Uint8Array(await zipStore([
-        { name: FF_PATH_CONFIG.androidBasePath + 'ff_mod_manifest.json', data: manifestJson },
-        { name: 'DanhSachSkin.txt', data: listTxt }
-      ]).arrayBuffer());
-      finalZipName = baseSlug + '_BOTH.zip';
-      finalZipBlob = zipStore([
-        { name: 'ios.zip', data: iosZip },
-        { name: 'adroi.zip', data: andZip },
-        { name: patch3105Name, data: patch3105Bytes },
-        { name: 'DanhSachSkin.txt', data: listTxt }
-      ]);
-    } else if(st.device === 'ios'){
-      finalZipName = baseSlug + '.zip';
-      finalZipBlob = zipStore([
-        { name: FF_PATH_CONFIG.iosBasePath + 'ff_mod_manifest.json', data: manifestJson },
-        { name: patch3105Name, data: patch3105Bytes },
-        { name: 'DanhSachSkin.txt', data: listTxt }
-      ]);
-    } else {
-      finalZipName = baseSlug + '.zip';
-      finalZipBlob = zipStore([
-        { name: FF_PATH_CONFIG.androidBasePath + 'ff_mod_manifest.json', data: manifestJson },
-        { name: 'DanhSachSkin.txt', data: listTxt }
-      ]);
-    }
-
-    await B.consume(u.uid);
-
-    modal(`<div class="modal" id="mo"><div class="box">
-      <button class="x" id="mx">✕</button>
-      <h2>🎉 Tạo file thành công!</h2>
-      <p class="sub">Đã trừ 1 điểm • Gói gồm <b>${chosen.length}</b> vật phẩm (${esc(st.device.toUpperCase())}).<br>
-      <small>Đường dẫn hiện tại: <code>${esc(FF_PATH_CONFIG.buildTag)}</code> (cập nhật trong <code>FF_PATH_CONFIG</code>).</small></p>
-      <button class="cta pri" id="dlZip" style="margin-bottom:8px">⬇️ Tải ${esc(finalZipName)}</button>
-      ${patch3105Bytes ? `<button class="cta ok" id="dl3105" style="margin-bottom:8px">📦 Tải riêng ${esc(patch3105Name)}</button>` : ''}
-      <button class="cta" id="dlTxt" style="background:#f1f5f9;color:#0f172a">📄 Tải DanhSachSkin.txt</button>
-    </div></div>`);
-
-    $('#mx').onclick = () => modal('');
-    $('#dlZip').onclick = () => triggerDownload(finalZipBlob, finalZipName);
-    if($('#dl3105')) $('#dl3105').onclick = () => triggerDownload(new Blob([patch3105Bytes], {type:'application/octet-stream'}), patch3105Name);
-    $('#dlTxt').onclick = () => triggerDownload(new Blob([listTxt], {type:'text/plain;charset=utf-8'}), 'DanhSachSkin.txt');
+    await executeRealIosBuild(targetBundlePath, itemMatches);
   }catch(e){
     modal('');
-    toast('Lỗi tạo file (chưa trừ điểm): ' + e.message);
+    toast('Lỗi ghép file (CHƯA trừ điểm): ' + (e.message || e));
   }
 }
 
 function renderCurrent(){
   if(st.landing) return;
   if(!st.user) return authView('login');
-  if(st.step === 2) renderStep2();
+  if(st.step === 3) renderStep3Items();
+  else if(st.step === 2) renderStep2Char();
   else renderStep1();
 }
 
@@ -3109,8 +3702,9 @@ B.onUser(u => {
     presenceTimer = setInterval(() => B.pingOnline(u.uid, true), 60000);
     window.addEventListener('beforeunload', () => B.pingOnline(u.uid, false));
     syncFFItems(false);
-    restoreIosResFromCache().then(ok => { if(ok && st.step === 2) renderStep2(); });
+    restoreIosResFromCache().then(ok => { if(ok){ if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char(); } });
     loadIosBundleIndex();
+    loadCharactersJson();
     renderStep1();
   } else {
     renderHeader();
