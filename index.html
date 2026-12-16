@@ -116,6 +116,31 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
   padding:7px 13px;font-weight:800;font-size:12.5px;color:#334155;
 }
 .cat.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.subcats{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.subcats::-webkit-scrollbar{display:none}
+.subcat{
+  white-space:nowrap;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:99px;
+  padding:5px 11px;font-weight:800;font-size:11.5px;color:#334155;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.subcat.active{background:#dc2626;color:#fff;border-color:#dc2626}
+.subcat.has-sel{border-color:#16a34a;background:#f0fdf4;color:#15803d}
+.subcat.active.has-sel{background:#dc2626;color:#fff;border-color:#16a34a}
+.slots-bar{
+  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;
+}
+.slot-pill{
+  font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;
+  background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;
+}
+.slot-pill.filled{background:#dcfce7;color:#15803d;border-color:#86efac}
+.zip-tile{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;color:#fff;padding:6px;text-align:center;
+}
+.zip-tile .zt-ic{font-size:26px;line-height:1}
+.zip-tile .zt-bd{font-size:9.5px;font-weight:900;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:99px;letter-spacing:.3px}
+.hcard.missing-zip{opacity:.62}
 
 /* Sync status bar */
 .sync-bar{
@@ -503,36 +528,36 @@ const BUILTIN_IOS_BUNDLE_INDEX = {"source":"contentcache_ios.zip (Release 1.4 �
 // DANH SÁCH NHÂN VẬT MOD (ĐÃ XÁC MINH TỪ 67 BUNDLE optionalab_avatar_* TRONG contentcache_ios.zip)
 // Ghi chú: Nhân vật SF v22 nhận trực tiếp 6 gói đồ hiện đại (optionalab_669..685); nhân vật SF v17 ghép chéo nhau giữa các nhân vật v17.
 const DEFAULT_CHARACTERS = [
-  { id: "ignis",      name: "Ignis",              gender: "male",   sfVer: 22, verified: true, vfx: true,  fxText: "✨ Hiệu ứng của đồ", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["superteen","ignis"],              bundleHint: "optionalab_avatar_68", imgId: "" },
-  { id: "alok_aw",    name: "Alok Thức Tỉnh",     gender: "male",   sfVer: 22, verified: true, vfx: true,  fxText: "✨ SF v22 • Tương thích đồ mới", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["djmale_awakening","alok"], bundleHint: "optionalab_avatar_66", imgId: "" },
-  { id: "alvaro_aw",  name: "Alvaro Thức Tỉnh",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["demolitionist_awakening","alvaro"], bundleHint: "optionalab_avatar_64", imgId: "" },
-  { id: "wukong",     name: "Ngộ Không (Wukong)", gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["monkeygod","wukong"],             bundleHint: "optionalab_avatar_21", imgId: "" },
-  { id: "kairos",     name: "Kairos / Eclipse",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["eclipseman","kairos"],            bundleHint: "optionalab_avatar_79", imgId: "" },
-  { id: "ryden",      name: "Aurora / Ryden",     gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["auroraboy","ryden"],              bundleHint: "optionalab_avatar_74", imgId: "" },
-  { id: "mysteryman", name: "Mysteryman (v22)",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["mysteryman"],                     bundleHint: "optionalab_avatar_78", imgId: "" },
-  { id: "villain",    name: "Orion / Villain",    gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["villain","orion"],                bundleHint: "optionalab_avatar_63", imgId: "" },
-  { id: "electricg",  name: "Kassie / Electric",  gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["electricgirl","kassie"],          bundleHint: "optionalab_avatar_72", imgId: "" },
-  { id: "mischief",   name: "Mischief Girl",      gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["mischiefgirl"],                   bundleHint: "optionalab_avatar_73", imgId: "" },
-  { id: "nanosci",    name: "Sonia (Nanoscientist)", gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["nanoscientist","sonia"],        bundleHint: "optionalab_avatar_65", imgId: "" },
-  { id: "crazygirl",  name: "Luna / Crazygirl",   gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["crazygirl","luna"],               bundleHint: "optionalab_avatar_58", imgId: "" },
-  { id: "mademana",   name: "MadeManA (Nữ v22)",  gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["mademana"],                       bundleHint: "optionalab_avatar_47", imgId: "" },
-  { id: "rafael",     name: "Rafael (Hitman)",    gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["hitman","rafael"],                bundleHint: "optionalab_avatar_23", imgId: "" },
-  { id: "alvaro",     name: "Alvaro",             gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["demolitionist","alvaro"],         bundleHint: "optionalab_avatar_26", imgId: "" },
-  { id: "parkour",    name: "Joseph / Parkour",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["parkourguy","joseph"],            bundleHint: "optionalab_avatar_27", imgId: "" },
-  { id: "bounty",     name: "Bounty (Nam v22)",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["bounty"],                         bundleHint: "optionalab_avatar_32", imgId: "" },
-  { id: "delivery",   name: "Delivery (Nam v22)", gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["delivery"],                       bundleHint: "optionalab_avatar_34", imgId: "" },
-  { id: "olivia",     name: "Olivia (Y tá)",      gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["nurse","olivia"],                 bundleHint: "optionalab_avatar_01", imgId: "" },
-  { id: "richgirl",   name: "Caroline (Richgirl)",gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["richgirl","caroline"],            bundleHint: "optionalab_avatar_06", imgId: "" },
-  { id: "alok",       name: "Alok (Bản gốc v17)", gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["djmale","alok"],                  bundleHint: "optionalab_avatar_25", imgId: "" },
-  { id: "dimitri",    name: "Dimitri (v17)",      gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["musicbro_black","dimitri"],       bundleHint: "optionalab_avatar_37", imgId: "" },
-  { id: "thiva",      name: "Thiva (v17)",        gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["musicbro_white","thiva"],         bundleHint: "optionalab_avatar_38", imgId: "" },
-  { id: "kapella",    name: "Kapella (v17)",      gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kpopsinger","kapella"],           bundleHint: "optionalab_avatar_48", imgId: "" },
-  { id: "kelly_aw",   name: "Kelly Thức Tỉnh (v17)", gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kelly_awakening","kelly"],     bundleHint: "optionalab_avatar_54", imgId: "" },
-  { id: "hayato_aw",  name: "Hayato Thức Tỉnh (v17)", gender: "male",  sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["hayato_awakening","hayato"],   bundleHint: "optionalab_avatar_29", imgId: "" },
-  { id: "hayato",     name: "Hayato (v17)",       gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["samurai","hayato"],               bundleHint: "optionalab_avatar_22", imgId: "" },
-  { id: "moco_aw",    name: "Moco Thức Tỉnh (v17)", gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],            codenames: ["moco_awakening","moco"],          bundleHint: "optionalab_avatar_16", imgId: "" },
-  { id: "moco",       name: "Moco (v17)",         gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["hackergirl","moco"],              bundleHint: "optionalab_avatar_07", imgId: "" },
-  { id: "andrew_aw",  name: "Andrew Thức Tỉnh (v17)", gender: "male", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],            codenames: ["andrew_awakening","andrew"],      bundleHint: "optionalab_avatar_44", imgId: "" }
+  { id: "ignis",      name: "Ignis",                 gender: "male",   sfVer: 22, verified: true, vfx: true,  fxText: "✨ Hiệu ứng của đồ",            slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["superteen","ignis"],              aliases: ["ignis"],                  bundleHint: "optionalab_avatar_68", imgId: "" },
+  { id: "alok_aw",    name: "Alok Thức Tỉnh",        gender: "male",   sfVer: 22, verified: true, vfx: true,  fxText: "✨ SF v22 • Tương thích đồ mới", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["djmale_awakening","djmale","alok"], aliases: ["alok","dj alok","awakened alok"], bundleHint: "optionalab_avatar_66", imgId: "" },
+  { id: "alvaro_aw",  name: "Alvaro Thức Tỉnh",      gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["demolitionist_awakening","demolitionist","alvaro"], aliases: ["alvaro","alvaro rageblast"], bundleHint: "optionalab_avatar_64", imgId: "" },
+  { id: "wukong",     name: "Ngộ Không (Wukong)",    gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["monkeygod","wukong"],             aliases: ["wukong","monkey king"],   bundleHint: "optionalab_avatar_21", imgId: "" },
+  { id: "kairos",     name: "Kairos",                gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["eclipseman","kairos"],            aliases: ["kairos"],                 bundleHint: "optionalab_avatar_79", imgId: "" },
+  { id: "ryden",      name: "Ryden / Koda",          gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["auroraboy","ryden","koda"],       aliases: ["koda","ryden"],           bundleHint: "optionalab_avatar_74", imgId: "" },
+  { id: "mysteryman", name: "Oscar / Mysteryman",    gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["mysteryman","oscar"],             aliases: ["oscar","santino"],        bundleHint: "optionalab_avatar_78", imgId: "" },
+  { id: "villain",    name: "Orion",                 gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["villain","orion"],                aliases: ["orion"],                  bundleHint: "optionalab_avatar_63", imgId: "" },
+  { id: "electricg",  name: "Kassie",                gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["electricgirl","kassie"],          aliases: ["kassie"],                 bundleHint: "optionalab_avatar_72", imgId: "" },
+  { id: "mischief",   name: "Lila",                  gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["mischiefgirl","lila"],            aliases: ["lila"],                   bundleHint: "optionalab_avatar_73", imgId: "" },
+  { id: "nanosci",    name: "Sonia",                 gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["nanoscientist","sonia"],          aliases: ["sonia"],                  bundleHint: "optionalab_avatar_65", imgId: "" },
+  { id: "crazygirl",  name: "Luna",                  gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["crazygirl","luna"],               aliases: ["luna"],                   bundleHint: "optionalab_avatar_58", imgId: "" },
+  { id: "mademana",   name: "Suzy / A-Patroa",       gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["mademana","suzy","anitta"],       aliases: ["a-patroa","anitta","suzy"], bundleHint: "optionalab_avatar_47", imgId: "" },
+  { id: "rafael",     name: "Rafael",                gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["hitman","rafael"],                aliases: ["rafael"],                 bundleHint: "optionalab_avatar_23", imgId: "" },
+  { id: "alvaro",     name: "Alvaro",                gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["demolitionist","alvaro"],         aliases: ["alvaro"],                 bundleHint: "optionalab_avatar_26", imgId: "" },
+  { id: "parkour",    name: "Joseph",                gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["parkourguy","joseph"],            aliases: ["joseph"],                 bundleHint: "optionalab_avatar_27", imgId: "" },
+  { id: "bounty",     name: "Chrono / Bounty",       gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["bounty","chrono"],                aliases: ["chrono"],                 bundleHint: "optionalab_avatar_32", imgId: "" },
+  { id: "delivery",   name: "Leon / Delivery",       gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["delivery","leon","shirou"],       aliases: ["shirou","leon"],          bundleHint: "optionalab_avatar_34", imgId: "" },
+  { id: "olivia",     name: "Olivia",                gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["nurse","olivia"],                 aliases: ["olivia"],                 bundleHint: "optionalab_avatar_01", imgId: "" },
+  { id: "richgirl",   name: "Caroline",              gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["richgirl","caroline"],            aliases: ["caroline"],               bundleHint: "optionalab_avatar_06", imgId: "" },
+  { id: "alok",       name: "Alok (v17)",            gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["djmale","alok"],                  aliases: ["alok","dj alok"],         bundleHint: "optionalab_avatar_25", imgId: "" },
+  { id: "dimitri",    name: "Dimitri (v17)",         gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["musicbro_black","dimitri"],       aliases: ["dimitri"],                bundleHint: "optionalab_avatar_37", imgId: "" },
+  { id: "thiva",      name: "Thiva (v17)",           gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["musicbro_white","thiva"],         aliases: ["thiva"],                  bundleHint: "optionalab_avatar_38", imgId: "" },
+  { id: "kapella",    name: "Kapella (v17)",         gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kpopsinger","kapella"],           aliases: ["kapella"],                bundleHint: "optionalab_avatar_48", imgId: "" },
+  { id: "kelly_aw",   name: "Kelly Thức Tỉnh (v17)", gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kelly_awakening","kelly"],        aliases: ["kelly","kelly the swift"], bundleHint: "optionalab_avatar_54", imgId: "" },
+  { id: "hayato_aw",  name: "Hayato Thức Tỉnh (v17)",gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["hayato_awakening","hayato"],      aliases: ["hayato","hayato firebrand"], bundleHint: "optionalab_avatar_29", imgId: "" },
+  { id: "hayato",     name: "Hayato (v17)",          gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["samurai","hayato"],               aliases: ["hayato"],                 bundleHint: "optionalab_avatar_22", imgId: "" },
+  { id: "moco_aw",    name: "Moco Thức Tỉnh (v17)",  gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["moco_awakening","moco"],          aliases: ["moco","moco enigma"],     bundleHint: "optionalab_avatar_16", imgId: "" },
+  { id: "moco",       name: "Moco (v17)",            gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["hackergirl","moco"],              aliases: ["moco"],                   bundleHint: "optionalab_avatar_07", imgId: "" },
+  { id: "andrew_aw",  name: "Andrew Thức Tỉnh (v17)",gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "",                               slots: 6, tags: ["Dáng đứng"],             codenames: ["andrew_awakening","andrew"],      aliases: ["andrew","andrew the fierce"], bundleHint: "optionalab_avatar_44", imgId: "" }
 ];
 
 const st = {
@@ -544,8 +569,9 @@ const st = {
   charQ: '',
   characters: DEFAULT_CHARACTERS.map(c => ({ ...c })),
   cat: 'Tất cả',
+  gunSub: 'Tất cả',
   q: '',
-  onlyInZip: false,
+  onlyInZip: true,
   selected: new Map(),
   items: [],
   syncLoading: false,
@@ -1563,61 +1589,338 @@ async function fetchIosResOnline(silent = false){
   return false;
 }
 
-async function loadCharactersJson(){
-  try{
-    const r = await fetch(FF_PATH_CONFIG.charactersJsonUrl + '?t=' + Math.floor(Date.now()/60000), { cache:'no-store' });
-    if(!r.ok) return;
-    const arr = await r.json();
-    if(!Array.isArray(arr) || !arr.length) return;
-    // Gắn ảnh icon thật & codename vào DEFAULT_CHARACTERS, đồng thời thêm các nhân vật khác từ API
-    const byNorm = new Map();
-    for(const raw of arr){
-      const id = String(raw['2'] ?? raw.id ?? '').trim();
-      const name = String(raw['3'] ?? raw.name ?? '').trim();
-      const code = String(raw['1'] ?? raw.code ?? '').trim();
-      if(!id || !name) continue;
-      byNorm.set(name.toLowerCase(), { id, name, code });
+const CHAR_CACHE_KEY = 'ff_chars_cache_v2';
+
+function extractCharacterRecordsFromRaw(raw){
+  const arr = extractItemsArray(raw);
+  const out = [];
+  const seen = new Set();
+  for(const it of arr){
+    if(!it || typeof it !== 'object') continue;
+    const id = String(it['2'] ?? it.id ?? it.itemID ?? it.ID ?? '').trim();
+    const name = String(it['3'] ?? it.name ?? it.Name ?? it.title ?? '').trim();
+    const code = String(it['1'] ?? it.icon ?? it.codename ?? '').trim();
+    const typ = String(it['6'] ?? it.type ?? it.itemType ?? '').trim().toLowerCase();
+    if(!id || !name || seen.has(id)) continue;
+    const isChar = /char|hero|survivor/i.test(typ) || /^1010\d{5}$/.test(id) || /^icon_(?:face|char)_/i.test(code);
+    if(!isChar) continue;
+    if(/bundle|box|crate|fragment|voucher|card|token|memory|pack|level|skill|trial|box_|deluxe/i.test(name + ' ' + typ)) continue;
+    seen.add(id);
+    out.push({ id, name, code });
+  }
+  return out;
+}
+
+function applyCharacterIconsToState(charRecords){
+  if(!Array.isArray(charRecords) || !charRecords.length) return;
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const normCompact = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+  const indexed = charRecords.map(r => ({
+    ...r,
+    n: norm(r.name),
+    nc: normCompact(r.name),
+    cc: normCompact(String(r.code || '').replace(/^icon_(?:face|char|avatar)_/i, ''))
+  }));
+
+  const findBestCharRecord = (c) => {
+    const aliases = [...(c.aliases || []), ...(c.codenames || []), c.name].map(norm).filter(x => x.length >= 2);
+    const aliasesC = aliases.map(normCompact);
+    // 1. Exact name match
+    for(const a of aliases){
+      const hit = indexed.find(r => r.n === a);
+      if(hit) return hit;
     }
-    const merged = DEFAULT_CHARACTERS.map(c => {
-      const low = c.name.toLowerCase();
-      let hit = byNorm.get(low);
-      if(!hit){
-        for(const [k, v] of byNorm.entries()){
-          if(low.includes(k) || k.includes(low.split(' ')[0])){ hit = v; break; }
+    // 2. Exact compact name or codename match
+    for(const ac of aliasesC){
+      const hit = indexed.find(r => r.nc === ac || (r.cc && (r.cc === ac || r.cc.includes(ac))));
+      if(hit) return hit;
+    }
+    // 3. Word-boundary match (for names like "Alok" in "Awakened Alok" or "Kelly" in "Kelly the Swift")
+    for(const a of aliases){
+      if(a.length < 3) continue;
+      const rx = new RegExp('\\b' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      const hit = indexed.find(r => rx.test(r.n));
+      if(hit) return hit;
+    }
+    return null;
+  };
+
+  st.characters = st.characters.map(c => {
+    const hit = findBestCharRecord(c);
+    if(!hit) return c;
+    const extraCode = hit.code ? hit.code.toLowerCase().replace(/^icon_(?:face|char|avatar)_/i, '') : '';
+    const codes = extraCode && !c.codenames.includes(extraCode) ? [...c.codenames, extraCode] : c.codenames.slice();
+    return { ...c, imgId: hit.id, codenames: codes };
+  });
+  if(st.step === 2) renderStep2Char();
+}
+
+async function loadCharactersJson(force = false){
+  try{
+    if(!force){
+      const db = await idbOpen().catch(() => null);
+      if(db){
+        const cached = await new Promise(res => {
+          try{
+            const req = db.transaction(FF_SYNC_CONFIG.idbStore, 'readonly').objectStore(FF_SYNC_CONFIG.idbStore).get(CHAR_CACHE_KEY);
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => res(null);
+          }catch(_){ res(null); }
+        });
+        if(cached && Array.isArray(cached.chars) && cached.chars.length && (Date.now() - cached.ts) < 24 * 3600 * 1000){
+          applyCharacterIconsToState(cached.chars);
+          return;
         }
       }
-      if(!hit) return { ...c };
-      const extraCode = hit.code ? hit.code.toLowerCase().replace(/^icon_char_|^icon_avatar_/g, '') : '';
-      const codes = extraCode && !c.codenames.includes(extraCode) ? [...c.codenames, extraCode] : c.codenames.slice();
-      return { ...c, imgId: hit.id, codenames: codes };
-    });
-    // Bổ sung thêm nhân vật thật khác từ ff_characters.json
-    const existingNames = new Set(merged.map(x => x.name.toLowerCase()));
-    for(const raw of arr){
-      const id = String(raw['2'] ?? raw.id ?? '').trim();
-      const name = String(raw['3'] ?? raw.name ?? '').trim();
-      const code = String(raw['1'] ?? raw.code ?? '').trim();
-      if(!id || !name || existingNames.has(name.toLowerCase())) continue;
-      if(/bundle|box|crate|fragment|voucher|card|token|memory/i.test(name)) continue;
-      existingNames.add(name.toLowerCase());
-      const cleanCode = code.toLowerCase().replace(/^icon_char_|^icon_avatar_/g, '');
-      merged.push({
-        id: 'char_' + id,
-        name,
-        gender: /female|girl/i.test(code) ? 'female' : 'male',
-        verified: false,
-        vfx: false,
-        fxText: '',
-        slots: 6,
-        tags: ['Dáng đứng'],
-        codenames: cleanCode ? [cleanCode, name.toLowerCase()] : [name.toLowerCase()],
-        bundleHint: '',
-        imgId: id
+    }
+  }catch(_){}
+
+  const sources = [];
+  if(FF_PATH_CONFIG.charactersJsonUrl) sources.push(FF_PATH_CONFIG.charactersJsonUrl + '?t=' + Math.floor(Date.now()/60000));
+  if(FF_SYNC_CONFIG.workerItemsEndpoint) sources.push(FF_SYNC_CONFIG.workerItemsEndpoint);
+  if(FF_SYNC_CONFIG.itemsApiUrl) sources.push(FF_SYNC_CONFIG.itemsApiUrl);
+
+  for(const url of sources){
+    try{
+      const raw = await fetchJsonWithTimeout(url, 15000);
+      const recs = extractCharacterRecordsFromRaw(raw);
+      if(recs.length > 0){
+        applyCharacterIconsToState(recs);
+        try{
+          const db = await idbOpen();
+          await new Promise(res => {
+            const tx = db.transaction(FF_SYNC_CONFIG.idbStore, 'readwrite');
+            tx.objectStore(FF_SYNC_CONFIG.idbStore).put({ ts: Date.now(), chars: recs }, CHAR_CACHE_KEY);
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        }catch(_){}
+        return;
+      }
+    }catch(_){}
+  }
+}
+
+// CHIA NHÓM SÚNG RIÊNG TỪNG LOẠI (AK47, M1887, MP40, SCAR, Katana, Bom keo, Lựu đạn...)
+const WEAPON_POPULAR_ORDER = [
+  "AK47","M1887","MP40","M1014","SCAR","M4A1","UMP","XM8","AWM","Groza","FAMAS",
+  "AC80","AN94","Thompson","MP5","P90","M60","SPAS12","Kar98k","Woodpecker","PARAFAL",
+  "AUG","SKS","VSS","M14","SVD","M82B","MAG-7","M249","M79","Bizon","MAC10","Vector",
+  "Trogon","G36","Desert Eagle","G18","USP","M500","Mini Uzi","Charge Buster","Kingfisher",
+  "Katana","Scythe","Pan","Parang","Bat","Dagger","Nắm đấm","Bom keo","Lựu đạn"
+];
+
+function getWeaponGroup(it){
+  const nm = String((it && it.name) || '').trim();
+  const t = String((it && it.type) || '').toLowerCase();
+  const nl = nm.toLowerCase();
+  if(t.includes('gloo') || nl.startsWith('gloo wall')) return 'Bom keo';
+  if(t.includes('grenade') || nl.startsWith('grenade')) return 'Lựu đạn';
+  if(t.includes('fist') || nl.startsWith('fist')) return 'Nắm đấm';
+
+  const m = nm.match(/^([A-Za-z0-9.\- ]{2,18}?)\s*-\s*/);
+  if(m){
+    const p = m[1].trim();
+    const up = p.toUpperCase();
+    if(up === 'AK' || up === 'AK47' || up === 'AK-47') return 'AK47';
+    if(up === 'DEAGLE' || up === 'DESERT EAGLE') return 'Desert Eagle';
+    if(up === 'MINI UZI' || up === 'MINIUZI') return 'Mini Uzi';
+    if(up === 'CHARGE BUSTER') return 'Charge Buster';
+    if(up === 'KINGFISHER') return 'Kingfisher';
+    if(up === 'WOODPECKER') return 'Woodpecker';
+    if(up === 'THOMPSON') return 'Thompson';
+    if(up === 'GROZA') return 'Groza';
+    if(up === 'KATANA') return 'Katana';
+    if(up === 'SCYTHE') return 'Scythe';
+    if(up === 'PARANG') return 'Parang';
+    if(up === 'PAN') return 'Pan';
+    if(up === 'BAT') return 'Bat';
+    if(up === 'DAGGER') return 'Dagger';
+    if(up === 'PLASMA') return 'PLASMA';
+    if(up === 'VECTOR') return 'Vector';
+    if(up === 'TROGON') return 'Trogon';
+    if(up === 'BIZON') return 'Bizon';
+    if(up === 'MAG-7' || up === 'MAG7') return 'MAG-7';
+    return p;
+  }
+  const kwMap = [
+    ['katana','Katana'],['scythe','Scythe'],['parang','Parang'],['machete','Parang'],
+    ['pan','Pan'],['bat','Bat'],['dagger','Dagger'],['grenade','Lựu đạn'],['bomb','Lựu đạn'],
+    ['gloo','Bom keo'],['fist','Nắm đấm'],['ak47','AK47'],['m1887','M1887'],
+    ['mp40','MP40'],['m1014','M1014'],['scar','SCAR'],['m4a1','M4A1'],['awm','AWM'],
+    ['ump','UMP'],['xm8','XM8'],['famas','FAMAS'],['groza','Groza'],['thompson','Thompson'],
+    ['mp5','MP5'],['p90','P90'],['m60','M60'],['spas12','SPAS12'],['an94','AN94'],
+    ['kar98k','Kar98k'],['sks','SKS'],['vss','VSS'],['m14','M14'],['svd','SVD'],
+    ['m82b','M82B'],['m249','M249'],['m79','M79'],['ac80','AC80'],['aug','AUG'],
+    ['parafal','PARAFAL'],['woodpecker','Woodpecker'],['mac10','MAC10'],['vector','Vector'],
+    ['trogon','Trogon'],['bizon','Bizon'],['g18','G18'],['usp','USP'],['m500','M500'],
+    ['desert eagle','Desert Eagle'],['g36','G36'],['mini uzi','Mini Uzi'],
+    ['charge buster','Charge Buster'],['kingfisher','Kingfisher'],['m1873','M1873'],
+    ['m1917','M1917'],['m590','M590'],['vsk94','VSK94'],['winchester','Winchester'],
+    ['plasma','PLASMA'],['kord','Kord']
+  ];
+  for(const [kw, lbl] of kwMap){
+    if(new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(nl)) return lbl;
+  }
+  return 'Khác';
+}
+
+// KHÓA VỊ TRÍ CHỌN ĐỒ: 1 MỤC TRANG PHỤC = TỐI ĐA 1 ĐỒ | MỤC SÚNG = NHIỀU SÚNG, MỖI SÚNG 1 SKIN
+function selectionSlotKey(it){
+  if(!it) return '';
+  if(it.cat === 'Súng') return 'gun:' + getWeaponGroup(it);
+  return 'cat:' + it.cat;
+}
+
+// TÊN HIỂN THỊ DỄ ĐỌC CHO CÁC BỘ ĐỒ THẬT CÓ SẴN TRONG contentcache_ios.zip
+const ZIP_SET_LABELS = {
+  flamedino: "Khủng Long Lửa (Flamedino)",
+  flamedino_01: "Khủng Long Lửa 01",
+  cat26: "Mèo 2026 (Cat26)",
+  cat26_01: "Mèo 2026 B01",
+  cat26_01_fur: "Mèo 2026 Lông (Fur)",
+  sugarskull26: "Đầu Lâu Đường (Sugarskull26)",
+  diwali26: "Lễ Hội Diwali 26",
+  psychology: "Tâm Lý Học (Psychology)",
+  metamorphosis: "Biến Hóa (Metamorphosis)",
+  storm26: "Bão Tố 2026 (Storm26)",
+  chocobar25: "Sô-cô-la 25 (Chocobar)",
+  csrank39: "Rank Tử Chiến 39",
+  csrank40: "Rank Tử Chiến 40",
+  rank54: "Rank Sinh Tồn 54",
+  eggday2021: "Lễ Phục Sinh 2021",
+  soccer: "Bóng Đá (Soccer)",
+  biker: "Tay Đua (Biker)",
+  techwear: "Công Nghệ (Techwear)",
+  baseball: "Bóng Chày (Baseball)",
+  pkglasses: "Kính PK (PKglasses)",
+  fastbreaking24_mask: "Mặt Nạ Fastbreaking 24",
+  fastbreaking_treasure: "Kho Báu Fastbreaking",
+  us_depend26: "US Depend 26",
+  id_depend26: "ID Depend 26",
+  th_banana: "Chuối Thái (TH Banana)",
+  th_strawberry: "Dâu Thái (TH Strawberry)",
+  th_trend26: "Xu Hướng Thái 26",
+  thkol: "TH KOL",
+  djmale_awakening: "Alok Thức Tỉnh",
+  demolitionist_awakening: "Alvaro Thức Tỉnh",
+  demolitionist: "Alvaro",
+  monkeygod: "Ngộ Không (Wukong)",
+  eclipseman: "Kairos / Eclipse",
+  auroraboy: "Ryden / Aurora",
+  mysteryman: "Mysteryman",
+  villain: "Orion",
+  electricgirl: "Kassie",
+  mischiefgirl: "Lila",
+  nanoscientist: "Sonia",
+  crazygirl: "Luna",
+  mademana: "Suzy / A-Patroa",
+  hitman: "Rafael",
+  parkourguy: "Joseph",
+  bounty: "Chrono / Bounty",
+  delivery: "Leon / Delivery",
+  richgirl: "Caroline",
+  djmale: "Alok (v17)",
+  musicbro_black: "Dimitri (v17)",
+  musicbro_white: "Thiva (v17)",
+  kpopsinger: "Kapella (v17)",
+  kelly_awakening: "Kelly Thức Tỉnh",
+  hayato_awakening: "Hayato Thức Tỉnh",
+  samurai: "Hayato (v17)",
+  moco_awakening: "Moco Thức Tỉnh",
+  hackergirl: "Moco (v17)",
+  andrew_awakening: "Andrew Thức Tỉnh"
+};
+
+const CAT_TILE_ICON = { "Đầu":"🧢", "Áo":"👕", "Quần":"👖", "Giày":"👟", "Mặt nạ":"🎭", "Súng":"🔫" };
+
+function classifyMeshCategory(mn){
+  const s = String(mn || '').toLowerCase();
+  if(/_top_|_body_|_jacket|_clothes/.test(s)) return 'Áo';
+  if(/_bottom_|_leg_/.test(s)) return 'Quần';
+  if(/_head_|_hair_|_hat_/.test(s)) return 'Đầu';
+  if(/_shoe|_foot_|_feet_/.test(s)) return 'Giày';
+  if(/_mask_|_accessory_|_facepaint_/.test(s)) return 'Mặt nạ';
+  return null;
+}
+
+// Trả về các mục trang phục mà bản thân bundle đích của nhân vật THỰC SỰ có slot để thay
+function getSupportedCatsForTargetBundle(targetBundlePath){
+  const set = new Set();
+  if(!targetBundlePath || !IOS_RES.bundleIndex || !IOS_RES.bundleIndex.bundles) return set;
+  const info = IOS_RES.bundleIndex.bundles[targetBundlePath];
+  if(!info || !Array.isArray(info.m)) return set;
+  for(const m of info.m){
+    const c = classifyMeshCategory(idxNameOf(m));
+    if(c) set.add(c);
+  }
+  return set;
+}
+
+// Tạo danh sách vật phẩm THẬT 100% từ các bundle có sẵn trong contentcache_ios.zip cho nhân vật đang chọn
+function buildZipCatalogForChar(ch){
+  if(!ch || !IOS_RES.bundleIndex || !IOS_RES.bundleIndex.bundles) return [];
+  const targetBundlePath = resolveCharacterTargetBundle(ch);
+  const targetInfo = targetBundlePath ? IOS_RES.bundleIndex.bundles[targetBundlePath] : null;
+  const targetSv = (targetInfo && targetInfo.sv) || ch.sfVer || 22;
+  const targetGender = ch.gender || 'male';
+  const gRx = targetGender === 'female' ? /^female_/i : /^male_/i;
+  const supportedCats = getSupportedCatsForTargetBundle(targetBundlePath);
+
+  // Bảng tra ảnh đại diện nhân vật nếu setKey trùng với nhân vật đã tải được imgId
+  const charImgByCode = new Map();
+  for(const c of st.characters){
+    if(c.imgId){
+      for(const cd of (c.codenames || [])) charImgByCode.set(String(cd).toLowerCase(), FF_SYNC_CONFIG.cdnImageUrl(c.imgId));
+    }
+  }
+
+  const out = [];
+  const seen = new Set();
+  for(const [bpath, info] of Object.entries(IOS_RES.bundleIndex.bundles)){
+    if(targetBundlePath && bpath.toLowerCase() === targetBundlePath.toLowerCase()) continue;
+    const sv = Number(info.sv) || 22;
+    if((targetSv >= 22) !== (sv >= 22)) continue;
+    const isCloth = /\/optionalab_\d+\./i.test(bpath);
+    const bShort = bpath.split('/').pop().split('.')[0];
+    const bTag = bShort.replace(/^optionalab_(?:avatar_)?/i, '');
+
+    for(const mEntry of (info.m || [])){
+      const mn = idxNameOf(mEntry);
+      if(/^male_|^female_/i.test(mn) && !gRx.test(mn)) continue;
+      const cat = classifyMeshCategory(mn);
+      if(!cat) continue;
+      // Chỉ hiển thị các slot mà nhân vật đích thực sự hỗ trợ ghép (tránh chọn Mặt nạ cho nhân vật không có slot Accessory)
+      if(supportedCats.size > 0 && !supportedCats.has(cat)) continue;
+      const sk = extractMeshSetKey(mn);
+      if(!sk) continue;
+      const dedupKey = `${bShort}|${cat}|${sk}`;
+      if(seen.has(dedupKey)) continue;
+      seen.add(dedupKey);
+
+      const niceBase = ZIP_SET_LABELS[sk] || sk.replace(/_/g, ' ').replace(/\b\w/g, ch0 => ch0.toUpperCase());
+      const id = `zip:${bShort}:${cat}:${sk}`;
+      const matchedImg = charImgByCode.get(sk) || '';
+
+      out.push({
+        id,
+        code: sk,
+        type: cat.toLowerCase(),
+        cat,
+        rarity: isCloth ? 'ORANGE_PLUS' : 'PURPLE',
+        name: `${niceBase} (${cat})`,
+        img: matchedImg,
+        isZipReal: true,
+        isCloth,
+        bundleShort: bTag,
+        donorBundlePath: bpath,
+        donorSetKey: sk
       });
     }
-    st.characters = merged;
-    if(st.step === 2) renderStep2Char();
-  }catch(_){}
+  }
+  out.sort((a, b) => (Number(b.isCloth) - Number(a.isCloth)) || a.name.localeCompare(b.name, 'vi'));
+  return out;
 }
 
 // Chuẩn hóa bộ lọc bộ phận theo danh mục đồ
@@ -2591,8 +2894,21 @@ function normalizeRawCatalog(rawData){
       img: it.img || FF_SYNC_CONFIG.cdnImageUrl(sid)
     });
   }
-  parsed.sort(compareByRarity);
-  return parsed;
+  // Gộp các bản trùng tên trong mục Súng (vd 7 cấp Evo trùng tên -> giữ bản ID cao nhất)
+  const deduped = [];
+  const gunByName = new Map();
+  for(const item of parsed){
+    if(item.cat === 'Súng'){
+      const k = item.name.toLowerCase() + '|' + item.type;
+      const prev = gunByName.get(k);
+      if(!prev || item.id > prev.id) gunByName.set(k, item);
+    } else {
+      deduped.push(item);
+    }
+  }
+  for(const g of gunByName.values()) deduped.push(g);
+  deduped.sort(compareByRarity);
+  return deduped;
 }
 
 async function fetchJsonWithTimeout(url, timeoutMs = 15000){
@@ -3315,6 +3631,7 @@ function renderStep2Char(){
       <button class="pill" id="btnBack1">← Đổi thiết bị</button>
       <span class="pill active">${devLabel}</span>
       <span class="pill">👤 Bước 2/3: Chọn nhân vật mod</span>
+      ${st.characters.some(c => !c.imgId) ? '<button class="pill" id="btnReloadCharIc">🖼 Tải icon NV</button>' : ''}
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
     ${(st.device === 'ios' || st.device === 'both') ? `
@@ -3364,6 +3681,7 @@ function renderStep2Char(){
   `;
 
   $('#btnBack1').onclick = renderStep1;
+  if($('#btnReloadCharIc')) $('#btnReloadCharIc').onclick = () => { toast('Đang tải icon nhân vật...'); loadCharactersJson(true); };
   if($('#btnFetchRes2')) $('#btnFetchRes2').onclick = () => fetchIosResOnline(false);
   if($('#btnPickRes2')){
     $('#btnPickRes2').onclick = () => $('#inpResZip2').click();
@@ -3378,6 +3696,12 @@ function renderStep2Char(){
   document.querySelectorAll('.ccard').forEach(el => el.onclick = () => {
     const ch = st.characters.find(x => x.id === el.dataset.cid);
     if(!ch) return;
+    if(st.char && st.char.id !== ch.id){
+      // Đổi nhân vật -> xóa các mảnh trang phục cũ (giữ lại skin súng đã chọn)
+      for(const [k, v] of [...st.selected.entries()]){
+        if(v.cat !== 'Súng') st.selected.delete(k);
+      }
+    }
     st.char = ch;
     st.step = 3;
     renderStep3Items();
@@ -3391,38 +3715,103 @@ function renderStep3Items(){
   if(st.landing) return;
   if(!st.char) return renderStep2Char();
   st.step = 3; renderHeader();
+
   const targetBundle = resolveCharacterTargetBundle(st.char);
+  const supportedCats = getSupportedCatsForTargetBundle(targetBundle);
+  const zipItems = (st.device === 'ios' || st.device === 'both') ? buildZipCatalogForChar(st.char) : [];
+  const zipById = new Map(zipItems.map(x => [x.id, x]));
+
   const matchCache = new Map();
   const getMatch = (it) => {
+    if(it.isZipReal) return { bundlePath: it.donorBundlePath, setKey: it.donorSetKey };
     if(!matchCache.has(it.id)) matchCache.set(it.id, resolveDonorBundleForItem(it, targetBundle, st.char));
     return matchCache.get(it.id);
   };
+
+  // Danh sách hiển thị:
+  // - Mục Súng: luôn hiển thị kho skin súng chia theo từng loại súng
+  // - Các mục trang phục (Đầu, Áo, Quần, Giày, Mặt nạ):
+  //   + Khi bật "✅ Sẵn trong ZIP" (mặc định): hiển thị toàn bộ bộ đồ THẬT trong contentcache_ios.zip (bấm Xác nhận là tạo luôn, không hỏi lại!)
+  //   + Khi tắt lọc: hiển thị bộ đồ thật lên đầu + toàn bộ kho icon ff_items.json
+  const gunItems = st.items.filter(x => x.cat === 'Súng');
+  const avatarCatalog = st.onlyInZip
+    ? zipItems
+    : [...zipItems, ...st.items.filter(x => x.cat !== 'Súng')];
+  const combinedSource = st.cat === 'Súng'
+    ? gunItems
+    : (st.cat === 'Tất cả' ? [...avatarCatalog, ...gunItems] : avatarCatalog);
+
+  // Thống kê từng danh mục chính
+  const catCounts = { 'Súng': gunItems.length };
+  for(const it of avatarCatalog) catCounts[it.cat] = (catCounts[it.cat] || 0) + 1;
+  const totalShownCount = avatarCatalog.length + gunItems.length;
+  if(!CAT_ORDER.includes(st.cat)) st.cat = 'Tất cả';
+
+  // Thống kê các mục súng con khi đang ở tab Súng
+  const gunGroupsMap = new Map();
+  const selectedGunGroups = new Set();
+  for(const sel of st.selected.values()){
+    if(sel.cat === 'Súng') selectedGunGroups.add(getWeaponGroup(sel));
+  }
+  if(st.cat === 'Súng'){
+    for(const g of gunItems){
+      const grp = getWeaponGroup(g);
+      gunGroupsMap.set(grp, (gunGroupsMap.get(grp) || 0) + 1);
+    }
+  }
+  const gunGroupOrder = [...gunGroupsMap.keys()].sort((a, b) => {
+    if(a === 'Khác') return 1;
+    if(b === 'Khác') return -1;
+    const ia = WEAPON_POPULAR_ORDER.indexOf(a);
+    const ib = WEAPON_POPULAR_ORDER.indexOf(b);
+    if(ia !== -1 && ib !== -1) return ia - ib;
+    if(ia !== -1) return -1;
+    if(ib !== -1) return 1;
+    return (gunGroupsMap.get(b) - gunGroupsMap.get(a)) || a.localeCompare(b, 'vi');
+  });
+  if(st.cat === 'Súng' && st.gunSub !== 'Tất cả' && !gunGroupsMap.has(st.gunSub)){
+    st.gunSub = 'Tất cả';
+  }
+
   const q = st.q.toLowerCase().trim();
-  const filtered = st.items.filter(it =>
-    (st.cat === 'Tất cả' || it.cat === st.cat) &&
-    (!st.onlyInZip || Boolean(getMatch(it))) &&
-    (!q || it.name.toLowerCase().includes(q) || it.id.includes(q) || String(it.type||'').includes(q) || String(it.code||'').toLowerCase().includes(q))
-  );
+  const filtered = combinedSource.filter(it => {
+    if(st.cat !== 'Tất cả' && it.cat !== st.cat) return false;
+    if(st.cat === 'Súng' && st.gunSub !== 'Tất cả' && getWeaponGroup(it) !== st.gunSub) return false;
+    if(q && !(it.name.toLowerCase().includes(q) || it.id.toLowerCase().includes(q) || String(it.type||'').includes(q) || String(it.code||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
   const shown = filtered.slice(0, st.pageLimit);
   const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
 
-  const catCounts = {};
-  for(const it of st.items) catCounts[it.cat] = (catCounts[it.cat] || 0) + 1;
-  if(!CAT_ORDER.includes(st.cat)) st.cat = 'Tất cả';
+  // Tóm tắt trạng thái các vị trí đã chọn (1 mục = 1 đồ, Súng = nhiều súng)
+  const pickedByCat = {};
+  let pickedGunsCnt = 0;
+  for(const it of st.selected.values()){
+    if(it.cat === 'Súng') pickedGunsCnt++;
+    else pickedByCat[it.cat] = it;
+  }
 
   $('#app').innerHTML = `
     <div class="step1-top">
       <button class="pill" id="btnBack2">← Đổi nhân vật</button>
       <span class="pill active">${devLabel}</span>
       <span class="pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">👤 ${esc(st.char.name)}${targetBundle ? ' ✅' : ''}</span>
-      <button class="pill ${st.onlyInZip?'active':''}" id="btnOnlyZip">✅ Sẵn trong ZIP</button>
+      <button class="pill ${st.onlyInZip?'active':''}" id="btnOnlyZip">${st.onlyInZip?'✅ Đang lọc đồ có trong ZIP':'🌐 Xem tất cả kho icon'}</button>
       <button class="pill" id="btnClr">🗑 Xóa chọn</button>
+    </div>
+    <div class="slots-bar">
+      ${['Đầu','Áo','Quần','Giày','Mặt nạ'].map(c => {
+        const has = !!pickedByCat[c];
+        const canMod = supportedCats.size === 0 || supportedCats.has(c);
+        return `<button class="slot-pill ${has?'filled':''}" data-jump="${esc(c)}" title="${canMod?'1 vị trí tối đa 1 món':'Nhân vật này không có slot '+c}">${esc(c)}: ${has?'✓ 1/1':(canMod?'0/1':'—')}</button>`;
+      }).join('')}
+      <button class="slot-pill ${pickedGunsCnt?'filled':''}" data-jump="Súng">🔫 Súng: ${pickedGunsCnt} khẩu</button>
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
     ${isAdminUser() ? `<div class="sync-bar">
       <div style="flex:1;min-width:180px">
         <b>${esc(st.syncMsg)}</b>
-        <small>Chỉ lấy 6 mục • Sắp xếp theo màu: Đỏ → Cam+ → Cam → Tím+ → Tím → Xanh → Lá</small>
+        <small>Đồ thật trong ZIP cho ${esc(st.char.name)}: <b>${zipItems.length}</b> món • Súng: <b>${gunItems.length.toLocaleString('vi-VN')}</b> skin (${gunGroupOrder.length || '...'} loại)</small>
         ${st.syncError ? `<small style="color:#dc2626">Chi tiết: ${esc(st.syncError.slice(0, 220))}</small>` : ''}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -3436,7 +3825,7 @@ function renderStep3Items(){
     <div class="sync-bar" style="background:linear-gradient(135deg,#f0f9ff,#eef2ff);border-color:#c7d2fe">
       <div style="flex:1;min-width:190px">
         <b id="iosResSt">${esc(IOS_RES.status)}</b>
-        <small>Nhân vật đích: <b>${esc(st.char.name)}</b> ${targetBundle ? `(${esc(targetBundle.split('/').pop())})` : '(chưa khớp bundle)'} • Index: ${IOS_RES.bundleIndex ? ('✅ ' + Object.keys(IOS_RES.bundleIndex.bundles || {}).length + ' bundle') : 'chưa có ios_bundle_index.json'}</small>
+        <small>Nhân vật đích: <b>${esc(st.char.name)}</b> ${targetBundle ? `(${esc(targetBundle.split('/').pop())})` : '(chưa khớp bundle)'} • Index: ✅ ${Object.keys((IOS_RES.bundleIndex && IOS_RES.bundleIndex.bundles) || {}).length} bundle</small>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="sync-btn" id="btnFetchRes" ${IOS_RES.loading?'disabled':''}>${IOS_RES.loading?'Đang tải...':'⚡ Tự tải ZIP'}</button>
@@ -3449,36 +3838,57 @@ function renderStep3Items(){
     </div>` : ''}
     <div class="search-wrap">
       <span>🔍</span>
-      <input id="qInp" value="${esc(st.q)}" placeholder="Tìm tên vật phẩm hoặc ID...">
+      <input id="qInp" value="${esc(st.q)}" placeholder="${st.cat==='Súng'?'Tìm tên súng hoặc skin (vd: AK47, MP40, M1887)...':'Tìm tên đồ mod hoặc ID...'}">
       ${st.q ? '<button id="qClr" style="font-weight:900;color:#64748b">✕</button>' : ''}
     </div>
     <div class="cats">
       ${CAT_ORDER.map(c => {
-        const cnt = c === 'Tất cả' ? st.items.length : (catCounts[c] || 0);
-        return `<button class="cat ${st.cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)} (${cnt.toLocaleString('vi-VN')})</button>`;
+        const cnt = c === 'Tất cả' ? totalShownCount : (catCounts[c] || 0);
+        const hasBadge = c === 'Súng' ? (pickedGunsCnt > 0 ? ` • ${pickedGunsCnt}` : '') : (pickedByCat[c] ? ' ✓' : '');
+        return `<button class="cat ${st.cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)} (${cnt.toLocaleString('vi-VN')})${hasBadge}</button>`;
       }).join('')}
     </div>
+    ${st.cat === 'Súng' ? `
+    <div class="subcats" id="gunSubBar">
+      <button class="subcat ${st.gunSub==='Tất cả'?'active':''}" data-gsub="Tất cả">Tất cả súng (${gunItems.length.toLocaleString('vi-VN')})</button>
+      ${gunGroupOrder.map(g => {
+        const has = selectedGunGroups.has(g);
+        return `<button class="subcat ${st.gunSub===g?'active':''} ${has?'has-sel':''}" data-gsub="${esc(g)}">${has?'✓ ':''}${esc(g)} (${gunGroupsMap.get(g)})</button>`;
+      }).join('')}
+    </div>` : ''}
     <div class="grid" id="grid">
       ${shown.map(it => {
         const isSel = st.selected.has(it.id);
         const col = CAT_COLORS[it.cat] || '#64748b';
         const rm = RARITY_META[it.rarity] || null;
         const thumbStyle = rm ? `background:${rm.bg};border-color:${rm.border}` : '';
-        const rTagHtml = rm ? `<span class="rtag" style="background:${rm.color}">${rm.label}</span>` : '';
+        const isGun = it.cat === 'Súng';
+        const matched = isGun ? null : getMatch(it);
+        const readyInZip = isGun || Boolean(matched);
+        const rTagHtml = it.isZipReal
+          ? `<span class="rtag" style="background:#16a34a">ZIP #${esc(it.bundleShort)}</span>`
+          : (rm ? `<span class="rtag" style="background:${rm.color}">${rm.label}</span>` : '');
+        const subLabel = isGun
+          ? esc(getWeaponGroup(it))
+          : `${esc(it.cat)}${matched ? ' <span style="color:#16a34a">✓</span>' : ' <span style="color:#94a3b8;font-size:10px">(thiếu)</span>'}`;
         return `
-        <div class="hcard ${isSel?'sel':''}" data-id="${esc(it.id)}">
+        <div class="hcard ${isSel?'sel':''} ${!readyInZip?'missing-zip':''}" data-id="${esc(it.id)}">
           <span class="chk">✓</span>
           <div class="thumb" style="${thumbStyle}">
-            <img loading="lazy" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-            <span class="fb-ic" style="display:none;font-size:11px;font-weight:800;color:#fff">#${esc(it.id)}</span>
+            ${it.img ? `
+              <img loading="lazy" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <div class="zip-tile" style="display:none"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span><span class="zt-bd">${esc(it.bundleShort || ('#' + it.id))}</span></div>
+            ` : `
+              <div class="zip-tile"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span><span class="zt-bd">Gói ${esc(it.bundleShort || 'ZIP')}</span></div>
+            `}
             ${rTagHtml}
           </div>
           <div class="nm">${esc(it.name)}</div>
-          <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${esc(it.cat)}${getMatch(it) ? ' <span style="color:#16a34a">✓</span>' : ''}</div>
+          <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${subLabel}</div>
         </div>`;
       }).join('') || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px 16px">
-        <b style="display:block;font-size:15px;margin-bottom:6px">${st.items.length ? 'Không tìm thấy vật phẩm phù hợp' : (st.syncLoading ? 'Đang tải danh sách vật phẩm...' : 'Chưa có dữ liệu vật phẩm')}</b>
-        <p class="sub" style="margin:0">${st.items.length ? 'Thử đổi từ khóa hoặc chọn danh mục khác.' : (isAdminUser() ? 'Chạy GitHub Action <b>sync-ff.yml</b> để cập nhật <code>ff_items.json</code> hoặc bấm <b>Nhập JSON/CSV</b>.' : 'Vui lòng đợi vài giây hoặc tải lại trang.')}</p>
+        <b style="display:block;font-size:15px;margin-bottom:6px">${st.cat === 'Mặt nạ' && supportedCats.size > 0 && !supportedCats.has('Mặt nạ') ? `Nhân vật ${esc(st.char.name)} không có vị trí Mặt nạ trong bundle gốc` : 'Không tìm thấy vật phẩm phù hợp'}</b>
+        <p class="sub" style="margin:0">${st.cat === 'Mặt nạ' && supportedCats.size > 0 && !supportedCats.has('Mặt nạ') ? 'Hãy chọn Đầu, Áo, Quần, Giày — hoặc đổi sang Alok Thức Tỉnh / Alvaro Thức Tỉnh để mod Mặt nạ.' : 'Thử đổi từ khóa hoặc chọn danh mục khác.'}</p>
       </div>`}
     </div>
     ${filtered.length > shown.length ? `<button class="cta" id="btnMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} vật phẩm)</button>` : ''}
@@ -3487,6 +3897,12 @@ function renderStep3Items(){
   $('#btnBack2').onclick = renderStep2Char;
   $('#btnClr').onclick = () => { st.selected.clear(); renderStep3Items(); };
   $('#btnOnlyZip').onclick = () => { st.onlyInZip = !st.onlyInZip; st.pageLimit = 80; renderStep3Items(); };
+  document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
+    st.cat = b.dataset.jump;
+    if(st.cat !== 'Súng') st.gunSub = 'Tất cả';
+    st.pageLimit = 80;
+    renderStep3Items();
+  });
   if($('#btnSync')) $('#btnSync').onclick = () => syncFFItems(true);
   if($('#btnFetchRes')) $('#btnFetchRes').onclick = () => fetchIosResOnline(false);
   if($('#btnPickRes')){
@@ -3510,13 +3926,55 @@ function renderStep3Items(){
   if($('#btnExportCat')) $('#btnExportCat').onclick = exportCatalogJson;
   $('#qInp').oninput = e => { st.q = e.target.value; st.pageLimit = 80; renderStep3Items(); };
   if($('#qClr')) $('#qClr').onclick = () => { st.q = ''; renderStep3Items(); };
-  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { st.cat = b.dataset.cat; st.pageLimit = 80; renderStep3Items(); });
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
+    st.cat = b.dataset.cat;
+    if(st.cat !== 'Súng') st.gunSub = 'Tất cả';
+    st.pageLimit = 80;
+    renderStep3Items();
+  });
+  document.querySelectorAll('[data-gsub]').forEach(b => b.onclick = () => {
+    st.gunSub = b.dataset.gsub;
+    st.pageLimit = 80;
+    renderStep3Items();
+  });
+
+  // QUY TẮC CHỌN ĐỒ:
+  // - Đầu / Áo / Quần / Giày / Mặt nạ: mỗi mục chỉ được 1 món (chọn món mới tự thay món cũ cùng mục)
+  // - Súng: chọn được nhiều khẩu, nhưng mỗi khẩu súng chỉ được 1 skin (chọn skin mới của AK47 tự thay skin AK47 cũ)
+  // - Chặn chọn đồ chưa có trong ZIP ngay tại lưới để bấm "Xác nhận" là đóng gói thẳng, KHÔNG bắt chọn lại!
   document.querySelectorAll('.hcard').forEach(el => el.onclick = () => {
     const id = el.dataset.id;
-    if(st.selected.has(id)) st.selected.delete(id);
-    else {
-      const it = st.items.find(x => x.id === id);
-      if(it) st.selected.set(id, it);
+    if(st.selected.has(id)){
+      st.selected.delete(id);
+      renderStep3Items();
+      return;
+    }
+    const it = zipById.get(id) || st.items.find(x => x.id === id);
+    if(!it) return;
+
+    if(it.cat !== 'Súng'){
+      const m = getMatch(it);
+      if(!m){
+        toast(`⚠️ "${it.name}" chưa có trong contentcache_ios.zip (238 MB). Bật lọc "✅ Đang lọc đồ có trong ZIP" để chọn đồ mod thật!`);
+        return;
+      }
+      // Gắn sẵn donorBundlePath + donorSetKey ngay lúc chọn
+      it.donorBundlePath = m.bundlePath;
+      it.donorSetKey = m.setKey;
+    }
+
+    const slot = selectionSlotKey(it);
+    let replacedName = '';
+    for(const [oldId, oldItem] of [...st.selected.entries()]){
+      if(selectionSlotKey(oldItem) === slot){
+        replacedName = oldItem.name;
+        st.selected.delete(oldId);
+      }
+    }
+    st.selected.set(it.id, it);
+    if(replacedName){
+      const slotLabel = it.cat === 'Súng' ? getWeaponGroup(it) : it.cat;
+      toast(`🔁 Đã đổi [${slotLabel}] sang ${it.name}`);
     }
     renderStep3Items();
   });
@@ -3528,7 +3986,7 @@ function renderStep3Items(){
     <span class="cnt">${cnt}</span>
     <div class="info">
       <b>Đã chọn ${cnt} món • ${esc(st.char.name)}</b>
-      <small>${cnt ? esc(previewNames) : 'Chưa chọn vật phẩm nào'}</small>
+      <small>${cnt ? esc(previewNames) : 'Mỗi mục đồ chọn 1 món • Súng chọn mỗi khẩu 1 skin'}</small>
     </div>
     <button class="go" id="btnConfirm" ${cnt?'':'disabled'}>Xác nhận (${cnt}) →</button>
   `);
@@ -3536,7 +3994,7 @@ function renderStep3Items(){
 }
 
 /* ============================================================================
- * 12. TẠO FILE MOD THẬT (GHÉP UNITYFS + LZMA KHỚP KÍCH THƯỚC + .3105, KHÔNG XUẤT MANIFEST GIẢ)
+ * 12. TẠO FILE MOD THẬT 1 BƯỚC (KHÔNG HIỆN LẠI BẢNG CHỌN LẠI)
  * ==========================================================================*/
 function partFilterStringForCat(cat){
   if(cat === 'Áo') return '_Top_|_Body_';
@@ -3547,7 +4005,7 @@ function partFilterStringForCat(cat){
   return '';
 }
 
-async function executeRealIosBuild(targetBundlePath, resolvedJobs){
+async function executeRealIosBuild(targetBundlePath, resolvedJobs, extraGuns = []){
   const u = st.user;
   if(!u) return;
   const targetRec = IOS_RES.entries.get(targetBundlePath.toLowerCase());
@@ -3555,7 +4013,7 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
 
   modal(`<div class="modal"><div class="box" style="text-align:center">
     <h2>⏳ Đang ghép file UnityFS thật...</h2>
-    <p class="sub" id="bldSt">Đang giải nén bundle đích (${esc(targetRec.basename)}) và ${resolvedJobs.length} bundle nguồn...</p>
+    <p class="sub" id="bldSt">Đang giải nén bundle đích (${esc(targetRec.basename)}) và ${resolvedJobs.length} bộ đồ nguồn...</p>
   </div></div>`);
 
   const targetRaw = await extractZipEntryBytes(IOS_RES.zipBytes, targetRec);
@@ -3592,7 +4050,6 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
   const baseSlug = `Modskin_FF_iOS_${safeCharSlug}_${resolvedJobs.length}mon`;
   const patch3105Name = baseSlug + '.3105';
 
-  // Đóng gói .3105 CHỈ CHỨA TỆP UNITYFS ĐÃ MOD THẬT TẠI ĐÚNG ĐƯỜNG DẪN GAME
   const patch3105Bytes = await PATCH3105.build({
     bundleID: FF_PATH_CONFIG.iosBundleId,
     name: `Mod ${st.char.name} (${resolvedJobs.length} món)`,
@@ -3620,6 +4077,13 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
     '====================================================='
   ].join('\n');
 
+  const gunNoteLines = extraGuns.length
+    ? [
+        '--- SÚNG ĐÃ CHỌN (chưa ghép nhị phân — cần mẫu gốc+mod súng) ---',
+        ...extraGuns.map(g => `  • [${getWeaponGroup(g)}] ${g.name} (ID: ${g.id})`)
+      ]
+    : [];
+
   const infoTxt = [
     '=====================================================',
     '        MODSKIN FF - MAKE BY HIẾU GAMER',
@@ -3633,10 +4097,10 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
     'Số đối tượng đã thay: ' + res.patchedCount,
     '--- CHI TIẾT GHÉP ---',
     ...res.log,
+    ...gunNoteLines,
     '====================================================='
   ].join('\n');
 
-  // ZIP ĐẦU RA THẬT: chỉ đặt tệp UnityFS đã mod vào đúng thư mục gameassetbundles/ (chỉ xuất file UnityFS đã mod thật)
   const finalZipName = baseSlug + '.zip';
   const finalZipBlob = zipStore([
     { name: outPath, data: res.bytes },
@@ -3645,7 +4109,6 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
     { name: 'THONG_TIN_MOD.txt', data: infoTxt }
   ]);
 
-  // Chỉ trừ điểm SAU KHI tệp UnityFS và .3105 thật đã tạo & kiểm chứng xong
   await B.consume(u.uid);
 
   modal(`<div class="modal" id="mo"><div class="box">
@@ -3653,7 +4116,7 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
     <h2>🎉 Đã mod &amp; tạo file thành công!</h2>
     <p class="sub">Đã trừ 1 điểm • Nhân vật: <b>${esc(st.char.name)}</b> • Đã ghép <b>${res.patchedCount}</b> đối tượng vào tệp UnityFS thật.<br>
     <small>Kích thước: <b>${res.bytes.length.toLocaleString('vi-VN')} B</b> (${res.exactMatch ? '✅ khớp 100% file gốc' : '⚠️ lớn hơn gốc'})<br>
-    Đường dẫn: <code>${esc(outPath)}</code></small></p>
+    Đường dẫn: <code>${esc(outPath)}</code>${extraGuns.length ? `<br>⚠️ Lưu ý: ${extraGuns.length} skin súng đã ghi trong danh sách, cần mẫu gốc+mod súng để ghép nhị phân.` : ''}</small></p>
     <button class="cta pri" id="dlZip" style="margin-bottom:8px">⬇️ Tải ${esc(finalZipName)}</button>
     <button class="cta ok" id="dl3105" style="margin-bottom:8px">📦 Tải riêng ${esc(patch3105Name)}</button>
     <button class="cta" id="dlTxt" style="background:#f1f5f9;color:#0f172a;margin-bottom:10px">📄 Tải THONG_TIN_MOD.txt</button>
@@ -3666,76 +4129,6 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
   $('#dlTxt').onclick = () => triggerDownload(new Blob([infoTxt], {type:'text/plain;charset=utf-8'}), 'THONG_TIN_MOD.txt');
 }
 
-function openBundleResolveModal(targetBundlePath, itemMatches){
-  const targetInfo = (IOS_RES.bundleIndex && targetBundlePath) ? IOS_RES.bundleIndex.bundles[targetBundlePath] : null;
-  const targetSv = (targetInfo && targetInfo.sv) || (st.char && st.char.sfVer) || 22;
-  const targetGender = st.char ? st.char.gender : 'male';
-
-  const avatarBundles = Object.keys((IOS_RES.bundleIndex && IOS_RES.bundleIndex.bundles) || {})
-    .filter(p => /\/optionalavatarres\//i.test(p))
-    .sort();
-
-  const mkTargetOpts = (selPath) => {
-    return '<option value="">-- Chọn bundle nhân vật đích --</option>' + avatarBundles.map(bp => {
-      const info = IOS_RES.bundleIndex.bundles[bp];
-      const base = bp.split('/').pop().split('.')[0];
-      const sample = (info.m && info.m[0]) ? extractMeshSetKey(idxNameOf(info.m[0])) : '';
-      return `<option value="${esc(bp)}" ${selPath && bp.toLowerCase()===selPath.toLowerCase()?'selected':''}>${esc(base)} • ${esc(sample)} (SF v${info.sv||22})</option>`;
-    }).join('');
-  };
-
-  const mkDonorSetOpts = (cat, selBundle, selSetKey) => {
-    const sets = listAvailableDonorSets(cat, targetGender, targetSv);
-    const valWanted = selBundle && selSetKey ? `${selBundle}|${selSetKey}` : '';
-    if(!sets.length){
-      return '<option value="">(Không có bộ nào cùng SF v' + targetSv + ' cho mục ' + esc(cat) + ' trong ZIP)</option>';
-    }
-    return '<option value="">-- Chọn bộ đồ thật CÓ SẴN trong contentcache_ios.zip --</option>' + sets.map(s => {
-      const v = `${s.bundlePath}|${s.setKey}`;
-      return `<option value="${esc(v)}" ${v.toLowerCase()===valWanted.toLowerCase()?'selected':''}>${esc(s.label)}</option>`;
-    }).join('');
-  };
-
-  modal(`<div class="modal" id="mo"><div class="box">
-    <button class="x" id="mx">✕</button>
-    <h2>🔗 Chọn bộ đồ thật trong ZIP để ghép</h2>
-    <p class="sub">Gói <code>contentcache_ios.zip</code> hiện có <b>67 nhân vật</b> và <b>6 gói trang phục (669, 676, 680, 681, 682, 685)</b>. Một số món bạn chọn chưa nằm trong 238 MB này — hãy chọn bộ đồ thật có sẵn bên dưới (cùng chuẩn <b>SF v${targetSv}</b>, <b>CHƯA trừ điểm</b>):</p>
-    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">👤 Bundle ĐÍCH của nhân vật ${esc(st.char.name)} (SF v${targetSv}):</label>
-    <select id="mr_target">${mkTargetOpts(targetBundlePath || '')}</select>
-    ${itemMatches.map((m, idx) => `
-      <label style="font-size:12px;font-weight:800;display:block;margin:6px 0 4px">${idx+1}. [${esc(m.item.cat)}] ${esc(m.item.name)} ${m.donorBundlePath?'✅ (tự khớp)':'⚠️ (chưa có trong ZIP → chọn thay thế)'}:</label>
-      <select class="mr_donor" data-idx="${idx}">${mkDonorSetOpts(m.item.cat, m.donorBundlePath, m.donorSetKey)}</select>
-    `).join('')}
-    <p class="err" id="mr_err"></p>
-    <button class="cta pri" id="mr_go">⚡ Ghép UnityFS thật &amp; Xuất file (-1 điểm)</button>
-  </div></div>`);
-
-  $('#mx').onclick = () => modal('');
-  $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
-  $('#mr_go').onclick = async () => {
-    const err = $('#mr_err'); err.textContent = '';
-    const tPath = $('#mr_target').value;
-    if(!tPath) return err('Vui lòng chọn Bundle đích cho nhân vật ' + st.char.name);
-    const jobs = [];
-    document.querySelectorAll('.mr_donor').forEach(sel => {
-      const idx = Number(sel.dataset.idx);
-      const rawVal = sel.value;
-      if(rawVal && rawVal.includes('|')){
-        const [dPath, setKey] = rawVal.split('|');
-        jobs.push({ item: itemMatches[idx].item, donorBundlePath: dPath, donorSetKey: setKey });
-      }
-    });
-    if(!jobs.length) return err('Hãy chọn ít nhất 1 bộ đồ nguồn có sẵn trong ZIP để ghép.');
-    st.char.customBundlePath = tPath;
-    try{
-      await executeRealIosBuild(tPath, jobs);
-    }catch(e){
-      modal('');
-      toast('Lỗi ghép file (CHƯA trừ điểm): ' + (e.message || e));
-    }
-  };
-}
-
 async function buildModPackage(){
   const u = st.user;
   if(!u) return;
@@ -3746,22 +4139,19 @@ async function buildModPackage(){
     return toast('Bạn cần ít nhất 1 điểm để tạo file — Hãy nạp điểm');
   }
 
-  // Android chưa có gói tài nguyên gốc -> chặn trung thực, KHÔNG xuất manifest giả, KHÔNG trừ điểm
   if(st.device === 'android'){
     return toast('⚠️ Chưa có gói tài nguyên Android để ghép file thật (CHƯA trừ điểm). Hãy chọn iOS.');
   }
 
-  // Đảm bảo đã có contentcache_ios.zip (tự thử tải nếu chưa có)
   if(!IOS_RES.zipBytes){
     const ok = await fetchIosResOnline(false);
     if(!ok || !IOS_RES.zipBytes){
       modal(`<div class="modal" id="mo"><div class="box">
         <button class="x" id="mx">✕</button>
         <h2>📦 Cần nạp contentcache_ios.zip</h2>
-        <p class="sub">Để xuất file <b>UnityFS đã mod thật</b> (không phải file JSON rỗng), trình duyệt cần có gói <code>contentcache_ios.zip</code> (238 MB). <b>CHƯA trừ điểm.</b></p>
+        <p class="sub">Để xuất file <b>UnityFS đã mod thật</b>, trình duyệt cần có gói <code>contentcache_ios.zip</code> (238 MB). <b>CHƯA trừ điểm.</b></p>
         <a class="cta pri" style="margin-bottom:8px" href="${esc(FF_PATH_CONFIG.iosResZipUrl)}" target="_blank" rel="noopener">⬇️ 1. Tải contentcache_ios.zip về máy</a>
         <button class="cta ok" id="mPickZip" style="margin-bottom:8px">📂 2. Chọn file ZIP vừa tải (lưu cache 1 lần)</button>
-        <p class="sub" style="margin:6px 0 0;font-size:12px">Mẹo: Khi đẩy repo kèm <code>_worker.js</code> lên Cloudflare Pages, bước này sẽ <b>tự tải 100%</b> không cần tải tay.</p>
       </div></div>`);
       $('#mx').onclick = () => modal('');
       $('#mPickZip').onclick = () => { modal(''); if($('#inpResZip')) $('#inpResZip').click(); };
@@ -3770,27 +4160,38 @@ async function buildModPackage(){
   }
 
   const chosen = [...st.selected.values()];
-  const unsupportedGuns = chosen.filter(x => x.cat === 'Súng');
+  const chosenGuns = chosen.filter(x => x.cat === 'Súng');
   const avatarItems = chosen.filter(x => x.cat !== 'Súng');
-  if(!avatarItems.length && unsupportedGuns.length){
-    return toast('⚠️ Bộ ghép UnityFS hiện mới hỗ trợ 5 mục trang phục UMA (Đầu, Áo, Quần, Giày, Mặt nạ); mục Súng chưa có mẫu bundle kiểm chứng. CHƯA trừ điểm.');
+  if(!avatarItems.length && chosenGuns.length){
+    return toast('⚠️ Bạn mới chọn ' + chosenGuns.length + ' skin súng (chưa có mẫu gốc+mod súng để ghép nhị phân). Hãy chọn thêm trang phục để tạo file. CHƯA trừ điểm.');
   }
 
   const targetBundlePath = resolveCharacterTargetBundle(st.char);
-  const itemMatches = avatarItems.map(item => {
-    const m = resolveDonorBundleForItem(item, targetBundlePath, st.char);
-    return { item, donorBundlePath: m ? m.bundlePath : '', donorSetKey: m ? m.setKey : '' };
-  });
+  if(!targetBundlePath){
+    return toast('⚠️ Chưa tìm thấy bundle đích của nhân vật ' + st.char.name + ' trong ZIP (CHƯA trừ điểm).');
+  }
 
-  const allMatched = Boolean(targetBundlePath) && itemMatches.every(m => Boolean(m.donorBundlePath));
-  if(!allMatched){
-    // Mở bảng xác nhận/chọn bundle thay vì xuất file giả
-    openBundleResolveModal(targetBundlePath, itemMatches);
-    return;
+  const resolvedJobs = [];
+  const missingNames = [];
+  for(const item of avatarItems){
+    if(item.donorBundlePath && item.donorSetKey){
+      resolvedJobs.push({ item, donorBundlePath: item.donorBundlePath, donorSetKey: item.donorSetKey });
+    } else {
+      const m = resolveDonorBundleForItem(item, targetBundlePath, st.char);
+      if(m && m.bundlePath){
+        resolvedJobs.push({ item, donorBundlePath: m.bundlePath, donorSetKey: m.setKey });
+      } else {
+        missingNames.push(item.name);
+      }
+    }
+  }
+
+  if(!resolvedJobs.length){
+    return toast(`⚠️ Các món (${missingNames.join(', ')}) chưa có trong contentcache_ios.zip. Bật lọc "✅ Đang lọc đồ có trong ZIP" để chọn đồ mod thật!`);
   }
 
   try{
-    await executeRealIosBuild(targetBundlePath, itemMatches);
+    await executeRealIosBuild(targetBundlePath, resolvedJobs, chosenGuns);
   }catch(e){
     modal('');
     toast('Lỗi ghép file (CHƯA trừ điểm): ' + (e.message || e));
