@@ -136,11 +136,10 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
 .slot-pill.filled{background:#dcfce7;color:#15803d;border-color:#86efac}
 .zip-tile{
   width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:3px;color:#fff;padding:6px;text-align:center;
+  gap:2px;color:#fff;padding:6px 6px 18px;text-align:center;
 }
-.zip-tile .zt-ic{font-size:26px;line-height:1}
-.zip-tile .zt-bd{font-size:9.5px;font-weight:900;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:99px;letter-spacing:.3px}
-.hcard.missing-zip{opacity:.62}
+.zip-tile .zt-ic{font-size:30px;line-height:1}
+.zip-tile .zt-bd{font-size:9.5px;font-weight:900;opacity:.9}
 
 /* Sync status bar */
 .sync-bar{
@@ -571,7 +570,8 @@ const st = {
   cat: 'Tất cả',
   gunSub: 'Tất cả',
   q: '',
-  onlyInZip: true,
+  onlyInZip: false,
+  charIconMsg: 'Đang tải icon nhân vật...',
   selected: new Map(),
   items: [],
   syncLoading: false,
@@ -1589,7 +1589,8 @@ async function fetchIosResOnline(silent = false){
   return false;
 }
 
-const CHAR_CACHE_KEY = 'ff_chars_cache_v2';
+const CHAR_CACHE_KEY = 'ff_chars_cache_v3';
+let _lastRawCharRecs = [];
 
 function extractCharacterRecordsFromRaw(raw){
   const arr = extractItemsArray(raw);
@@ -1602,17 +1603,23 @@ function extractCharacterRecordsFromRaw(raw){
     const code = String(it['1'] ?? it.icon ?? it.codename ?? '').trim();
     const typ = String(it['6'] ?? it.type ?? it.itemType ?? '').trim().toLowerCase();
     if(!id || !name || seen.has(id)) continue;
-    const isChar = /char|hero|survivor/i.test(typ) || /^1010\d{5}$/.test(id) || /^icon_(?:face|char)_/i.test(code);
-    if(!isChar) continue;
-    if(/bundle|box|crate|fragment|voucher|card|token|memory|pack|level|skill|trial|box_|deluxe/i.test(name + ' ' + typ)) continue;
+    const isId1010 = /^1010\d{5}$/.test(id);
+    const isCharType = /char|hero|survivor/i.test(typ) || /^icon_(?:face|char)_/i.test(code);
+    if(!isId1010 && !isCharType) continue;
+    // Chỉ loại trừ hộp/mảnh/thẻ thử theo TÊN (không lọc nhầm type 'character_card' hay 'character_skill')
+    const nl = name.toLowerCase();
+    if(/\b(bundle|box|crate|fragment|voucher|token|memory|trial|deluxe|pack|level\s*up|universal)\b/i.test(nl)) continue;
+    if(!isId1010 && /(bundle|box|crate|fragment|voucher|token|memory)/i.test(typ)) continue;
     seen.add(id);
-    out.push({ id, name, code });
+    out.push({ id, name, code, isExactChar: isId1010 });
   }
+  // Ưu tiên ID nhân vật gốc 1010xxxxx lên trước
+  out.sort((a, b) => (Number(b.isExactChar) - Number(a.isExactChar)) || a.id.localeCompare(b.id));
   return out;
 }
 
-function applyCharacterIconsToState(charRecords){
-  if(!Array.isArray(charRecords) || !charRecords.length) return;
+function applyCharacterIconsToState(charRecords, allowOverwrite = true){
+  if(!Array.isArray(charRecords) || !charRecords.length) return 0;
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const normCompact = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -1626,17 +1633,14 @@ function applyCharacterIconsToState(charRecords){
   const findBestCharRecord = (c) => {
     const aliases = [...(c.aliases || []), ...(c.codenames || []), c.name].map(norm).filter(x => x.length >= 2);
     const aliasesC = aliases.map(normCompact);
-    // 1. Exact name match
     for(const a of aliases){
       const hit = indexed.find(r => r.n === a);
       if(hit) return hit;
     }
-    // 2. Exact compact name or codename match
     for(const ac of aliasesC){
       const hit = indexed.find(r => r.nc === ac || (r.cc && (r.cc === ac || r.cc.includes(ac))));
       if(hit) return hit;
     }
-    // 3. Word-boundary match (for names like "Alok" in "Awakened Alok" or "Kelly" in "Kelly the Swift")
     for(const a of aliases){
       if(a.length < 3) continue;
       const rx = new RegExp('\\b' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
@@ -1646,17 +1650,53 @@ function applyCharacterIconsToState(charRecords){
     return null;
   };
 
+  let matchedCount = 0;
   st.characters = st.characters.map(c => {
+    if(!allowOverwrite && c.imgId && c.imgExact) return c;
     const hit = findBestCharRecord(c);
     if(!hit) return c;
+    matchedCount++;
     const extraCode = hit.code ? hit.code.toLowerCase().replace(/^icon_(?:face|char|avatar)_/i, '') : '';
     const codes = extraCode && !c.codenames.includes(extraCode) ? [...c.codenames, extraCode] : c.codenames.slice();
-    return { ...c, imgId: hit.id, codenames: codes };
+    return { ...c, imgId: hit.id, imgExact: !!hit.isExactChar, codenames: codes };
   });
-  if(st.step === 2) renderStep2Char();
+  return matchedCount;
+}
+
+// Fallback tức thì bằng ảnh PNG trang phục/đầu nhân vật đã có sẵn trong ff_items.json (trong lúc đợi hoặc khi API chính chưa sẵn)
+function applyFallbackCharIconsFromCatalog(){
+  if(!st.items || !st.items.length) return;
+  const outfitPool = st.items.filter(x => x.cat === 'Đầu' || x.cat === 'Áo' || x.cat === 'Mặt nạ');
+  if(!outfitPool.length) return;
+  let changed = false;
+  st.characters = st.characters.map(c => {
+    if(c.imgId) return c;
+    const aliases = [...(c.aliases || []), ...(c.codenames || [])].filter(a => a && a.length >= 4);
+    for(const a of aliases){
+      const rx = new RegExp('\\b' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      const headHit = outfitPool.find(x => x.cat === 'Đầu' && rx.test(x.name));
+      const topHit = headHit || outfitPool.find(x => x.cat === 'Áo' && rx.test(x.name));
+      if(topHit){
+        changed = true;
+        return { ...c, imgId: topHit.id, imgExact: false };
+      }
+    }
+    return c;
+  });
+  if(changed && st.step === 2) renderStep2Char();
+}
+
+function exportCharactersJson(){
+  if(!_lastRawCharRecs.length) return toast('Chưa tải được dữ liệu nhân vật từ API để xuất');
+  const compact = _lastRawCharRecs.map(x => ({ '1': x.code || '', '2': x.id, '3': x.name }));
+  triggerDownload(new Blob([JSON.stringify(compact)], { type: 'application/json;charset=utf-8' }), 'ff_characters.json');
+  toast(`✅ Đã xuất ff_characters.json (${compact.length} nhân vật)`);
 }
 
 async function loadCharactersJson(force = false){
+  st.charIconMsg = '⏳ Đang tải icon nhân vật...';
+  if(st.step === 2) renderStep2Char();
+
   try{
     if(!force){
       const db = await idbOpen().catch(() => null);
@@ -1669,24 +1709,34 @@ async function loadCharactersJson(force = false){
           }catch(_){ res(null); }
         });
         if(cached && Array.isArray(cached.chars) && cached.chars.length && (Date.now() - cached.ts) < 24 * 3600 * 1000){
-          applyCharacterIconsToState(cached.chars);
+          _lastRawCharRecs = cached.chars;
+          const cnt = applyCharacterIconsToState(cached.chars, true);
+          applyFallbackCharIconsFromCatalog();
+          st.charIconMsg = `✅ Đã nạp icon ${cnt}/${st.characters.length} nhân vật (cache)`;
+          if(st.step === 2) renderStep2Char();
           return;
         }
       }
     }
   }catch(_){}
 
+  const isGhPagesHost = /github\.io$/i.test(location.hostname || '');
   const sources = [];
-  if(FF_PATH_CONFIG.charactersJsonUrl) sources.push(FF_PATH_CONFIG.charactersJsonUrl + '?t=' + Math.floor(Date.now()/60000));
-  if(FF_SYNC_CONFIG.workerItemsEndpoint) sources.push(FF_SYNC_CONFIG.workerItemsEndpoint);
-  if(FF_SYNC_CONFIG.itemsApiUrl) sources.push(FF_SYNC_CONFIG.itemsApiUrl);
+  if(FF_PATH_CONFIG.charactersJsonUrl) sources.push({ label: 'ff_characters.json', url: FF_PATH_CONFIG.charactersJsonUrl + '?t=' + Math.floor(Date.now()/60000), timeout: 12000 });
+  if(!isGhPagesHost && location.protocol.startsWith('http')) sources.push({ label: '/api/ff-items', url: '/api/ff-items', timeout: 45000 });
+  if(FF_SYNC_CONFIG.workerItemsEndpoint) sources.push({ label: 'Worker /api/ff-items', url: FF_SYNC_CONFIG.workerItemsEndpoint, timeout: 45000 });
+  if(FF_SYNC_CONFIG.itemsApiUrl) sources.push({ label: 'Starexx API', url: FF_SYNC_CONFIG.itemsApiUrl, timeout: 30000 });
 
-  for(const url of sources){
+  const errs = [];
+  for(const src of sources){
     try{
-      const raw = await fetchJsonWithTimeout(url, 15000);
+      const raw = await fetchJsonWithTimeout(src.url, src.timeout);
       const recs = extractCharacterRecordsFromRaw(raw);
       if(recs.length > 0){
-        applyCharacterIconsToState(recs);
+        _lastRawCharRecs = recs;
+        const cnt = applyCharacterIconsToState(recs, true);
+        applyFallbackCharIconsFromCatalog();
+        st.charIconMsg = `✅ Đã tải icon ${cnt}/${st.characters.length} nhân vật (${src.label} • ${recs.length} hồ sơ)`;
         try{
           const db = await idbOpen();
           await new Promise(res => {
@@ -1696,10 +1746,19 @@ async function loadCharactersJson(force = false){
             tx.onerror = () => res();
           });
         }catch(_){}
+        if(st.step === 2) renderStep2Char();
         return;
       }
-    }catch(_){}
+      errs.push(`${src.label}: 0 nhân vật`);
+    }catch(e){
+      errs.push(`${src.label}: ${e && e.name === 'AbortError' ? 'Timeout' : (e.message || e)}`);
+    }
   }
+
+  applyFallbackCharIconsFromCatalog();
+  const haveNow = st.characters.filter(c => !!c.imgId).length;
+  st.charIconMsg = `⚠️ Chưa tải được ff_characters.json / API nhân vật (${errs.slice(0,2).join(' | ')}) — đang dùng ${haveNow}/${st.characters.length} ảnh dự phòng`;
+  if(st.step === 2) renderStep2Char();
 }
 
 // CHIA NHÓM SÚNG RIÊNG TỪNG LOẠI (AK47, M1887, MP40, SCAR, Katana, Bom keo, Lựu đạn...)
@@ -1868,13 +1927,45 @@ function buildZipCatalogForChar(ch){
   const gRx = targetGender === 'female' ? /^female_/i : /^male_/i;
   const supportedCats = getSupportedCatsForTargetBundle(targetBundlePath);
 
-  // Bảng tra ảnh đại diện nhân vật nếu setKey trùng với nhân vật đã tải được imgId
+  // Bảng tra ảnh PNG thật (từ nhân vật + từ ff_items.json) để hạn chế tối đa ô emoji khi xem chế độ ZIP
   const charImgByCode = new Map();
   for(const c of st.characters){
     if(c.imgId){
       for(const cd of (c.codenames || [])) charImgByCode.set(String(cd).toLowerCase(), FF_SYNC_CONFIG.cdnImageUrl(c.imgId));
     }
   }
+  const ffAvatarItems = st.items.filter(x => x.cat !== 'Súng');
+  const findFfPngForZipItem = (cat, sk) => {
+    const skL = String(sk || '').toLowerCase();
+    const kwHints = {
+      flamedino: ['dino','flame'],
+      flamedino_01: ['dino'],
+      cat26: ['cat','kitty','tabby','feline'],
+      cat26_01: ['cat','kitty','tabby'],
+      cat26_01_fur: ['cat','fur'],
+      sugarskull26: ['skull','sugar'],
+      diwali26: ['diwali'],
+      psychology: ['psycho'],
+      metamorphosis: ['meta','cyber','butterfly'],
+      storm26: ['storm'],
+      chocobar25: ['choco','candy'],
+      eggday2021: ['egg','bunny'],
+      soccer: ['soccer','football'],
+      biker: ['biker'],
+      techwear: ['techwear'],
+      baseball: ['baseball'],
+      th_banana: ['banana'],
+      fastbreaking24_mask: ['fast','mask'],
+      fastbreaking_treasure: ['treasure']
+    };
+    const kws = kwHints[skL] || [skL.replace(/\d+$/,'').replace(/_/g,' ')].filter(k => k.length >= 4);
+    for(const kw of kws){
+      const rx = new RegExp('\b' + kw.replace(/[.*+?^${}()|[\]\]/g, '\$&'), 'i');
+      const exactCat = ffAvatarItems.find(x => x.cat === cat && rx.test(x.name));
+      if(exactCat) return exactCat.img;
+    }
+    return charImgByCode.get(skL) || '';
+  };
 
   const out = [];
   const seen = new Set();
@@ -1901,7 +1992,7 @@ function buildZipCatalogForChar(ch){
 
       const niceBase = ZIP_SET_LABELS[sk] || sk.replace(/_/g, ' ').replace(/\b\w/g, ch0 => ch0.toUpperCase());
       const id = `zip:${bShort}:${cat}:${sk}`;
-      const matchedImg = charImgByCode.get(sk) || '';
+      const matchedImg = findFfPngForZipItem(cat, sk);
 
       out.push({
         id,
@@ -3018,6 +3109,7 @@ async function syncFFItems(force = false){
     const cached = await idbGetCatalog();
     if(cached && Array.isArray(cached.items) && cached.items.length > 0 && cached.items.some(x => x && x.rarity) && (Date.now() - cached.ts) < FF_SYNC_CONFIG.cacheTtlMs){
       st.items = cached.items.slice().sort(compareByRarity);
+      applyFallbackCharIconsFromCatalog();
       st.syncTime = cached.ts;
       st.syncSource = cached.source || 'Cache IndexedDB';
       st.syncError = '';
@@ -3035,6 +3127,7 @@ async function syncFFItems(force = false){
   try{
     const { items, source } = await fetchRawItemsMultiSource();
     st.items = items;
+    applyFallbackCharIconsFromCatalog();
     st.syncTime = Date.now();
     st.syncSource = source;
     st.syncError = '';
@@ -3647,6 +3740,17 @@ function renderStep2Char(){
         <input type="file" id="inpResZip2" accept=".zip,application/zip" class="hide">
       </div>
     </div>` : ''}
+    ${isAdminUser() ? `
+    <div class="sync-bar" style="padding:8px 12px;margin-bottom:10px">
+      <div style="flex:1;min-width:170px">
+        <b style="font-size:12px">${esc(st.charIconMsg)}</b>
+        <small>Cần chạy <code>sync-ff.yml</code> tạo <code>ff_characters.json</code> hoặc bật tuyến <code>/api/ff-items</code> trên Worker để hiện ảnh chân dung đầy đủ.</small>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="sync-btn" id="btnReloadCharIc2">🔄 Tải lại icon NV</button>
+        ${_lastRawCharRecs.length ? '<button class="sync-btn" id="btnExpChars" style="background:#059669">💾 Xuất ff_characters.json</button>' : ''}
+      </div>
+    </div>` : ''}
     <h1 style="margin-bottom:4px">Chọn nhân vật gốc để mod</h1>
     <p class="sub">Chọn nhân vật bạn đang mặc trong game. Toàn bộ Áo, Quần, Đầu, Giày, Mặt nạ ở bước sau sẽ được ghép vào đúng bundle của nhân vật này.</p>
     <div class="search-wrap">
@@ -3682,6 +3786,8 @@ function renderStep2Char(){
 
   $('#btnBack1').onclick = renderStep1;
   if($('#btnReloadCharIc')) $('#btnReloadCharIc').onclick = () => { toast('Đang tải icon nhân vật...'); loadCharactersJson(true); };
+  if($('#btnReloadCharIc2')) $('#btnReloadCharIc2').onclick = () => { toast('Đang tải icon nhân vật...'); loadCharactersJson(true); };
+  if($('#btnExpChars')) $('#btnExpChars').onclick = exportCharactersJson;
   if($('#btnFetchRes2')) $('#btnFetchRes2').onclick = () => fetchIosResOnline(false);
   if($('#btnPickRes2')){
     $('#btnPickRes2').onclick = () => $('#inpResZip2').click();
@@ -3729,14 +3835,12 @@ function renderStep3Items(){
   };
 
   // Danh sách hiển thị:
-  // - Mục Súng: luôn hiển thị kho skin súng chia theo từng loại súng
-  // - Các mục trang phục (Đầu, Áo, Quần, Giày, Mặt nạ):
-  //   + Khi bật "✅ Sẵn trong ZIP" (mặc định): hiển thị toàn bộ bộ đồ THẬT trong contentcache_ios.zip (bấm Xác nhận là tạo luôn, không hỏi lại!)
-  //   + Khi tắt lọc: hiển thị bộ đồ thật lên đầu + toàn bộ kho icon ff_items.json
+  // - Mặc định (onlyInZip = false): hiển thị toàn bộ kho icon PNG thật từ ff_items.json (không chèn thẻ emoji lên đầu!)
+  // - Khi bật lọc "📦 Gói thật trong ZIP" (onlyInZip = true): chỉ hiển thị các bộ đồ đang có file nhị phân trong contentcache_ios.zip
   const gunItems = st.items.filter(x => x.cat === 'Súng');
   const avatarCatalog = st.onlyInZip
     ? zipItems
-    : [...zipItems, ...st.items.filter(x => x.cat !== 'Súng')];
+    : st.items.filter(x => x.cat !== 'Súng');
   const combinedSource = st.cat === 'Súng'
     ? gunItems
     : (st.cat === 'Tất cả' ? [...avatarCatalog, ...gunItems] : avatarCatalog);
@@ -3796,7 +3900,7 @@ function renderStep3Items(){
       <button class="pill" id="btnBack2">← Đổi nhân vật</button>
       <span class="pill active">${devLabel}</span>
       <span class="pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">👤 ${esc(st.char.name)}${targetBundle ? ' ✅' : ''}</span>
-      <button class="pill ${st.onlyInZip?'active':''}" id="btnOnlyZip">${st.onlyInZip?'✅ Đang lọc đồ có trong ZIP':'🌐 Xem tất cả kho icon'}</button>
+      <button class="pill ${st.onlyInZip?'active':''}" id="btnOnlyZip">${st.onlyInZip?'📦 Đang xem gói ZIP (' + zipItems.length + ')':'📦 Lọc đồ có trong ZIP (' + zipItems.length + ')'}</button>
       <button class="pill" id="btnClr">🗑 Xóa chọn</button>
     </div>
     <div class="slots-bar">
@@ -3864,22 +3968,21 @@ function renderStep3Items(){
         const thumbStyle = rm ? `background:${rm.bg};border-color:${rm.border}` : '';
         const isGun = it.cat === 'Súng';
         const matched = isGun ? null : getMatch(it);
-        const readyInZip = isGun || Boolean(matched);
         const rTagHtml = it.isZipReal
           ? `<span class="rtag" style="background:#16a34a">ZIP #${esc(it.bundleShort)}</span>`
           : (rm ? `<span class="rtag" style="background:${rm.color}">${rm.label}</span>` : '');
         const subLabel = isGun
           ? esc(getWeaponGroup(it))
-          : `${esc(it.cat)}${matched ? ' <span style="color:#16a34a">✓</span>' : ' <span style="color:#94a3b8;font-size:10px">(thiếu)</span>'}`;
+          : `${esc(it.cat)}${matched ? ' <span style="color:#16a34a" title="Có sẵn file trong ZIP">✓</span>' : ''}`;
         return `
-        <div class="hcard ${isSel?'sel':''} ${!readyInZip?'missing-zip':''}" data-id="${esc(it.id)}">
+        <div class="hcard ${isSel?'sel':''}" data-id="${esc(it.id)}">
           <span class="chk">✓</span>
           <div class="thumb" style="${thumbStyle}">
             ${it.img ? `
               <img loading="lazy" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-              <div class="zip-tile" style="display:none"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span><span class="zt-bd">${esc(it.bundleShort || ('#' + it.id))}</span></div>
+              <div class="zip-tile" style="display:none"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span></div>
             ` : `
-              <div class="zip-tile"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span><span class="zt-bd">Gói ${esc(it.bundleShort || 'ZIP')}</span></div>
+              <div class="zip-tile"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span></div>
             `}
             ${rTagHtml}
           </div>
@@ -3954,13 +4057,10 @@ function renderStep3Items(){
 
     if(it.cat !== 'Súng'){
       const m = getMatch(it);
-      if(!m){
-        toast(`⚠️ "${it.name}" chưa có trong contentcache_ios.zip (238 MB). Bật lọc "✅ Đang lọc đồ có trong ZIP" để chọn đồ mod thật!`);
-        return;
+      if(m){
+        it.donorBundlePath = m.bundlePath;
+        it.donorSetKey = m.setKey;
       }
-      // Gắn sẵn donorBundlePath + donorSetKey ngay lúc chọn
-      it.donorBundlePath = m.bundlePath;
-      it.donorSetKey = m.setKey;
     }
 
     const slot = selectionSlotKey(it);
@@ -4187,7 +4287,24 @@ async function buildModPackage(){
   }
 
   if(!resolvedJobs.length){
-    return toast(`⚠️ Các món (${missingNames.join(', ')}) chưa có trong contentcache_ios.zip. Bật lọc "✅ Đang lọc đồ có trong ZIP" để chọn đồ mod thật!`);
+    modal(`<div class="modal" id="mo"><div class="box">
+      <button class="x" id="mx">✕</button>
+      <h2>📦 Món này chưa có trong ZIP 238 MB</h2>
+      <p class="sub">Các món bạn chọn (<b>${esc(missingNames.join(', '))}</b>) chỉ mới có ảnh icon trong <code>ff_items.json</code>, chưa có tệp 3D trong gói <code>contentcache_ios.zip</code> hiện tại (gói 238 MB mới chứa 67 nhân vật + 6 gói trang phục 669, 676, 680, 681, 682, 685). <b>CHƯA trừ điểm.</b></p>
+      <button class="cta pri" id="mSwitchZip" style="margin-bottom:8px">📦 Chuyển sang đồ có sẵn trong ZIP để tạo ngay</button>
+      <button class="cta" id="mCloseZip" style="background:#f1f5f9;color:#0f172a">Đóng</button>
+    </div></div>`);
+    $('#mx').onclick = () => modal('');
+    $('#mCloseZip').onclick = () => modal('');
+    $('#mSwitchZip').onclick = () => {
+      modal('');
+      for(const [k, v] of [...st.selected.entries()]){ if(v.cat !== 'Súng') st.selected.delete(k); }
+      st.onlyInZip = true;
+      st.pageLimit = 80;
+      renderStep3Items();
+      toast('Đã lọc các bộ đồ có sẵn tệp trong contentcache_ios.zip');
+    };
+    return;
   }
 
   try{
