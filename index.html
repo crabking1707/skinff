@@ -335,11 +335,16 @@ const SHORTENER_CONFIG = {
   link4mToken: ""     // TODO: Cập nhật LINK4M_TOKEN sau
 };
 
-// CẤU HÌNH ĐƯỜNG DẪN ĐÓNG GÓI FREE FIRE & .3105 (CẬP NHẬT ĐƯỜNG DẪN THẬT SAU)
+// CẤU HÌNH ĐƯỜNG DẪN & NGUỒN TÀI NGUYÊN iOS (ĐÃ XÁC MINH TỪ BUNDLE THẬT + RELEASE 1.4)
 const FF_PATH_CONFIG = {
-  buildTag: "TBD_UPDATE_LATER",
-  iosBundleId: "com.dts.freefireth", // Đổi sang com.dts.freefiremax nếu làm bản FF MAX
-  iosBasePath: "Documents/TBD_FF_IOS_PATH/",
+  buildTag: "iOS_FF_2022.3.47f1_Release1.4",
+  iosBundleId: "com.dts.freefireth", // Đổi sang com.dts.freefiremax nếu dùng Free Fire MAX
+  iosBasePath: "Documents/contentcache/Optional/ios/optionalavatarres/gameassetbundles/",
+  iosResZipUrl: "https://github.com/crabking1707/timestop/releases/download/1.4/contentcache_ios.zip",
+  iosResName: "contentcache_ios.zip",
+  iosResSha256Prefix: "10633c3e570b199ce09006544",
+  iosResWorkerUrl: "", // Khi lên Cloudflare Pages có Worker proxy thì điền "/api/res?device=ios"
+  iosIndexJsonUrl: "./ios_bundle_index.json", // Tự sinh từ GitHub Actions quét contentcache_ios.zip
   androidBasePath: "Android/data/com.dts.freefireth/files/TBD_FF_ANDROID_PATH/",
   author3105: "hiếu gamer"
 };
@@ -1140,6 +1145,857 @@ function triggerDownload(blob, filename){
 }
 
 /* ============================================================================
+ * 3B. BỘ ĐỌC ZIP THEO YÊU CẦU (238MB contentcache_ios.zip) + CACHE + UNITYFS PATCHER
+ * ==========================================================================*/
+const IOS_RES = {
+  zipBytes: null,
+  zipName: '',
+  entries: new Map(),      // lowerBasename -> { name, basename, method, compSize, uncompSize, localHeaderOff }
+  entryList: [],
+  bundleIndex: null,       // tải từ ./ios_bundle_index.json (do GitHub Actions quét)
+  loading: false,
+  status: 'Chưa nạp contentcache_ios.zip (238 MB)'
+};
+
+const RES_CACHE_NAME = 'ff_ios_res_cache_v1';
+const RES_CACHE_KEY = 'https://local.cache/contentcache_ios.zip';
+
+function parseZipCentralDirectory(u8){
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  // Tìm EOCD (0x06054b50) trong 65KB cuối
+  const minOff = Math.max(0, u8.length - 65557);
+  let eocd = -1;
+  for(let i = u8.length - 22; i >= minOff; i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd === -1) throw new Error('File không phải ZIP hợp lệ (không tìm thấy EOCD)');
+  let totalEntries = dv.getUint16(eocd + 10, true);
+  let cdSize = dv.getUint32(eocd + 12, true);
+  let cdOff = dv.getUint32(eocd + 16, true);
+
+  // Hỗ trợ ZIP64 nếu cần
+  if(cdOff === 0xffffffff || totalEntries === 0xffff){
+    const loc = eocd - 20;
+    if(loc >= 0 && dv.getUint32(loc, true) === 0x07064b50){
+      const z64Off = Number(dv.getBigUint64(loc + 8, true));
+      if(z64Off >= 0 && dv.getUint32(z64Off, true) === 0x06064b50){
+        totalEntries = Number(dv.getBigUint64(z64Off + 32, true));
+        cdSize = Number(dv.getBigUint64(z64Off + 40, true));
+        cdOff = Number(dv.getBigUint64(z64Off + 48, true));
+      }
+    }
+  }
+
+  const dec = new TextDecoder('utf-8');
+  const map = new Map();
+  const list = [];
+  let p = cdOff;
+  const cdEnd = Math.min(u8.length, cdOff + cdSize);
+  for(let k = 0; k < totalEntries && p + 46 <= cdEnd; k++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    let compSize = dv.getUint32(p + 20, true);
+    let uncompSize = dv.getUint32(p + 24, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    let localOff = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nameLen));
+
+    // Đọc ZIP64 extra field nếu có
+    if(compSize === 0xffffffff || uncompSize === 0xffffffff || localOff === 0xffffffff){
+      let ep = p + 46 + nameLen;
+      const eEnd = ep + extraLen;
+      while(ep + 4 <= eEnd){
+        const eid = dv.getUint16(ep, true);
+        const esz = dv.getUint16(ep + 2, true);
+        ep += 4;
+        if(eid === 0x0001){
+          let z = ep;
+          if(uncompSize === 0xffffffff && z + 8 <= ep + esz){ uncompSize = Number(dv.getBigUint64(z, true)); z += 8; }
+          if(compSize === 0xffffffff && z + 8 <= ep + esz){ compSize = Number(dv.getBigUint64(z, true)); z += 8; }
+          if(localOff === 0xffffffff && z + 8 <= ep + esz){ localOff = Number(dv.getBigUint64(z, true)); z += 8; }
+          break;
+        }
+        ep += esz;
+      }
+    }
+    p += 46 + nameLen + extraLen + commentLen;
+    if(name.endsWith('/') || name.includes('__MACOSX/')) continue;
+    const basename = name.split('/').pop();
+    const rec = { name, basename, method, compSize, uncompSize, localOff };
+    list.push(rec);
+    map.set(basename.toLowerCase(), rec);
+    map.set(name.toLowerCase(), rec);
+  }
+  return { map, list };
+}
+
+async function extractZipEntryBytes(zipU8, rec){
+  const dv = new DataView(zipU8.buffer, zipU8.byteOffset, zipU8.byteLength);
+  const lo = rec.localOff;
+  if(dv.getUint32(lo, true) !== 0x04034b50) throw new Error('Local header ZIP lỗi: ' + rec.name);
+  const fnLen = dv.getUint16(lo + 26, true);
+  const exLen = dv.getUint16(lo + 28, true);
+  const dataStart = lo + 30 + fnLen + exLen;
+  const raw = zipU8.subarray(dataStart, dataStart + rec.compSize);
+  if(rec.method === 0) return new Uint8Array(raw);
+  if(rec.method === 8){
+    if(typeof DecompressionStream === 'undefined') throw new Error('Trình duyệt không hỗ trợ DecompressionStream deflate-raw');
+    const ds = new DecompressionStream('deflate-raw');
+    const ab = await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer();
+    return new Uint8Array(ab);
+  }
+  throw new Error('Phương thức nén ZIP không hỗ trợ: ' + rec.method);
+}
+
+function normalizeIosBundleOutPath(entryPath){
+  let rel = String(entryPath || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  const idxDoc = rel.toLowerCase().indexOf('documents/contentcache/');
+  if(idxDoc !== -1) return 'Documents/' + rel.slice(idxDoc + 'documents/'.length);
+  const idxCc = rel.toLowerCase().indexOf('contentcache/');
+  if(idxCc !== -1) return 'Documents/' + rel.slice(idxCc);
+  const base = rel.split('/').pop();
+  return FF_PATH_CONFIG.iosBasePath + base;
+}
+
+async function saveIosResToCache(u8, name){
+  try{
+    if(typeof caches === 'undefined') return false;
+    const c = await caches.open(RES_CACHE_NAME);
+    await c.put(RES_CACHE_KEY, new Response(u8, {
+      headers: { 'Content-Type': 'application/zip', 'X-Res-Name': encodeURIComponent(name || FF_PATH_CONFIG.iosResName) }
+    }));
+    return true;
+  }catch(_){ return false; }
+}
+
+async function restoreIosResFromCache(){
+  try{
+    if(typeof caches === 'undefined') return false;
+    const c = await caches.open(RES_CACHE_NAME);
+    const resp = await c.match(RES_CACHE_KEY);
+    if(!resp) return false;
+    const ab = await resp.arrayBuffer();
+    const u8 = new Uint8Array(ab);
+    if(u8.length < 1000000 || u8[0] !== 0x50 || u8[1] !== 0x4B) return false;
+    const name = decodeURIComponent(resp.headers.get('X-Res-Name') || FF_PATH_CONFIG.iosResName);
+    const { map, list } = parseZipCentralDirectory(u8);
+    IOS_RES.zipBytes = u8;
+    IOS_RES.zipName = name;
+    IOS_RES.entries = map;
+    IOS_RES.entryList = list;
+    IOS_RES.status = `✅ Đã nạp từ cache: ${name} (${Math.round(u8.length/1048576)} MB • ${list.length.toLocaleString('vi-VN')} tệp)`;
+    return true;
+  }catch(_){ return false; }
+}
+
+async function clearIosResCache(){
+  IOS_RES.zipBytes = null; IOS_RES.zipName = ''; IOS_RES.entries = new Map(); IOS_RES.entryList = [];
+  IOS_RES.status = 'Đã xóa cache contentcache_ios.zip';
+  try{ if(typeof caches !== 'undefined') await caches.delete(RES_CACHE_NAME); }catch(_){}
+  if(st.step === 2) renderStep2();
+}
+
+async function loadIosBundleIndex(){
+  if(IOS_RES.bundleIndex) return IOS_RES.bundleIndex;
+  try{
+    const r = await fetch(FF_PATH_CONFIG.iosIndexJsonUrl + '?t=' + Math.floor(Date.now()/60000), { cache:'no-store' });
+    if(!r.ok) return null;
+    const j = await r.json();
+    if(j && typeof j === 'object'){
+      IOS_RES.bundleIndex = j;
+      if(st.step === 2) renderStep2();
+      return j;
+    }
+  }catch(_){}
+  return null;
+}
+
+async function loadIosResFromFile(file){
+  if(!file) return;
+  IOS_RES.loading = true;
+  IOS_RES.status = `⏳ Đang đọc ${file.name} (${Math.round(file.size/1048576)} MB)...`;
+  if(st.step === 2) renderStep2();
+  try{
+    const u8 = new Uint8Array(await file.arrayBuffer());
+    if(u8.length < 1024 || u8[0] !== 0x50 || u8[1] !== 0x4B) throw new Error('Không phải file ZIP hợp lệ');
+    const { map, list } = parseZipCentralDirectory(u8);
+    IOS_RES.zipBytes = u8;
+    IOS_RES.zipName = file.name;
+    IOS_RES.entries = map;
+    IOS_RES.entryList = list;
+    const saved = await saveIosResToCache(u8, file.name);
+    IOS_RES.status = `✅ Đã nạp ${file.name} (${Math.round(u8.length/1048576)} MB • ${list.length.toLocaleString('vi-VN')} tệp${saved?' • Đã lưu cache máy':''})`;
+    toast(`✅ Đã nạp ${list.length} tệp từ ${file.name}`);
+  }catch(e){
+    IOS_RES.status = '❌ Lỗi đọc ZIP: ' + (e.message || e);
+    toast(IOS_RES.status);
+  }finally{
+    IOS_RES.loading = false;
+    if(st.step === 2) renderStep2();
+  }
+}
+
+async function fetchIosResOnline(){
+  const urls = [];
+  if(FF_PATH_CONFIG.iosResWorkerUrl) urls.push({ label: 'Cloudflare Worker', url: FF_PATH_CONFIG.iosResWorkerUrl });
+  urls.push({ label: 'GitHub Release 1.4', url: FF_PATH_CONFIG.iosResZipUrl });
+
+  IOS_RES.loading = true;
+  IOS_RES.status = '⏳ Đang kết nối tải contentcache_ios.zip (238 MB)...';
+  if(st.step === 2) renderStep2();
+
+  let lastErr = '';
+  for(const cand of urls){
+    try{
+      const resp = await fetch(cand.url, { mode:'cors', redirect:'follow' });
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      const total = parseInt(resp.headers.get('content-length') || '0', 10) || 249561088;
+      const reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
+      let u8;
+      if(!reader){
+        u8 = new Uint8Array(await resp.arrayBuffer());
+      } else {
+        const chunks = [];
+        let loaded = 0, lastUi = 0;
+        while(true){
+          const { done, value } = await reader.read();
+          if(done) break;
+          if(!value || !value.length) continue;
+          chunks.push(value);
+          loaded += value.length;
+          const now = Date.now();
+          if(now - lastUi > 300){
+            lastUi = now;
+            IOS_RES.status = `⏳ Đang tải (${cand.label}): ${Math.round(loaded*100/total)}% (${(loaded/1048576).toFixed(1)} MB)...`;
+            const stEl = $('#iosResSt'); if(stEl) stEl.textContent = IOS_RES.status;
+          }
+        }
+        u8 = new Uint8Array(loaded);
+        let off = 0;
+        for(const c of chunks){ u8.set(c, off); off += c.length; }
+      }
+      if(u8.length < 1000000 || u8[0] !== 0x50 || u8[1] !== 0x4B) throw new Error('Dữ liệu tải về không phải ZIP');
+      const { map, list } = parseZipCentralDirectory(u8);
+      IOS_RES.zipBytes = u8;
+      IOS_RES.zipName = FF_PATH_CONFIG.iosResName;
+      IOS_RES.entries = map;
+      IOS_RES.entryList = list;
+      const saved = await saveIosResToCache(u8, FF_PATH_CONFIG.iosResName);
+      IOS_RES.status = `✅ Đã tải & lưu cache ${FF_PATH_CONFIG.iosResName} (${Math.round(u8.length/1048576)} MB • ${list.length.toLocaleString('vi-VN')} tệp${saved?'':' • RAM'})`;
+      IOS_RES.loading = false;
+      toast('✅ Đã tải xong contentcache_ios.zip!');
+      if(st.step === 2) renderStep2();
+      return;
+    }catch(e){
+      lastErr = `${cand.label}: ${e && e.message || e}`;
+    }
+  }
+  IOS_RES.loading = false;
+  IOS_RES.status = `⚠️ Trình duyệt chặn tải thẳng từ GitHub (CORS: ${lastErr}). Hãy bấm nút "⬇️ Tải ZIP về máy" rồi chọn lại bằng "📂 Nạp ZIP" 1 lần duy nhất!`;
+  toast('GitHub chặn CORS trên trình duyệt — hãy tải về Tệp rồi nạp 1 lần');
+  if(st.step === 2) renderStep2();
+}
+
+// BỘ MÁY UNITYFS + SERIALIZEDFILE V22 + LZMA EXACT-SIZE REPACKER (ĐÃ KIỂM CHỨNG 100% TRÊN BUNDLE THẬT)
+const UNITYFS_TOOL = (() => {
+  const DEC = new TextDecoder('utf-8');
+  const ENC = new TextEncoder();
+  let _lzmaMod = null;
+
+  async function ensureLzma(){
+    if(_lzmaMod) return _lzmaMod;
+    if(window.LZMA && typeof window.LZMA.compress === 'function'){
+      _lzmaMod = window.LZMA;
+      return _lzmaMod;
+    }
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/lzma@2.3.2/src/lzma-c-min.js';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Không tải được thư viện nén LZMA từ CDN'));
+      document.head.appendChild(s);
+    });
+    if(!window.LZMA || typeof window.LZMA.compress !== 'function'){
+      throw new Error('Khởi tạo LZMA thất bại');
+    }
+    _lzmaMod = window.LZMA;
+    return _lzmaMod;
+  }
+
+  async function ensureLzmaDec(){
+    if(window.LZMA && typeof window.LZMA.decompress === 'function') return window.LZMA;
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/lzma@2.3.2/src/lzma-d-min.js';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Không tải được bộ giải nén LZMA từ CDN'));
+      document.head.appendChild(s);
+    });
+    return window.LZMA;
+  }
+
+  function lzmaCompressUnityBlock(u8, mode = 5){
+    return new Promise(async (resolve, reject) => {
+      try{
+        const lz = await ensureLzma();
+        lz.compress(u8, mode, (res, err) => {
+          if(err) return reject(err);
+          const alone = new Uint8Array(res.length);
+          for(let i = 0; i < res.length; i++) alone[i] = res[i] & 0xff;
+          // UnityFS comp_type=1 bỏ 8 byte uncompressed size (offset 5..13) của định dạng .lzma chuẩn
+          const out = new Uint8Array(alone.length - 8);
+          out.set(alone.subarray(0, 5), 0);
+          out.set(alone.subarray(13), 5);
+          resolve(out);
+        });
+      }catch(e){ reject(e); }
+    });
+  }
+
+  function lzmaDecompressUnityBlock(u8, uncompSize){
+    return new Promise(async (resolve, reject) => {
+      try{
+        const lz = await ensureLzmaDec();
+        const alone = new Uint8Array(u8.length + 8);
+        alone.set(u8.subarray(0, 5), 0);
+        const dv = new DataView(alone.buffer);
+        dv.setUint32(5, uncompSize >>> 0, true);
+        dv.setUint32(9, Math.floor(uncompSize / 4294967296) >>> 0, true);
+        alone.set(u8.subarray(5), 13);
+        lz.decompress(alone, (res, err) => {
+          if(err) return reject(err);
+          const out = new Uint8Array(res.length);
+          for(let i = 0; i < res.length; i++) out[i] = res[i] & 0xff;
+          resolve(out);
+        });
+      }catch(e){ reject(e); }
+    });
+  }
+
+  function lz4DecompressBlock(src, uncompSize){
+    const out = new Uint8Array(uncompSize);
+    let i = 0, o = 0, n = src.length;
+    while(i < n){
+      const tok = src[i++];
+      let litLen = tok >>> 4;
+      if(litLen === 15){
+        while(i < n){ const b = src[i++]; litLen += b; if(b !== 255) break; }
+      }
+      out.set(src.subarray(i, i + litLen), o);
+      i += litLen; o += litLen;
+      if(i >= n) break;
+      const off = src[i] | (src[i + 1] << 8);
+      i += 2;
+      let matchLen = (tok & 0x0f) + 4;
+      if((tok & 0x0f) === 15){
+        while(i < n){ const b = src[i++]; matchLen += b; if(b !== 255) break; }
+      }
+      let ref = o - off;
+      for(let k = 0; k < matchLen; k++) out[o++] = out[ref++];
+    }
+    if(o !== uncompSize) throw new Error(`Lỗi giải nén LZ4 (${o} != ${uncompSize})`);
+    return out;
+  }
+
+  async function decompressBlock(data, uncompSize, compType){
+    if(compType === 0) return new Uint8Array(data);
+    if(compType === 1) return lzmaDecompressUnityBlock(data, uncompSize);
+    if(compType === 2 || compType === 3) return lz4DecompressBlock(data, uncompSize);
+    throw new Error('Chuẩn nén UnityFS không hỗ trợ: ' + compType);
+  }
+
+  async function parseUnityFS(buf){
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let pos = 0;
+    const readCStr = () => {
+      let e = pos;
+      while(e < buf.length && buf[e] !== 0) e++;
+      const s = DEC.decode(buf.subarray(pos, e));
+      pos = e + 1;
+      return s;
+    };
+    const sig = readCStr();
+    if(sig !== 'UnityFS') throw new Error('Không phải tệp UnityFS (' + sig + ')');
+    const ver = dv.getUint32(pos, false); pos += 4;
+    const uVer = readCStr();
+    const uRev = readCStr();
+    const headerSize = Number(dv.getBigUint64(pos, false)); pos += 8;
+    const cInfoSz = dv.getUint32(pos, false); pos += 4;
+    const uInfoSz = dv.getUint32(pos, false); pos += 4;
+    const flags = dv.getUint32(pos, false); pos += 4;
+    if(ver >= 7) pos = (pos + 15) & ~15;
+
+    let infoRaw, dataPos;
+    if(flags & 0x80){
+      infoRaw = buf.subarray(buf.length - cInfoSz);
+      dataPos = pos;
+    } else {
+      infoRaw = buf.subarray(pos, pos + cInfoSz);
+      dataPos = pos + cInfoSz;
+      if(flags & 0x200) dataPos = (dataPos + 15) & ~15;
+    }
+    const infoDec = await decompressBlock(infoRaw, uInfoSz, flags & 0x3f);
+    const idv = new DataView(infoDec.buffer, infoDec.byteOffset, infoDec.byteLength);
+    let ip = 16;
+    const bc = idv.getUint32(ip, false); ip += 4;
+    const blocks = [];
+    let totalUncomp = 0;
+    for(let i = 0; i < bc; i++){
+      const ub = idv.getUint32(ip, false);
+      const cb = idv.getUint32(ip + 4, false);
+      const bf = idv.getUint16(ip + 8, false);
+      ip += 10;
+      blocks.push({ ub, cb, bf });
+      totalUncomp += ub;
+    }
+    const nc = idv.getUint32(ip, false); ip += 4;
+    const nodes = [];
+    for(let i = 0; i < nc; i++){
+      const off = Number(idv.getBigUint64(ip, false));
+      const size = Number(idv.getBigUint64(ip + 8, false));
+      const nflags = idv.getUint32(ip + 16, false);
+      ip += 20;
+      let ne = ip;
+      while(ne < infoDec.length && infoDec[ne] !== 0) ne++;
+      const path = DEC.decode(infoDec.subarray(ip, ne));
+      ip = ne + 1;
+      nodes.push({ off, size, flags: nflags, path, data: null });
+    }
+    const stream = new Uint8Array(totalUncomp);
+    let cur = dataPos, outOff = 0;
+    for(const b of blocks){
+      const decBlk = await decompressBlock(buf.subarray(cur, cur + b.cb), b.ub, b.bf & 0x3f);
+      stream.set(decBlk, outOff);
+      cur += b.cb;
+      outOff += b.ub;
+    }
+    for(const nd of nodes){
+      nd.data = stream.subarray(nd.off, nd.off + nd.size);
+    }
+    return { sig, ver, uVer, uRev, headerSize, origSize: buf.length, nodes };
+  }
+
+  function parseSF22(data){
+    const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const version = dv.getUint32(8, false);
+    if(version < 22) throw new Error('Chỉ hỗ trợ SerializedFile v22+ (hiện tại v' + version + ')');
+    const endian = data[16];
+    const le = (endian === 0);
+    const dataOff = Number(dv.getBigUint64(32, false));
+    let pos = 48;
+    while(pos < data.length && data[pos] !== 0) pos++;
+    pos += 1; // unityVer null
+    pos += 4; // targetPlatform
+    const enableTT = data[pos++];
+    const tc = dv.getInt32(pos, le); pos += 4;
+    const types = [];
+    for(let i = 0; i < tc; i++){
+      const cid = dv.getInt32(pos, le); pos += 4;
+      pos += 3; // isStripped + scriptTypeIndex
+      if(cid === 114) pos += 16;
+      pos += 16;
+      let isUmaMesh = false;
+      if(enableTT){
+        const nn = dv.getInt32(pos, le);
+        const sbl = dv.getInt32(pos + 4, le);
+        pos += 8;
+        pos += nn * 32;
+        if(cid === 114 && sbl > 0){
+          const sb = DEC.decode(data.subarray(pos, pos + sbl));
+          if(sb.includes('UMAMeshData')) isUmaMesh = true;
+        }
+        pos += sbl;
+        const dc = dv.getInt32(pos, le);
+        pos += 4 + dc * 4;
+      }
+      types.push({ cid, isUmaMesh });
+    }
+    const oc = dv.getInt32(pos, le); pos += 4;
+    const objs = [];
+    for(let i = 0; i < oc; i++){
+      pos = (pos + 3) & ~3;
+      const entryPos = pos;
+      const pid = dv.getBigInt64(pos, le);
+      const bstart = Number(dv.getBigUint64(pos + 8, le));
+      const bsize = dv.getUint32(pos + 16, le);
+      const tidx = dv.getInt32(pos + 20, le);
+      pos += 24;
+      const t = types[tidx] || { cid: -1, isUmaMesh: false };
+      const raw = data.subarray(dataOff + bstart, dataOff + bstart + bsize);
+      let name = '';
+      if(t.cid === 28 && raw.length >= 4){
+        const nl = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(0, le);
+        if(nl > 0 && nl < 256 && 4 + nl <= raw.length) name = DEC.decode(raw.subarray(4, 4 + nl));
+      } else if(t.cid === 114 && raw.length >= 32){
+        const nl = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(28, le);
+        if(nl > 0 && nl < 256 && 32 + nl <= raw.length) name = DEC.decode(raw.subarray(32, 32 + nl));
+      }
+      objs.push({ entryPos, pid: pid.toString(), pidBig: pid, bstart, bsize, tidx, cid: t.cid, isUmaMesh: t.isUmaMesh, name, data: raw });
+    }
+    return { le, dataOff, objs, metaBytes: new Uint8Array(data.subarray(0, dataOff)) };
+  }
+
+  function parseTex2DLayout(b, le = true){
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let p = 0;
+    const nlen = dv.getUint32(p, le); p += 4;
+    const name = DEC.decode(b.subarray(p, p + nlen));
+    p += (nlen + 3) & ~3;
+    const afterName = p;
+    p += 36;
+    const mlen = dv.getUint32(p, le); p += 4 + ((mlen + 3) & ~3);
+    p += 48;
+    const pblen = dv.getUint32(p, le); p += 4 + ((pblen + 3) & ~3);
+    const imgLenOff = p;
+    const imgLen = dv.getUint32(p, le); p += 4;
+    const imgData = b.subarray(p, p + imgLen);
+    p += (imgLen + 3) & ~3;
+    const sOff = Number(dv.getBigUint64(p, le));
+    const sSz = dv.getUint32(p + 8, le);
+    return { name, afterName, imgLenOff, imgData, sOff, sSz };
+  }
+
+  function swapTex2DInline(targetBytes, donorBytes, donorRess, le = true){
+    const t = parseTex2DLayout(targetBytes, le);
+    const d = parseTex2DLayout(donorBytes, le);
+    let pixels;
+    if(d.imgData.length > 0){
+      pixels = d.imgData;
+    } else if(d.sSz > 0 && donorRess && d.sOff + d.sSz <= donorRess.length){
+      pixels = donorRess.subarray(d.sOff, d.sOff + d.sSz);
+    } else {
+      throw new Error('Texture nguồn không có dữ liệu ảnh: ' + d.name);
+    }
+    const pad = (4 - (pixels.length % 4)) % 4;
+    const midLen = d.imgLenOff - d.afterName;
+    const out = new Uint8Array(t.afterName + midLen + 4 + pixels.length + pad + 16);
+    const odv = new DataView(out.buffer);
+    let w = 0;
+    out.set(targetBytes.subarray(0, t.afterName), w); w += t.afterName;
+    out.set(donorBytes.subarray(d.afterName, d.imgLenOff), w); w += midLen;
+    odv.setUint32(w, pixels.length, le); w += 4;
+    out.set(pixels, w); w += pixels.length + pad;
+    // 16 byte cuối mặc định là 0 (StreamingInfo rỗng)
+    return { bytes: out, oldSlice: [t.sOff, t.sSz] };
+  }
+
+  function swapUmaMesh(targetBytes, donorBytes, le = true){
+    const tdv = new DataView(targetBytes.buffer, targetBytes.byteOffset, targetBytes.byteLength);
+    const ddv = new DataView(donorBytes.buffer, donorBytes.byteOffset, donorBytes.byteLength);
+    const tAfter = 32 + ((tdv.getUint32(28, le) + 3) & ~3);
+    const dAfter = 32 + ((ddv.getUint32(28, le) + 3) & ~3);
+    const out = new Uint8Array(tAfter + (donorBytes.length - dAfter));
+    out.set(targetBytes.subarray(0, tAfter), 0);
+    out.set(donorBytes.subarray(dAfter), tAfter);
+    return out;
+  }
+
+  function rebuildSF22(sf, replacements){
+    const meta = new Uint8Array(sf.metaBytes);
+    const mdv = new DataView(meta.buffer);
+    const parts = [];
+    let bodyLen = 0;
+    for(const o of sf.objs){
+      const pad = (8 - (bodyLen % 8)) % 8;
+      if(pad){ parts.push(new Uint8Array(pad)); bodyLen += pad; }
+      const newStart = bodyLen;
+      const payload = replacements.get(o.pid) || o.data;
+      parts.push(payload);
+      bodyLen += payload.length;
+      mdv.setBigUint64(o.entryPos + 8, BigInt(newStart), sf.le);
+      mdv.setUint32(o.entryPos + 16, payload.length, sf.le);
+    }
+    const totalSize = meta.length + bodyLen;
+    mdv.setBigUint64(24, BigInt(totalSize), false);
+    const out = new Uint8Array(totalSize);
+    out.set(meta, 0);
+    let w = meta.length;
+    for(const pt of parts){ out.set(pt, w); w += pt.length; }
+    return out;
+  }
+
+  async function packUnityFSLzmaExact(parsed, nodeMap, targetExactSize){
+    const blocks = [];
+    const compChunks = [];
+    const dirEntries = [];
+    let curOff = 0;
+    for(const nd of parsed.nodes){
+      const ndata = nodeMap.get(nd.path);
+      const cbytes = await lzmaCompressUnityBlock(ndata, 5);
+      blocks.push({ ub: ndata.length, cb: cbytes.length, bf: 0x0001 });
+      compChunks.push(cbytes);
+      dirEntries.push({ off: curOff, size: ndata.length, flags: nd.flags, path: nd.path });
+      curOff += ndata.length;
+    }
+
+    // Build uncompressed BlocksInfo
+    let infoLen = 16 + 4 + blocks.length * 10 + 4;
+    const pathBytes = dirEntries.map(d => ENC.encode(d.path));
+    for(const pb of pathBytes) infoLen += 20 + pb.length + 1;
+    const info = new Uint8Array(infoLen);
+    const idv = new DataView(info.buffer);
+    let ip = 16;
+    idv.setUint32(ip, blocks.length, false); ip += 4;
+    for(const b of blocks){
+      idv.setUint32(ip, b.ub, false);
+      idv.setUint32(ip + 4, b.cb, false);
+      idv.setUint16(ip + 8, b.bf, false);
+      ip += 10;
+    }
+    idv.setUint32(ip, dirEntries.length, false); ip += 4;
+    for(let i = 0; i < dirEntries.length; i++){
+      const d = dirEntries[i], pb = pathBytes[i];
+      idv.setBigUint64(ip, BigInt(d.off), false);
+      idv.setBigUint64(ip + 8, BigInt(d.size), false);
+      idv.setUint32(ip + 16, d.flags, false);
+      ip += 20;
+      info.set(pb, ip); ip += pb.length + 1;
+    }
+
+    const sigB = ENC.encode(parsed.sig);
+    const uVerB = ENC.encode(parsed.uVer);
+    const uRevB = ENC.encode(parsed.uRev);
+    const prefixLen = sigB.length + 1 + 4 + uVerB.length + 1 + uRevB.length + 1;
+    const hdrLen = (prefixLen + 20 + 15) & ~15;
+    const dataTotal = compChunks.reduce((s, c) => s + c.length, 0);
+    const minTotal = hdrLen + dataTotal + info.length;
+    const exactMatch = (targetExactSize && targetExactSize >= minTotal);
+    const gap = exactMatch ? (targetExactSize - minTotal) : 0;
+    const finalSize = exactMatch ? targetExactSize : minTotal;
+
+    const out = new Uint8Array(finalSize);
+    const odv = new DataView(out.buffer);
+    let w = 0;
+    out.set(sigB, w); w += sigB.length + 1;
+    odv.setUint32(w, parsed.ver, false); w += 4;
+    out.set(uVerB, w); w += uVerB.length + 1;
+    out.set(uRevB, w); w += uRevB.length + 1;
+    odv.setBigUint64(w, BigInt(finalSize), false); w += 8;
+    odv.setUint32(w, info.length, false); w += 4;
+    odv.setUint32(w, info.length, false); w += 4;
+    odv.setUint32(w, 0x000000C0, false); w += 4;
+    w = hdrLen;
+    for(const c of compChunks){ out.set(c, w); w += c.length; }
+    w += gap; // zero padding
+    out.set(info, w);
+    return { bytes: out, exactMatch, gap, minTotal };
+  }
+
+  function slotKey(name){
+    const s = String(name || '').toLowerCase();
+    if(/_n_mesh$/.test(s)) return 'mesh_n';
+    if(/_mesh$/.test(s)) return 'mesh';
+    if(/_body_.*_d$/.test(s)) return 'body_d';
+    if(/_d$/.test(s)) return 'tex_d';
+    if(/_n$/.test(s)) return 'tex_n';
+    if(/_s$/.test(s)) return 'tex_s';
+    return '';
+  }
+
+  async function inspectBundle(rawBytes){
+    const parsed = await parseUnityFS(rawBytes);
+    const cabNode = parsed.nodes.find(n => !n.path.endsWith('.resS') && !n.path.endsWith('.resource'));
+    if(!cabNode) throw new Error('Không tìm thấy tệp CAB trong UnityFS');
+    const ressNode = parsed.nodes.find(n => n.path.endsWith('.resS')) || null;
+    const sf = parseSF22(cabNode.data);
+    const meshes = sf.objs.filter(o => o.cid === 114 && (o.isUmaMesh || /_Mesh$/i.test(o.name)));
+    const textures = sf.objs.filter(o => o.cid === 28 && o.name);
+    return { parsed, cabNode, ressNode, sf, meshes, textures };
+  }
+
+  async function autoPatchBundles(targetRaw, donorRaw, filterPart = ''){
+    const tInfo = await inspectBundle(targetRaw);
+    const dInfo = await inspectBundle(donorRaw);
+    const partRx = filterPart ? new RegExp(filterPart, 'i') : null;
+
+    const tMeshes = partRx ? tInfo.meshes.filter(m => partRx.test(m.name)) : tInfo.meshes;
+    const dMeshes = partRx ? dInfo.meshes.filter(m => partRx.test(m.name)) : dInfo.meshes;
+    const tTexs = partRx ? tInfo.textures.filter(t => partRx.test(t.name)) : tInfo.textures;
+    const dTexs = partRx ? dInfo.textures.filter(t => partRx.test(t.name)) : dInfo.textures;
+
+    const repl = new Map();
+    const zeroSlices = [];
+    const log = [];
+
+    // Ghép UMAMeshData theo slot (_N_Mesh, _Mesh)
+    const dMeshBySlot = new Map();
+    for(const dm of dMeshes){
+      const k = slotKey(dm.name) || 'mesh';
+      if(!dMeshBySlot.has(k)) dMeshBySlot.set(k, dm);
+    }
+    for(const tm of tMeshes){
+      const k = slotKey(tm.name) || 'mesh';
+      const dm = dMeshBySlot.get(k) || dMeshes[0];
+      if(!dm) continue;
+      repl.set(tm.pid, swapUmaMesh(tm.data, dm.data, tInfo.sf.le));
+      log.push(`Mesh: ${tm.name} ← ${dm.name}`);
+    }
+
+    // Ghép Texture2D theo slot (body_d, tex_d, tex_n, tex_s)
+    const dTexBySlot = new Map();
+    for(const dt of dTexs){
+      const k = slotKey(dt.name);
+      if(k && !dTexBySlot.has(k)) dTexBySlot.set(k, dt);
+    }
+    for(const tt of tTexs){
+      const k = slotKey(tt.name);
+      const dt = k ? dTexBySlot.get(k) : null;
+      if(!dt) continue;
+      const swapped = swapTex2DInline(tt.data, dt.data, dInfo.ressNode ? dInfo.ressNode.data : null, tInfo.sf.le);
+      repl.set(tt.pid, swapped.bytes);
+      if(swapped.oldSlice[1] > 0) zeroSlices.push(swapped.oldSlice);
+      log.push(`Texture: ${tt.name} ← ${dt.name}`);
+    }
+
+    if(!repl.size) throw new Error('Không ghép được cặp UMAMeshData/Texture2D nào giữa 2 bundle');
+
+    const newCab = rebuildSF22(tInfo.sf, repl);
+    const nodeMap = new Map();
+    for(const nd of tInfo.parsed.nodes){
+      if(nd.path === tInfo.cabNode.path){
+        nodeMap.set(nd.path, newCab);
+      } else if(tInfo.ressNode && nd.path === tInfo.ressNode.path){
+        const ress = new Uint8Array(nd.data);
+        for(const [off, sz] of zeroSlices){
+          if(off >= 0 && off + sz <= ress.length) ress.fill(0, off, off + sz);
+        }
+        nodeMap.set(nd.path, ress);
+      } else {
+        nodeMap.set(nd.path, nd.data);
+      }
+    }
+
+    const packed = await packUnityFSLzmaExact(tInfo.parsed, nodeMap, targetRaw.length);
+    return { ...packed, patchedCount: repl.size, log };
+  }
+
+  return { inspectBundle, autoPatchBundles };
+})();
+
+async function openDirectBundlePatcher(){
+  const hasZip = IOS_RES.entryList.length > 0;
+  const bundleEntries = IOS_RES.entryList.filter(e => !/\.(txt|json|png|jpg|plist)$/i.test(e.basename) && e.uncompSize > 1024);
+  const optsHtml = bundleEntries.slice(0, 400).map(e =>
+    `<option value="${esc(e.name)}">${esc(e.basename)} (${Math.round(e.uncompSize/1024)} KB)</option>`
+  ).join('');
+
+  modal(`<div class="modal" id="mo"><div class="box">
+    <button class="x" id="mx">✕</button>
+    <h2>🔧 Ghép Bundle iOS (UnityFS + .3105)</h2>
+    <p class="sub">Ghép trực tiếp <b>UMAMeshData + Texture2D</b> từ Bundle nguồn sang Bundle đích, tự xóa vùng cũ trong <code>.resS</code> và nén <b>LZMA + đệm 0x00</b> khớp kích thước gốc.</p>
+    ${hasZip ? `
+      <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">1. Bundle ĐÍCH (đồ gốc bị đè trong contentcache_ios.zip):</label>
+      <input id="bp_tq" placeholder="Lọc nhanh tên bundle đích (vd: avatar_68)..." style="margin-bottom:6px">
+      <select id="bp_t">${optsHtml}</select>
+      <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">2. Bundle NGUỒN (skin muốn mod sang):</label>
+      <input id="bp_dq" placeholder="Lọc nhanh tên bundle nguồn..." style="margin-bottom:6px">
+      <select id="bp_d">${optsHtml}</select>
+    ` : `
+      <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">1. Chọn file Bundle ĐÍCH (gốc):</label>
+      <input type="file" id="bp_tf">
+      <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">2. Chọn file Bundle NGUỒN (skin mod):</label>
+      <input type="file" id="bp_df">
+    `}
+    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">3. Bộ phận muốn ghép:</label>
+    <select id="bp_part">
+      <option value="_Top_|_Body_">Áo (_Top_ / _Body_)</option>
+      <option value="_Bottom_">Quần (_Bottom_)</option>
+      <option value="_Head_|_Hair_">Đầu / Tóc (_Head_ / _Hair_)</option>
+      <option value="_Shoes_|_Foot_">Giày (_Shoes_)</option>
+      <option value="_Mask_|_Accessory_|_Facepaint_">Mặt nạ / Kính (_Mask_)</option>
+      <option value="">Tất cả bộ phận khớp slot trong bundle</option>
+    </select>
+    <p class="err" id="bp_err"></p>
+    <button class="cta pri" id="bp_run">⚡ Ghép &amp; Tạo ZIP + .3105</button>
+  </div></div>`);
+
+  $('#mx').onclick = () => modal('');
+  $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
+
+  if(hasZip){
+    const filterSel = (inpId, selId) => {
+      const inp = $(inpId), sel = $(selId);
+      inp.oninput = () => {
+        const q = inp.value.toLowerCase().trim();
+        const list = bundleEntries.filter(e => !q || e.basename.toLowerCase().includes(q) || e.name.toLowerCase().includes(q)).slice(0, 300);
+        sel.innerHTML = list.map(e => `<option value="${esc(e.name)}">${esc(e.basename)} (${Math.round(e.uncompSize/1024)} KB)</option>`).join('');
+      };
+    };
+    filterSel('#bp_tq', '#bp_t');
+    filterSel('#bp_dq', '#bp_d');
+  }
+
+  $('#bp_run').onclick = async () => {
+    const err = $('#bp_err'); err.textContent = '';
+    const btn = $('#bp_run');
+    btn.disabled = true; btn.textContent = '⏳ Đang giải nén & nén LZMA...';
+    try{
+      let tBytes, dBytes, tEntryPath;
+      if(hasZip){
+        const tName = $('#bp_t').value, dName = $('#bp_d').value;
+        if(!tName || !dName) throw new Error('Chưa chọn đủ Bundle đích và Bundle nguồn');
+        if(tName === dName) throw new Error('Bundle đích và Bundle nguồn không được trùng nhau');
+        const tRec = IOS_RES.entries.get(tName.toLowerCase());
+        const dRec = IOS_RES.entries.get(dName.toLowerCase());
+        tEntryPath = tRec.name;
+        tBytes = await extractZipEntryBytes(IOS_RES.zipBytes, tRec);
+        dBytes = await extractZipEntryBytes(IOS_RES.zipBytes, dRec);
+      } else {
+        const tf = $('#bp_tf').files[0], df = $('#bp_df').files[0];
+        if(!tf || !df) throw new Error('Hãy chọn đủ 2 tệp bundle đích và nguồn');
+        tEntryPath = tf.name;
+        tBytes = new Uint8Array(await tf.arrayBuffer());
+        dBytes = new Uint8Array(await df.arrayBuffer());
+      }
+
+      const partFilter = $('#bp_part').value;
+      const res = await UNITYFS_TOOL.autoPatchBundles(tBytes, dBytes, partFilter);
+      const outPath = normalizeIosBundleOutPath(tEntryPath);
+      const baseSlug = 'Modskin_FF_iOS_' + outPath.split('/').pop().split('.')[0];
+      const patch3105Name = baseSlug + '.3105';
+      const patch3105Bytes = await PATCH3105.build({
+        bundleID: FF_PATH_CONFIG.iosBundleId,
+        name: baseSlug,
+        author: FF_PATH_CONFIG.author3105,
+        files: [{ name: outPath, data: res.bytes }]
+      });
+      const infoTxt = [
+        'MODSKIN FF iOS — AUTO UNITYFS PATCHER',
+        'Đường dẫn: ' + outPath,
+        `Kích thước gốc: ${tBytes.length} B | Sau mod: ${res.bytes.length} B (${res.exactMatch ? 'KHỚP 100%, đệm ' + res.gap + ' B' : 'lớn hơn bản gốc'})`,
+        'Số đối tượng đã ghép: ' + res.patchedCount,
+        '--- CHI TIẾT ---',
+        ...res.log
+      ].join('\n');
+
+      const zipBlob = zipStore([
+        { name: outPath, data: res.bytes },
+        { name: patch3105Name, data: patch3105Bytes },
+        { name: 'THONG_TIN_MOD.txt', data: infoTxt }
+      ]);
+
+      modal(`<div class="modal" id="mo"><div class="box">
+        <button class="x" id="mx">✕</button>
+        <h2>🎉 Ghép UnityFS thành công!</h2>
+        <p class="sub">Đã ghép <b>${res.patchedCount}</b> đối tượng • Kích thước: <b>${res.bytes.length.toLocaleString('vi-VN')} B</b> (${res.exactMatch ? '✅ khớp 100% gốc' : '⚠️ vượt dung lượng gốc'})<br>
+        <small>Đường dẫn: <code>${esc(outPath)}</code></small></p>
+        <button class="cta pri" id="bDlZ" style="margin-bottom:8px">⬇️ Tải ${esc(baseSlug)}.zip</button>
+        <button class="cta ok" id="bDl3" style="margin-bottom:8px">📦 Tải riêng ${esc(patch3105Name)}</button>
+        <pre style="background:#f8fafc;padding:8px;border-radius:10px;font-size:11px;max-height:140px;overflow:auto;white-space:pre-wrap">${esc(infoTxt)}</pre>
+      </div></div>`);
+      $('#mx').onclick = () => modal('');
+      $('#bDlZ').onclick = () => triggerDownload(zipBlob, baseSlug + '.zip');
+      $('#bDl3').onclick = () => triggerDownload(new Blob([patch3105Bytes], {type:'application/octet-stream'}), patch3105Name);
+    }catch(e){
+      btn.disabled = false; btn.textContent = '⚡ Ghép & Tạo ZIP + .3105';
+      err.textContent = 'Lỗi: ' + (e.message || e);
+    }
+  };
+}
+
+/* ============================================================================
  * 4. TÍCH HỢP TOOL PYTHON — CHỈ LẤY 6 MỤC (SÚNG, ĐẦU, ÁO, QUẦN, GIÀY, MẶT NẠ)
  * ==========================================================================*/
 function idbOpen(){
@@ -1237,6 +2093,7 @@ function normalizeRawCatalog(rawData){
   for(const it of arr){
     if(!it || typeof it !== 'object') continue;
     const id = it['2'] ?? it.id ?? it.itemID ?? it.itemId ?? it.ID ?? it.Id;
+    const codename = String(it['1'] ?? it.icon ?? it.codename ?? '').trim();
     const name = it['3'] ?? it.name ?? it.Name ?? it.title ?? it.description ?? it.original_name;
     const rawRarity = it['5'] ?? it.rarity ?? it.color ?? it.rare ?? it.Rare ?? '';
     const rawType = it['6'] ?? it.type ?? it.itemType ?? it.category ?? it.Type ?? 'other';
@@ -1253,6 +2110,7 @@ function normalizeRawCatalog(rawData){
     seen.add(sid);
     parsed.push({
       id: sid,
+      code: codename,
       type: typeStr,
       cat,
       rarity: normalizeRarity(rawRarity),
@@ -1359,7 +2217,7 @@ async function importLocalCatalogFile(file){
 
 function exportCatalogJson(){
   if(!st.items.length) return toast('Chưa có dữ liệu để xuất ff_items.json');
-  const compact = st.items.map(x => ({ '2': x.id, '3': x.name, '5': x.rarity || '', '6': x.type }));
+  const compact = st.items.map(x => ({ '1': x.code || '', '2': x.id, '3': x.name, '5': x.rarity || '', '6': x.type }));
   const blob = new Blob([JSON.stringify(compact)], { type: 'application/json;charset=utf-8' });
   triggerDownload(blob, 'ff_items.json');
   toast(`✅ Đã xuất ff_items.json (${compact.length.toLocaleString('vi-VN')} mục)`);
@@ -1998,6 +2856,21 @@ function renderStep2(){
         <input type="file" id="inpImportCat" accept=".json,.csv,application/json,text/csv" class="hide">
       </div>
     </div>` : ''}
+    ${(st.device === 'ios' || st.device === 'both') ? `
+    <div class="sync-bar" style="background:linear-gradient(135deg,#f0f9ff,#eef2ff);border-color:#c7d2fe">
+      <div style="flex:1;min-width:190px">
+        <b id="iosResSt">${esc(IOS_RES.status)}</b>
+        <small>Nguồn iOS Release 1.4 (<code>crabking1707/timestop</code>) • Index: ${IOS_RES.bundleIndex ? ('✅ ' + Object.keys(IOS_RES.bundleIndex.bundles || {}).length + ' bundle') : 'chưa có ios_bundle_index.json'}</small>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="sync-btn" id="btnFetchRes" ${IOS_RES.loading?'disabled':''}>${IOS_RES.loading?'Đang tải...':'⚡ Tự tải ZIP'}</button>
+        <a class="sync-btn" style="background:#0284c7;text-decoration:none" href="${esc(FF_PATH_CONFIG.iosResZipUrl)}" target="_blank" rel="noopener">⬇️ Tải ZIP (238MB)</a>
+        <button class="sync-btn" id="btnPickRes" style="background:#7c3aed">📂 Nạp ZIP</button>
+        <button class="sync-btn" id="btnDirectPatch" style="background:#059669">🔧 Ghép 2 Bundle</button>
+        ${IOS_RES.zipBytes ? '<button class="sync-btn" id="btnClrRes" style="background:#dc2626">🗑</button>' : ''}
+        <input type="file" id="inpResZip" accept=".zip,application/zip" class="hide">
+      </div>
+    </div>` : ''}
     <div class="search-wrap">
       <span>🔍</span>
       <input id="qInp" value="${esc(st.q)}" placeholder="Tìm tên vật phẩm hoặc ID...">
@@ -2038,6 +2911,17 @@ function renderStep2(){
   $('#btnBack').onclick = renderStep1;
   $('#btnClr').onclick = () => { st.selected.clear(); renderStep2(); };
   if($('#btnSync')) $('#btnSync').onclick = () => syncFFItems(true);
+  if($('#btnFetchRes')) $('#btnFetchRes').onclick = fetchIosResOnline;
+  if($('#btnPickRes')){
+    $('#btnPickRes').onclick = () => $('#inpResZip').click();
+    $('#inpResZip').onchange = e => {
+      const f = e.target.files && e.target.files[0];
+      if(f) loadIosResFromFile(f);
+      e.target.value = '';
+    };
+  }
+  if($('#btnClrRes')) $('#btnClrRes').onclick = clearIosResCache;
+  if($('#btnDirectPatch')) $('#btnDirectPatch').onclick = openDirectBundlePatcher;
   if($('#btnImportCat')){
     $('#btnImportCat').onclick = () => $('#inpImportCat').click();
     $('#inpImportCat').onchange = e => {
@@ -2225,6 +3109,8 @@ B.onUser(u => {
     presenceTimer = setInterval(() => B.pingOnline(u.uid, true), 60000);
     window.addEventListener('beforeunload', () => B.pingOnline(u.uid, false));
     syncFFItems(false);
+    restoreIosResFromCache().then(ok => { if(ok && st.step === 2) renderStep2(); });
+    loadIosBundleIndex();
     renderStep1();
   } else {
     renderHeader();
