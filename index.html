@@ -1960,7 +1960,7 @@ function buildZipCatalogForChar(ch){
     };
     const kws = kwHints[skL] || [skL.replace(/\d+$/,'').replace(/_/g,' ')].filter(k => k.length >= 4);
     for(const kw of kws){
-      const rx = new RegExp('\b' + kw.replace(/[.*+?^${}()|[\]\]/g, '\$&'), 'i');
+      const rx = new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       const exactCat = ffAvatarItems.find(x => x.cat === cat && rx.test(x.name));
       if(exactCat) return exactCat.img;
     }
