@@ -379,12 +379,51 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
   <span class="stepn" id="stepn">1</span>
 </header>
 
-<main id="app"></main>
+<main id="app">
+  <div class="card" id="bootCard" style="margin-top:46px;text-align:center">
+    <h2 style="margin:0 0 8px">⏳ Đang khởi động MODSKIN FF...</h2>
+    <p class="sub" id="bootMsg" style="margin:0">Đang kết nối máy chủ Firebase &amp; tải giao diện...</p>
+  </div>
+</main>
 <div id="barwrap"></div>
 <div id="modal"></div>
 <div id="toast"></div>
 
+<script>
+(function(){
+  function showBootErr(title, detail){
+    var app = document.getElementById('app');
+    if(!app) return;
+    var safe = function(s){ return String(s||'').replace(/[&<>"]/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]; }); };
+    app.innerHTML = '<div class="card" style="margin-top:36px">'
+      + '<h2 style="color:#dc2626">⚠️ ' + safe(title) + '</h2>'
+      + '<p class="sub" style="word-break:break-word">' + safe(detail) + '</p>'
+      + '<button class="cta pri" onclick="location.reload()">🔄 Tải lại trang</button>'
+      + '</div>';
+  }
+  window.__showBootErr = showBootErr;
+  window.addEventListener('error', function(e){
+    if(!window.__FF_READY){
+      showBootErr('Lỗi khởi chạy trang', (e && e.message ? e.message : 'Lỗi JavaScript') + (e && e.lineno ? ' (dòng ' + e.lineno + ')' : ''));
+    }
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    if(!window.__FF_READY){
+      var r = e && e.reason;
+      showBootErr('Lỗi kết nối / khởi tạo', (r && r.message) ? r.message : String(r || 'Promise bị từ chối'));
+    }
+  });
+  setTimeout(function(){
+    if(!window.__FF_READY && document.getElementById('bootCard')){
+      var m = document.getElementById('bootMsg');
+      if(m) m.innerHTML = 'Quá thời gian chờ Firebase/Module. Hãy kiểm tra mạng hoặc bấm <a href="javascript:location.reload()" style="color:#2563eb;font-weight:800">Tải lại</a>.';
+    }
+  }, 12000);
+})();
+</script>
+
 <script type="module">
+window.__FF_MODULE_STARTED = true;
 'use strict';
 
 /* ============================================================================
@@ -3174,15 +3213,10 @@ if(/^[A-Z0-9]{5}$/.test(claimParam)){
  * ==========================================================================*/
 const V = "10.12.2";
 const fbUrl = m => `https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
-const [{initializeApp}, A, F] = await Promise.all([
-  import(fbUrl('app')), import(fbUrl('auth')), import(fbUrl('firestore'))
-]);
-const app = initializeApp(firebaseConfig);
-const auth = A.getAuth(app);
-const db = F.getFirestore(app);
+let A = null, F = null, app = null, auth = null, db = null;
 const userRef = uid => F.doc(db, 'users', uid);
-const cfgRef = F.doc(db, 'config', 'settings');
-const histRef = F.doc(db, 'config', 'admin_history');
+const cfgRef = () => F.doc(db, 'config', 'settings');
+const histRef = () => F.doc(db, 'config', 'admin_history');
 
 const viaMsg = e => ({
   'auth/email-already-in-use': 'Email đã được đăng ký',
@@ -3220,7 +3254,7 @@ const B = {
     A.onAuthStateChanged(auth, u => {
       un(); uc();
       if(!u){ cfgCb({}); return cb(null); }
-      uc = F.onSnapshot(cfgRef, s => cfgCb(s.data() || {}), () => cfgCb({}));
+      uc = F.onSnapshot(cfgRef(), s => cfgCb(s.data() || {}), () => cfgCb({}));
       un = F.onSnapshot(userRef(u.uid), s => {
         const d = s.data() || {};
         cb({
@@ -3232,11 +3266,19 @@ const B = {
           admin: u.email.toLowerCase() === ADMIN_EMAIL && u.emailVerified,
           adminUnverified: u.email.toLowerCase() === ADMIN_EMAIL && !u.emailVerified
         });
+      }, err => {
+        toast('⚠️ Lỗi đọc hồ sơ Firestore: ' + (err && err.code || err));
+        cb({
+          uid: u.uid, email: u.email, name: u.displayName || u.email,
+          credits: 0, freeDay: 0, freeCount: 0, adminBonus: null,
+          admin: u.email.toLowerCase() === ADMIN_EMAIL && u.emailVerified,
+          adminUnverified: u.email.toLowerCase() === ADMIN_EMAIL && !u.emailVerified
+        });
       });
     });
   },
   onCfg: f => { cfgCb = f; },
-  setCfg: d => F.setDoc(cfgRef, d, {merge:true}),
+  setCfg: d => F.setDoc(cfgRef(), d, {merge:true}),
   setCredits: (uid, n, delta=0) => F.updateDoc(userRef(uid), delta > 0 ? {credits:n, adminBonus:{amt:delta, ts:Date.now()}} : {credits:n}),
   addCredits: (uid, n) => F.updateDoc(userRef(uid), {credits: F.increment(n), adminBonus:{amt:n, ts:Date.now()}}),
   consume: uid => F.updateDoc(userRef(uid), {credits: F.increment(-1)}),
@@ -3244,11 +3286,11 @@ const B = {
   onUsersList: (cb, errCb) => F.onSnapshot(F.collection(db,'users'), s => cb(s.docs.map(d => ({uid:d.id, ...d.data()}))), errCb),
   async list(){ const s = await F.getDocs(F.collection(db,'users')); return s.docs.map(d => ({uid:d.id, ...d.data()})); },
   async loadAdminHistory(){
-    try{ const s = await F.getDoc(histRef); return (s.exists() && Array.isArray(s.data().items)) ? s.data().items : []; }
+    try{ const s = await F.getDoc(histRef()); return (s.exists() && Array.isArray(s.data().items)) ? s.data().items : []; }
     catch(_){ return []; }
   },
   async saveAdminHistory(items){
-    await F.setDoc(histRef, {items: Array.isArray(items) ? items.slice(0,30) : [], updatedAt: Date.now()});
+    await F.setDoc(histRef(), {items: Array.isArray(items) ? items.slice(0,30) : [], updatedAt: Date.now()});
   }
 };
 
@@ -4327,48 +4369,72 @@ function renderCurrent(){
  * 13. KHỞI CHẠY & ĐỒNG BỘ REALTIME
  * ==========================================================================*/
 let presenceTimer = null;
-B.onCfg(c => {
-  CFG = {
-    first: c.first === 'Link4M' ? 'Link4M' : 'Layma',
-    maintenanceIos: !!c.maintenanceIos,
-    maintenanceAndroid: !!c.maintenanceAndroid,
-    lockSubLink: c.lockSubLink === undefined ? true : !!c.lockSubLink,
-    lockSubDay: String(c.lockSubDay || ''),
-    notice: String(c.notice || '')
-  };
-  if(st.user && !st.landing) renderCurrent();
-});
 
-B.onUser(u => {
-  const prevUid = st.user && st.user.uid;
-  st.user = u;
-  clearInterval(presenceTimer);
-  if(st.landing) return;
-  if(!u){
-    renderHeader();
-    authView('login');
-    return;
-  }
-  if(u.adminBonus && u.adminBonus.ts && (Date.now() - u.adminBonus.ts) < 15000){
-    const k = 'ff_bonus_' + u.adminBonus.ts;
-    if(!sessionStorage.getItem(k)){
-      sessionStorage.setItem(k, '1');
-      toast(`✅ +${u.adminBonus.amt} điểm — cảm ơn bạn đã ủng hộ web!`);
+async function bootApp(){
+  if(st.landing){ window.__FF_READY = true; return; }
+  try{
+    const mods = await Promise.all([
+      import(fbUrl('app')),
+      import(fbUrl('auth')),
+      import(fbUrl('firestore'))
+    ]);
+    const initializeApp = mods[0].initializeApp;
+    A = mods[1];
+    F = mods[2];
+    app = initializeApp(firebaseConfig);
+    auth = A.getAuth(app);
+    db = F.getFirestore(app);
+
+    B.onCfg(c => {
+      CFG = {
+        first: c.first === 'Link4M' ? 'Link4M' : 'Layma',
+        maintenanceIos: !!c.maintenanceIos,
+        maintenanceAndroid: !!c.maintenanceAndroid,
+        lockSubLink: c.lockSubLink === undefined ? true : !!c.lockSubLink,
+        lockSubDay: String(c.lockSubDay || ''),
+        notice: String(c.notice || '')
+      };
+      if(st.user && !st.landing) renderCurrent();
+    });
+
+    B.onUser(u => {
+      window.__FF_READY = true;
+      const prevUid = st.user && st.user.uid;
+      st.user = u;
+      clearInterval(presenceTimer);
+      if(st.landing) return;
+      if(!u){
+        renderHeader();
+        authView('login');
+        return;
+      }
+      if(u.adminBonus && u.adminBonus.ts && (Date.now() - u.adminBonus.ts) < 15000){
+        const k = 'ff_bonus_' + u.adminBonus.ts;
+        if(!sessionStorage.getItem(k)){
+          sessionStorage.setItem(k, '1');
+          toast(`✅ +${u.adminBonus.amt} điểm — cảm ơn bạn đã ủng hộ web!`);
+        }
+      }
+      if(prevUid !== u.uid){
+        B.pingOnline(u.uid, true);
+        presenceTimer = setInterval(() => B.pingOnline(u.uid, true), 60000);
+        window.addEventListener('beforeunload', () => B.pingOnline(u.uid, false));
+        syncFFItems(false);
+        restoreIosResFromCache().then(ok => { if(ok){ if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char(); } });
+        loadIosBundleIndex();
+        loadCharactersJson();
+        renderStep1();
+      } else {
+        renderHeader();
+      }
+    });
+  }catch(e){
+    if(typeof window.__showBootErr === 'function'){
+      window.__showBootErr('Không tải được Firebase', (e && e.message) ? e.message : String(e));
     }
   }
-  if(prevUid !== u.uid){
-    B.pingOnline(u.uid, true);
-    presenceTimer = setInterval(() => B.pingOnline(u.uid, true), 60000);
-    window.addEventListener('beforeunload', () => B.pingOnline(u.uid, false));
-    syncFFItems(false);
-    restoreIosResFromCache().then(ok => { if(ok){ if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char(); } });
-    loadIosBundleIndex();
-    loadCharactersJson();
-    renderStep1();
-  } else {
-    renderHeader();
-  }
-});
+}
+bootApp();
 </script>
 </body>
 </html>
