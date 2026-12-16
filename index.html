@@ -497,24 +497,42 @@ function toast(msg){
 function modal(html){ $('#modal').innerHTML = html || ''; }
 function bar(html){ $('#barwrap').innerHTML = html ? `<div class="bar">${html}</div>` : ''; }
 
-// DANH SÁCH NHÂN VẬT MOD (BƯỚC 2)
-// Chỉ Ignis đã được xác minh trực tiếp từ gốc.zip + RinStore (codename: Superteen, bundle: optionalab_avatar_68).
-// Các nhân vật khác sẽ tự khớp từ ios_bundle_index.json & ff_characters.json (không bịa PathID/hash).
+// CHỈ MỤC 71 BUNDLE UMA THẬT TRÍCH TRỰC TIẾP TỪ contentcache_ios.zip (Release 1.4 — 67 nhân vật + 6 gói trang phục 669..685)
+const BUILTIN_IOS_BUNDLE_INDEX = {"source":"contentcache_ios.zip (Release 1.4 • 71 UMA bundles verified)","count":71,"bundles":{"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_49.G904NuO6svnMGDo4YsKz~2B1wEHvQ~3D":{"sz":1643661,"sv":17,"m":["Female_Accessory_Sc_Detective_Mesh","Female_Accessory_Sc_Detective_N_Mesh","Female_Bottom_Sc_Detective_Mesh","Female_Bottom_Sc_Detective_N_Mesh","Female_Hat_Sc_Detective_Mesh","Female_Hat_Sc_Detective_N_Mesh","Female_Head_Sc_Detective_Mesh","Female_Head_Sc_Detective_N_Mesh","Female_Shoe_Sc_Detective_Mesh","Female_Shoe_Sc_Detective_N_Mesh","Female_Top_Sc_Detective_Mesh","Female_Top_Sc_Detective_N_Mesh"],"t":["College_A01_D","female_accessory_sc_Detective_d","female_accessory_sc_Detective_n","female_accessory_sc_Detective_s","female_bottom_sc_Detective_d","female_bottom_sc_Detective_n","female_bottom_sc_Detective_s","female_hat_sc_Detective_d","female_hat_sc_Detective_n","female_hat_sc_Detective_s","female_head_sc_Detective_d","female_head_sc_Detective_m","female_head_sc_Detective_n","female_head_sc_Detective_s","female_shoe_sc_Detective_d","female_shoe_sc_Detective_n","female_shoe_sc_Detective_s","female_top_sc_Detective_d","female_top_sc_Detective_n","female_top_sc_Detective_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_06.bLX1HwF63YnP1QowsqUzFXQ1HYU~3D":{"sz":1139699,"sv":22,"m":["Female_Hair_SC_Richgirl_Mesh","Female_Head_SC_Richgirl_Mesh","Female_Shoe_SC_Richgirl_Mesh","Female_Shoe_SC_Richgirl_N_Mesh","Female_Top_SC_Richgirl_Mesh","Female_Top_SC_Richgirl_N_Mesh"],"t":["Female_jacket_001_n","Female_jacket_001_s","female_jacket_richgirl_d","female_sc_richgirl_accessory_001_d","female_sc_richgirl_accessory_001_n","female_sc_richgirl_accessory_001_s","female_sc_richgirl_bottom_001_d","female_sc_richgirl_bottom_001_n","female_sc_richgirl_bottom_001_s","female_sc_richgirl_hair_001_d","female_sc_richgirl_head_001_d","female_sc_richgirl_head_001_n","female_sc_richgirl_head_001_s","female_sc_richgirl_shoe_001_d","female_sc_richgirl_shoe_001_n","female_sc_richgirl_shoe_001_s","female_sc_richgirl_top_001_d","female_sc_richgirl_top_001_n","female_sc_richgirl_top_001_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_79.PoxDdTd~2BzyagHK42WB3nHARG5so~3D":{"sz":4235973,"sv":22,"m":["Male_Bottom_Sc_EclipseMan_Mesh","Male_Bottom_Sc_EclipseMan_N_Mesh","Male_Hair_Sc_EclipseMan_Mesh","Male_Hair_Sc_EclipseMan_N_Mesh","Male_Head_Sc_EclipseMan_Mesh","Male_Head_Sc_EclipseMan_N_Mesh","Male_Shoe_Sc_EclipseMan_Mesh","Male_Shoe_Sc_EclipseMan_N_Mesh","Male_Top_Sc_EclipseMan_Mesh","Male_Top_Sc_EclipseMan_N_Mesh"],"t":["Male_Bottom_Sc_EclipseMan_D","Male_Bottom_Sc_EclipseMan_N","Male_Bottom_Sc_EclipseMan_S","Male_Hair_Sc_EclipseMan_D","Male_Hairroot_Sc_EclipseMan_D_A","Male_Hat_Sc_EclipseMan_D","Male_Hat_Sc_EclipseMan_N","Male_Hat_Sc_EclipseMan_S","Male_Head_Sc_EclipseMan_D","Male_Head_Sc_EclipseMan_N","Male_Head_Sc_EclipseMan_S","Male_Head_Sc_Geek_M","Male_Shoe_Sc_EclipseMan_D","Male_Shoe_Sc_EclipseMan_N","Male_Shoe_Sc_EclipseMan_S","Male_Top_Sc_EclipseMan_D","Male_Top_Sc_EclipseMan_N","Male_Top_Sc_EclipseMan_S","Male_Upperbody_Sc_EclipseMan_D","UGC_VFX_Shine004_Clamp_A","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_22.2mkCXAlhLPfNDVWGw3KUpypnVjo~3D":{"sz":2634616,"sv":17,"m":["Male_Bottom_SC_Samurai_Mesh","Male_Bottom_SC_Samurai_N_Mesh","Male_Shoe_SC_Samurai_Mesh","Male_Shoe_SC_Samurai_N_Mesh","Male_Top_SC_Samurai_Mesh","Male_Top_SC_Samurai_N_Mesh"],"t":["3P_MW_Katana_D","Air_Surfboard_S","FF_cans_D","FF_cans_N","male_bottom_SC_Samurai_d","male_bottom_SC_Samurai_n","male_bottom_SC_Samurai_s","male_cos_no1_updress_001_s","male_cos_no1_updress_002_n","male_jacket_Samurai_D","male_shoe_SC_Samurai_d","male_shoe_SC_Samurai_n","male_shoe_SC_Samurai_s","male_top_SC_Samurai_d","male_top_SC_Samurai_n","male_top_SC_Samurai_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_47.T7RBTQXypgd7dlTOqVbcd18Hi~2Bc~3D":{"sz":3935229,"sv":22,"m":["Female_Bottom_Sc_MadeManA_Mesh","Female_Bottom_Sc_MadeManA_N_Mesh","Female_Hair_Sc_MadeManA_Mesh","Female_Hair_Sc_MadeManA_N_Mesh","Female_Head_Sc_MadeManA_Mesh","Female_Head_Sc_MadeManA_N_Mesh","Female_Jacket_Mesh","Female_Shoe_Sc_MadeManA_Mesh","Female_Shoe_Sc_MadeManA_N_Mesh","Female_Top_Sc_MadeManA_Mesh","Female_Top_Sc_MadeManA_N_Mesh","Female_lobby_Jacket_N_Mesh"],"t":["Female_Hairroot_Sc_MadeManA_D","Female_jacket_001_n","Female_jacket_001_s","female_bottom_sc_MadeManA_d","female_bottom_sc_MadeManA_n","female_bottom_sc_MadeManA_s","female_hair_sc_MadeManA_d","female_head_sc_MadeManA_d","female_head_sc_MadeManA_m","female_head_sc_MadeManA_n","female_head_sc_MadeManA_s","female_jacket_MadeManA_D","female_shoe_sc_MadeManA_d","female_shoe_sc_MadeManA_n","female_shoe_sc_MadeManA_s","female_top_sc_MadeManA_d","female_top_sc_MadeManA_n","female_top_sc_MadeManA_s","male_backpack_mechgirl_03_D","male_backpack_mechgirl_03_N","male_backpack_mechgirl_03_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_07.dozKXGk3ONtsGYhdLvr3GoHTAbM~3D":{"sz":2593199,"sv":17,"m":["Base_female_Chest_Mesh","Female_Bottom_Sc_HackerGirl_Mesh","Female_Bottom_Sc_HackerGirl_N_Mesh","Female_Shoe_Sc_HackerGirl_Mesh","Female_Shoe_Sc_HackerGirl_N_Mesh","Female_Top_Sc_HackerGirl_Mesh","Female_Top_Sc_HackerGirl_N_Mesh"],"t":["Moco_Phone_D","Moco_Phone_N","Moco_Phone_S","female_Newbody_n","female_Newbody_s","female_body_sc_HackerGirl_d","female_bottom_sc_HackerGirl_D","female_bottom_sc_HackerGirl_N","female_bottom_sc_HackerGirl_S","female_jacket_hacker_d","female_shoe_sc_HackerGirl_D","female_shoe_sc_HackerGirl_N","female_shoe_sc_HackerGirl_S","female_top_sc_HackerGirl_D","female_top_sc_HackerGirl_N","female_top_sc_HackerGirl_S","grenade_topgamer","male_cos_no1_updress_001_s","male_cos_no1_updress_002_n","wanted","wanted_mask"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_74.RIM7gLh9PyqVNGRwG~2Fec8U6OsbM~3D":{"sz":3168964,"sv":22,"m":["Male_Bottom_Sc_Auroraboy_Mesh","Male_Bottom_Sc_Auroraboy_N_Mesh","Male_Hair_Sc_Auroraboy_Mesh","Male_Hair_Sc_Auroraboy_N_Mesh","Male_Head_Sc_Auroraboy_Mesh","Male_Head_Sc_Auroraboy_N_Mesh","Male_Shoe_Sc_Auroraboy_Mesh","Male_Shoe_Sc_Auroraboy_N_Mesh","Male_Top_Sc_Auroraboy_Mesh","Male_Top_Sc_Auroraboy_N_Mesh"],"t":["Female_Hair_Cos_Hoodlum_D","Fox_Aurora_D","Fox_Aurora_MASK","Fox_Aurora_MC","Fox_Aurora_N","Fur_0 ","Fur_1 ","Fur_2 ","Fur_3 ","Fur_4 ","Fur_5 ","Fur_6 ","Fur_7 ","Fur_8 ","Fur_9 ","Headadditive_Cos_Common_M","Male_Bottom_Sc_Auroraboy_D","Male_Bottom_Sc_Auroraboy_N","Male_Bottom_Sc_Auroraboy_S","Male_Hairroot_Sc_Auroraboy_D_A","Male_Head_Sc_Auroraboy_D","Male_Head_Sc_Auroraboy_M","Male_Head_Sc_Auroraboy_N","Male_Head_Sc_Auroraboy_S","Male_Headadditive_Sc_Auroraboy_D_A","Male_Shoe_Sc_Auroraboy_D","Male_Shoe_Sc_Auroraboy_N","Male_Shoe_Sc_Auroraboy_S","Male_Top_Sc_Auroraboy_D","Male_Top_Sc_Auroraboy_N","Male_Top_Sc_Auroraboy_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_15.Fdyv1sHFhyFfWNVAGuAR1uxY0pQ~3D":{"sz":1816852,"sv":17,"m":["Female_Accessory_Sc_Xtreme_Mesh","Female_Accessory_Sc_Xtreme_N_Mesh","Female_Bottom_Sc_Xtreme_Mesh","Female_Bottom_Sc_Xtreme_N_Mesh","Female_Hair_Sc_Xtreme_Mesh","Female_Hair_Sc_Xtreme_N_Mesh","Female_Head_Sc_Xtreme_Mesh","Female_Head_Sc_Xtreme_N_Mesh","Female_Shoe_Sc_Xtreme_Mesh","Female_Shoe_Sc_Xtreme_N_Mesh","Female_Top_Sc_Xtreme_Mesh","Female_Top_Sc_Xtreme_N_Mesh"],"t":["Air_Surfboard_D","Female_Accessory_Sc_Xtreme_D","Female_Accessory_Sc_Xtreme_N","Female_Accessory_Sc_Xtreme_S","Female_Bottom_Sc_Xtreme_D","Female_Bottom_Sc_Xtreme_N","Female_Bottom_Sc_Xtreme_S","Female_Hair_Sc_Xtreme_D","Female_Hairroot_Sc_Xtreme_D_rgb","Female_Hairroot_Sc_Xtreme_D_sa","Female_Head_Sc_Xtreme_D","Female_Head_Sc_Xtreme_M","Female_Head_Sc_Xtreme_N","Female_Head_Sc_Xtreme_S","Female_Shoe_Sc_Xtreme_D","Female_Shoe_Sc_Xtreme_N","Female_Shoe_Sc_Xtreme_S","Female_Top_Sc_Xtreme_D","Female_Top_Sc_Xtreme_N","Female_Top_Sc_Xtreme_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_61.c~2BHp5TKu0XcFl5Yxv9Z7E5i5Kv4~3D":{"sz":2290923,"sv":17,"m":["Male_Bottom_Sc_Yakuza_Mesh","Male_Bottom_Sc_Yakuza_N_Mesh","Male_Shoe_Sc_Yakuza_Mesh","Male_Shoe_Sc_Yakuza_N_Mesh","Male_Top_Sc_Yakuza_Mesh","Male_Top_Sc_Yakuza_N_Mesh"],"t":["1P_MW_Baseballbat_01_D","1P_MW_Baseballbat_01_N","1P_MW_Baseballbat_01_S","1P_PW_M1887_Element_Earth","Male_Bottom_Sc_Yakuza_D","Male_Bottom_Sc_Yakuza_N","Male_Bottom_Sc_Yakuza_S","Male_Lowerbody_Sc_Yakuza_D","Male_Shoe_Sc_Yakuza_D","Male_Shoe_Sc_Yakuza_N","Male_Shoe_Sc_Yakuza_S","Male_Top_Sc_Yakuza_D","Male_Top_Sc_Yakuza_N","Male_Top_Sc_Yakuza_S","Male_Upperbody_Sc_Yakuza_D","male_lowerbody_N","male_lowerbody_S","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_58.nXiCemBmyi3TDUdUVBa3YU2KAGk~3D":{"sz":2353417,"sv":22,"m":["Female_Bottom_Sc_Crazygirl_Mesh","Female_Bottom_Sc_Crazygirl_N_Mesh","Female_Hair_Sc_Crazygirl_Mesh","Female_Hair_Sc_Crazygirl_N_Mesh","Female_Head_Sc_Crazygirl_Mesh","Female_Head_Sc_Crazygirl_N_Mesh","Female_Shoe_Sc_Crazygirl_Mesh","Female_Shoe_Sc_Crazygirl_N_Mesh","Female_Top_Sc_Crazygirl_Mesh","Female_Top_Sc_Crazygirl_N_Mesh"],"t":["Female_Body_Cos_Ghostfashion_D","Female_Bottom_Sc_Crazygirl_D","Female_Bottom_Sc_Crazygirl_N","Female_Bottom_Sc_Crazygirl_S","Female_Hair_Sc_Crazygirl_D","Female_Hairroot_Sc_Crazygirl_D","Female_Head_Sc_Crazygirl_D","Female_Head_Sc_Crazygirl_M","Female_Head_Sc_Crazygirl_N","Female_Head_Sc_Crazygirl_S","Female_Sc_Crazygirl_VFX_D","Female_Sc_Crazygirl_VFX_N","Female_Sc_Crazygirl_VFX_S","Female_Shoe_Sc_Crazygirl_D","Female_Shoe_Sc_Crazygirl_N","Female_Shoe_Sc_Crazygirl_S","Female_Top_Sc_Crazygirl_D","Female_Top_Sc_Crazygirl_N","Female_Top_Sc_Crazygirl_S","female_Newbody_n","female_Newbody_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_68.mkIcgw~2FuXDgA~2Ftt4a~2FDHdRIIp7g~3D":{"sz":2616431,"sv":22,"m":["Male_Bottom_Sc_Superteen_Mesh","Male_Bottom_Sc_Superteen_N_Mesh","Male_Hair_Sc_Superteen_Mesh","Male_Hair_Sc_Superteen_N_Mesh","Male_Head_Sc_Superteen_Mesh","Male_Head_Sc_Superteen_N_Mesh","Male_Shoe_Sc_Superteen_Mesh","Male_Shoe_Sc_Superteen_N_Mesh","Male_Top_Sc_Superteen_Mesh","Male_Top_Sc_Superteen_N_Mesh"],"t":["Male_Body_Sc_Superteen_D","Male_Bottom_Sc_Superteen_D","Male_Bottom_Sc_Superteen_N","Male_Bottom_Sc_Superteen_S","Male_Hair_Sc_Superteen_D","Male_Hairroot_Sc_Superteen_D","Male_Hairroot_Sc_Superteen_Red_D","Male_Head_Sc_Superteen_D","Male_Head_Sc_Superteen_M","Male_Head_Sc_Superteen_N","Male_Head_Sc_Superteen_S","Male_Shoe_Sc_Superteen_D","Male_Shoe_Sc_Superteen_N","Male_Shoe_Sc_Superteen_S","Male_Top_Sc_Superteen_D","Male_Top_Sc_Superteen_N","Male_Top_Sc_Superteen_S","male_body_N","male_body_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_40.yULlqZGlo1KJNAQHqVmHXm1CohM~3D":{"sz":1925868,"sv":17,"m":["Male_Bottom_Sc_MuertoGuy_Mesh","Male_Bottom_Sc_MuertoGuy_N_Mesh","Male_Hair_Sc_MuertoGuy_Mesh","Male_Hair_Sc_MuertoGuy_N_Mesh","Male_Head_Sc_MuertoGuy_Mesh","Male_Head_Sc_MuertoGuy_N_Mesh","Male_Shoe_Sc_MuertoGuy_Mesh","Male_Shoe_Sc_MuertoGuy_N_Mesh","Male_Top_Sc_MuertoGuy_Mesh","Male_Top_Sc_MuertoGuy_N_Mesh"],"t":["Male_Body_Sc_MuertoGuy_D","Male_Body_Sc_MuertoGuy_N","Male_Body_Sc_MuertoGuy_S","Male_Bottom_Sc_MuertoGuy_D","Male_Bottom_Sc_MuertoGuy_N","Male_Bottom_Sc_MuertoGuy_S","Male_Hairroot_Sc_MuertoGuy_D_rgb","Male_Hairroot_Sc_MuertoGuy_D_sa","Male_Head_Sc_MuertoGuy_D","Male_Head_Sc_MuertoGuy_M","Male_Head_Sc_MuertoGuy_N","Male_Head_Sc_MuertoGuy_S","Male_Shoe_Sc_MuertoGuy_D","Male_Shoe_Sc_MuertoGuy_N","Male_Shoe_Sc_MuertoGuy_S","Male_Top_Sc_MuertoGuy_D","Male_Top_Sc_MuertoGuy_N","Male_Top_Sc_MuertoGuy_S","male_hair_cos_pilot_d"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_64.Su3AEYcjQgc9yavCb5Q~2B~2BV4MJd0~3D":{"sz":2281661,"sv":22,"m":["Male_Accessory_Sc_Demolitionist_Awakening_Mesh","Male_Accessory_Sc_Demolitionist_Awakening_N_Mesh","Male_Bottom_Sc_Demolitionist_Awakening_Mesh","Male_Bottom_Sc_Demolitionist_Awakening_N_Mesh","Male_Hair_Sc_Demolitionist_Awakening_Mesh","Male_Hair_Sc_Demolitionist_Awakening_N_Mesh","Male_Head_Sc_Demolitionist_Awakening_Mesh","Male_Head_Sc_Demolitionist_Awakening_N_Mesh","Male_Shoe_Sc_Demolitionist_Awakening_Mesh","Male_Shoe_Sc_Demolitionist_Awakening_N_Mesh","Male_Top_Sc_Demolitionist_Awakening_Mesh","Male_Top_Sc_Demolitionist_Awakening_N_Mesh"],"t":["3p_EW_Grenade_D","Male_Bottom_Sc_Demolitionist_Awakening_D","Male_Bottom_Sc_Demolitionist_Awakening_N","Male_Bottom_Sc_Demolitionist_Awakening_S","Male_Hat_Sc_Demolitionist_Awakening_D","Male_Hat_Sc_Demolitionist_Awakening_N","Male_Hat_Sc_Demolitionist_Awakening_S","Male_Head_Sc_Demolitionist_Awakening_D","Male_Head_Sc_Demolitionist_Awakening_Facial_N","Male_Head_Sc_Demolitionist_Awakening_Facial_S","Male_Head_Sc_Demolitionist_Awakening_M","Male_Shoe_Sc_Demolitionist_Awakening_D","Male_Shoe_Sc_Demolitionist_Awakening_N","Male_Shoe_Sc_Demolitionist_Awakening_S","Male_Top_Sc_Demolitionist_Awakening_D","Male_Top_Sc_Demolitionist_Awakening_N","Male_Top_Sc_Demolitionist_Awakening_S","Male_Upperbody_Sc_Demolitionist_Awakening_D","female_hair_cos_dragons_d","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_04.NjYlVOprdslgQBct72iYGhg9ryk~3D":{"sz":1995949,"sv":17,"m":["Female_SC_Racergirl_bottom_Mesh","Female_SC_Racergirl_bottom_N_Mesh","Female_SC_Racergirl_hair_Mesh","Female_SC_Racergirl_hair_N_Mesh","Female_SC_Racergirl_head_Mesh","Female_SC_Racergirl_head_N_Mesh","Female_SC_Racergirl_shoe_Mesh","Female_SC_Racergirl_shoe_N_Mesh","Female_SC_Racergirl_top_Mesh","Female_SC_Racergirl_top_N_Mesh"],"t":["Misha_Wrench_Moneyheist_D","female_sc_racergirl_bottom_001_d","female_sc_racergirl_bottom_001_n","female_sc_racergirl_bottom_001_s","female_sc_racergirl_bottom_002_d","female_sc_racergirl_hair_001_d","female_sc_racergirl_hat_001_d","female_sc_racergirl_hat_001_n","female_sc_racergirl_hat_001_s","female_sc_racergirl_hat_002_d","female_sc_racergirl_head_001_d","female_sc_racergirl_head_001_n","female_sc_racergirl_head_001_s","female_sc_racergirl_shoe_001_d","female_sc_racergirl_shoe_001_n","female_sc_racergirl_shoe_001_s","female_sc_racergirl_shoe_002_d","female_sc_racergirl_top_001_d","female_sc_racergirl_top_001_n","female_sc_racergirl_top_001_s","female_sc_racergirl_top_002_d"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_32.19FUjex~2BVsEzkqITTyvWPAVHaYI~3D":{"sz":3760743,"sv":22,"m":["Male_Bottom_Sc_Bounty_Mesh","Male_Bottom_Sc_Bounty_N_Mesh","Male_Hair_Sc_Bounty_Mesh","Male_Hair_Sc_Bounty_N_Mesh","Male_Head_Sc_Bounty_Mesh","Male_Head_Sc_Bounty_N_Mesh","Male_Shoe_Sc_Bounty_Mesh","Male_Shoe_Sc_Bounty_N_Mesh","Male_Top_Sc_Bounty_Mesh","Male_Top_Sc_Bounty_N_Mesh"],"t":["1P_PW_4100_UMP45_D","Male_Accessory_Sc_Bounty_C","Male_Accessory_Sc_Bounty_D","Male_Accessory_Sc_Bounty_M","Male_Accessory_Sc_Bounty_N","Male_Accessory_Sc_Bounty_S","Male_Bottom_Sc_Bounty_C","Male_Bottom_Sc_Bounty_D","Male_Bottom_Sc_Bounty_M","Male_Bottom_Sc_Bounty_N","Male_Bottom_Sc_Bounty_S","Male_Hair_Sc_Bounty_D","Male_Hairroot_Sc_Bounty_D","Male_Head_Sc_Bounty_D","Male_Head_Sc_Bounty_N","Male_Head_Sc_Bounty_S","Male_Head_Sc_SwatGuy_M","Male_Shoe_Sc_Bounty_C","Male_Shoe_Sc_Bounty_D","Male_Shoe_Sc_Bounty_M","Male_Shoe_Sc_Bounty_N","Male_Shoe_Sc_Bounty_S","Male_Top_Sc_Bounty_C","Male_Top_Sc_Bounty_D","Male_Top_Sc_Bounty_M","Male_Top_Sc_Bounty_N","Male_Top_Sc_Bounty_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_14.bk0CcNqa8jbxVd~2BMrndCdU4HFSo~3D":{"sz":1851243,"sv":17,"m":["Female_Bottom_Sc_PartyGirl_Mesh","Female_Bottom_Sc_PartyGirl_N_Mesh","Female_Hair_Sc_PartyGirl_Mesh","Female_Hair_Sc_PartyGirl_N_Mesh","Female_Head_Sc_PartyGirl_Mesh","Female_Head_Sc_PartyGirl_N_Mesh","Female_Shoe_Sc_PartyGirl_Mesh","Female_Shoe_Sc_PartyGirl_N_Mesh","Female_Top_Sc_PartyGirl_Mesh","Female_Top_Sc_PartyGirl_N_Mesh"],"t":["1P_SW_M500_N","1P_SW_M500_S","Fashiontrends_A01_D","Fashiontrends_A01_N","Fashiontrends_A01_S","Female_Bottom_Sc_PartyGirl_D","Female_Bottom_Sc_PartyGirl_N","Female_Bottom_Sc_PartyGirl_S","Female_Hat_Sc_PartyGirl_D","Female_Hat_Sc_PartyGirl_N","Female_Hat_Sc_PartyGirl_S","Female_Head_Sc_PartyGirl_D","Female_Head_Sc_PartyGirl_M","Female_Head_Sc_PartyGirl_N","Female_Head_Sc_PartyGirl_S","Female_Headadditive_Sc_PartyGirl_D_rgb","Female_Headadditive_Sc_PartyGirl_D_sa","Female_Shoe_Sc_PartyGirl_D","Female_Shoe_Sc_PartyGirl_N","Female_Shoe_Sc_PartyGirl_S","Female_Top_Sc_PartyGirl_D","Female_Top_Sc_PartyGirl_N","Female_Top_Sc_PartyGirl_S","PartyGirl_A02_D","female_hair_sc_Tomboy_d"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_30.MDvdlKAsoN~2FRQqQaL~2Fa0pOEm4uw~3D":{"sz":2150550,"sv":17,"m":["Male_Bottom_Sc_SwatGuy_Mesh","Male_Bottom_Sc_SwatGuy_N_Mesh","Male_Hair_Sc_SwatGuy_Mesh","Male_Hair_Sc_SwatGuy_N_Mesh","Male_Head_Sc_SwatGuy_Mesh","Male_Head_Sc_SwatGuy_N_Mesh","Male_Shoe_Sc_SwatGuy_Mesh","Male_Shoe_Sc_SwatGuy_N_Mesh","Male_Top_Sc_SwatGuy_Mesh","Male_Top_Sc_SwatGuy_N_Mesh"],"t":["Imperialegypt_A01_D","Imperialegypt_A01_N","Imperialegypt_A01_S","Male_Bottom_Sc_SwatGuy_D","Male_Bottom_Sc_SwatGuy_N","Male_Bottom_Sc_SwatGuy_S","Male_Hair_Sc_SwatGuy_D","Male_Hairroot_Sc_SwatGuy_D_rgb","Male_Hairroot_Sc_SwatGuy_D_sa","Male_Head_Sc_SwatGuy_D","Male_Head_Sc_SwatGuy_M","Male_Head_Sc_SwatGuy_N","Male_Head_Sc_SwatGuy_S","Male_Shoe_Sc_SwatGuy_D","Male_Shoe_Sc_SwatGuy_N","Male_Shoe_Sc_SwatGuy_S","Male_Top_Sc_SwatGuy_D","Male_Top_Sc_SwatGuy_N","Male_Top_Sc_SwatGuy_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_45.uPWS8Vm~2FVPw9oHr0~2BU1RgCHMm2s~3D":{"sz":1116352,"sv":17,"m":["Male_Bottom_Sc_BooyahGuy_Mesh","Male_Bottom_Sc_BooyahGuy_N_Mesh","Male_Shoe_Sc_BooyahGuy_Mesh","Male_Shoe_Sc_BooyahGuy_N_Mesh","Male_Top_Sc_BooyahGuy_Mesh","Male_Top_Sc_BooyahGuy_N_Mesh"],"t":["Booyahday21_Basketball_D","Male_Bottom_Sc_BooyahGuy_D","Male_Bottom_Sc_BooyahGuy_N","Male_Bottom_Sc_BooyahGuy_S","Male_Shoe_Sc_BooyahGuy_D","Male_Shoe_Sc_BooyahGuy_N","Male_Shoe_Sc_BooyahGuy_S","Male_Top_Sc_BooyahGuy_D","Male_Top_Sc_BooyahGuy_N","Male_Top_Sc_BooyahGuy_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_52.zJ~2FF0LcgsEe2ygJXv2fTOFeULe4~3D":{"sz":1015025,"sv":17,"m":["Male_bottom_SC_BrazilSoldier_Mesh","Male_bottom_SC_BrazilSoldier_N_Mesh","Male_hair_SC_BrazilSoldier_Mesh","Male_hair_SC_BrazilSoldier_N_Mesh","Male_head_SC_BrazilSoldier_Mesh","Male_head_SC_BrazilSoldier_N_Mesh","Male_shoe_SC_BrazilSoldier_Mesh","Male_shoe_SC_BrazilSoldier_N_Mesh","Male_top_SC_BrazilSoldier_Mesh","Male_top_SC_BrazilSoldier_N_Mesh","male_clothes_suit_Mesh","male_clothes_suit_N_Mesh"],"t":["male_bottom_SC_BrazilSoldier_d","male_bottom_SC_BrazilSoldier_n","male_bottom_SC_BrazilSoldier_s","male_cos_Jacket_BrazilSoldier_d","male_cos_no1_updress_001_s","male_cos_no1_updress_002_n","male_hair_SC_BrazilSoldier_hair_d","male_hair_SC_BrazilSoldier_hair_n","male_hair_SC_BrazilSoldier_hair_s","male_head_sc_BrazilSoldier_d","male_head_sc_BrazilSoldier_m","male_head_sc_BrazilSoldier_n","male_head_sc_BrazilSoldier_s","male_shoe_SC_BrazilSoldier_d","male_shoe_SC_BrazilSoldier_n","male_shoe_SC_BrazilSoldier_s","male_top_SC_BrazilSoldier_d","male_top_SC_BrazilSoldier_n","male_top_SC_BrazilSoldier_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_05.LVO559xJ2DW1y7jN0~2FX986FepMg~3D":{"sz":1173025,"sv":17,"m":["female_bottom_sc_armsdealer_Mesh","female_bottom_sc_armsdealer_N_Mesh","female_hair_sc_armsdealer_Mesh","female_hair_sc_armsdealer_N_Mesh","female_head_sc_armsdealer_Mesh","female_head_sc_armsdealer_N_Mesh","female_shoe_sc_armsdealer_Mesh","female_shoe_sc_armsdealer_N_Mesh","female_top_sc_armsdealer_Mesh","female_top_sc_armsdealer_N_Mesh"],"t":["Female_jacket_001_n","Female_jacket_001_s","female_Jacket_Paloma_D","female_sc_armsdealer_bottom_d","female_sc_armsdealer_bottom_n","female_sc_armsdealer_bottom_s","female_sc_armsdealer_hair_d","female_sc_armsdealer_head_d","female_sc_armsdealer_head_m","female_sc_armsdealer_head_n","female_sc_armsdealer_head_s","female_sc_armsdealer_shoe_d","female_sc_armsdealer_shoe_n","female_sc_armsdealer_shoe_s","female_sc_armsdealer_top_d","female_sc_armsdealer_top_n","female_sc_armsdealer_top_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_56.Cl7g6qdnqH~2F~2FekBTZt8sgA8NmyI~3D":{"sz":1940040,"sv":17,"m":["Male_Bottom_Sc_Tracker_Mesh","Male_Bottom_Sc_Tracker_N_Mesh","Male_Shoe_Sc_Tracker_Mesh","Male_Shoe_Sc_Tracker_N_Mesh","Male_Top_Sc_Tracker_Mesh","Male_Top_Sc_Tracker_N_Mesh"],"t":["1P_MW_Machete_D","Male_Bottom_Sc_Tracker_D","Male_Bottom_Sc_Tracker_N","Male_Bottom_Sc_Tracker_S","Male_Shoe_Sc_Tracker_D","Male_Shoe_Sc_Tracker_N","Male_Shoe_Sc_Tracker_S","Male_Top_Sc_Tracker_D","Male_Top_Sc_Tracker_N","Male_Top_Sc_Tracker_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_29.trFYGdyOWe~2FLkZaAQT4WmtMYtYg~3D":{"sz":2464660,"sv":17,"m":["Male_Bottom_Sc_Hayato_Awakening_Mesh","Male_Bottom_Sc_Hayato_Awakening_N_Mesh","Male_Hair_Sc_Hayato_Awakening_Mesh","Male_Hair_Sc_Hayato_Awakening_N_Mesh","Male_Head_Sc_Hayato_Awakening_Mesh","Male_Head_Sc_Hayato_Awakening_N_Mesh","Male_Shoe_Sc_Hayato_Awakening_Mesh","Male_Shoe_Sc_Hayato_Awakening_N_Mesh","Male_Top_Sc_Hayato_Awakening_Mesh","Male_Top_Sc_Hayato_Awakening_N_Mesh"],"t":["1P_MW_Katana_Kendo_D","1P_MW_Katana_N","1P_MW_Katana_S","Male_Body_Sc_Hayato_Awakening_D","Male_Body_Sc_Hayato_Awakening_N","Male_Bottom_Sc_Hayato_Awakening_D","Male_Bottom_Sc_Hayato_Awakening_N","Male_Bottom_Sc_Hayato_Awakening_S","Male_Hair_Sc_Hayato_Awakening_D","Male_Head_Sc_Hayato_Awakening_D","Male_Shoe_Sc_Hayato_Awakening_D","Male_Top_Sc_Hayato_Awakening_D","Male_Top_Sc_Hayato_Awakening_N","Male_Top_Sc_Hayato_Awakening_S","male_body_S","male_head_SC_Samurai_m","male_head_SC_Samurai_n","male_head_SC_Samurai_s","male_shoe_SC_Samurai_n","male_shoe_SC_Samurai_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_57.m~2BdIH6Bw8tUCoq6~2BCLiexuxroPQ~3D":{"sz":2585712,"sv":17,"m":["Female_Accessory_Sc_RhythmGirl_Mesh","Female_Accessory_Sc_RhythmGirl_N_Mesh","Female_Bottom_Sc_RhythmGirl_Mesh","Female_Bottom_Sc_RhythmGirl_N_Mesh","Female_Hair_Sc_RhythmGirl_Mesh","Female_Hair_Sc_RhythmGirl_N_Mesh","Female_Head_Sc_RhythmGirl_Mesh","Female_Head_Sc_RhythmGirl_N_Mesh","Female_Shoe_Sc_RhythmGirl_Mesh","Female_Shoe_Sc_RhythmGirl_N_Mesh","Female_Top_Sc_RhythmGirl_Mesh","Female_Top_Sc_RhythmGirl_N_Mesh"],"t":["Female_Accessory_Sc_RhythmGirl_D","Female_Accessory_Sc_RhythmGirl_N","Female_Accessory_Sc_RhythmGirl_S","Female_Body_Sc_RhythmGirl_D","Female_Bottom_Sc_RhythmGirl_D","Female_Bottom_Sc_RhythmGirl_MC","Female_Bottom_Sc_RhythmGirl_N","Female_Bottom_Sc_RhythmGirl_S","Female_Hair_Sc_RhythmGirl_D","Female_Hairroot_Sc_RhythmGirl_Facial_D_rgb","Female_Hairroot_Sc_RhythmGirl_Facial_D_sa","Female_Head_Sc_RhythmGirl_D","Female_Head_Sc_RhythmGirl_Facial_M","Female_Head_Sc_RhythmGirl_M","Female_Head_Sc_RhythmGirl_N","Female_Head_Sc_RhythmGirl_S","Female_Shoe_Sc_RhythmGirl_D","Female_Shoe_Sc_RhythmGirl_N","Female_Shoe_Sc_RhythmGirl_S","Female_Top_Sc_RhythmGirl_D","Female_Top_Sc_RhythmGirl_N","Female_Top_Sc_RhythmGirl_S","Rhythmgirl_Microphone_D","Rhythmgirl_Microphone_N","Rhythmgirl_Microphone_S","female_Newbody_n","female_Newbody_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_48.pV6iNSyGiNj~2B~2FzaZSzI9PNRtESU~3D":{"sz":1707430,"sv":17,"m":["Female_Bottom_Sc_KpopSinger_Mesh","Female_Bottom_Sc_KpopSinger_N_Mesh","Female_Hair_Sc_KpopSinger_Mesh","Female_Hair_Sc_KpopSinger_N_Mesh","Female_Head_Sc_KpopSinger_Mesh","Female_Head_Sc_KpopSinger_N_Mesh","Female_Shoe_Sc_KpopSinger_Mesh","Female_Shoe_Sc_KpopSinger_N_Mesh","Female_Top_Sc_KpopSinger_Mesh","Female_Top_Sc_KpopSinger_N_Mesh"],"t":["female_Newbody_n","female_Newbody_s","female_body_sc_KpopSinger_d","female_bottom_sc_KpopSinger_d","female_bottom_sc_KpopSinger_n","female_bottom_sc_KpopSinger_s","female_hair_sc_KpopSinger_d","female_hat_sc_KpopSinger_d","female_hat_sc_KpopSinger_n","female_hat_sc_KpopSinger_s","female_head_sc_KpopSinger_d","female_head_sc_KpopSinger_m","female_head_sc_KpopSinger_n","female_head_sc_KpopSinger_s","female_shoe_sc_KpopSinger_d","female_shoe_sc_KpopSinger_n","female_shoe_sc_KpopSinger_s","female_top_sc_KpopSinger_d","female_top_sc_KpopSinger_n","female_top_sc_KpopSinger_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_27.2fWuLuQOyOv5AudpLvMFG3SCj4k~3D":{"sz":1545184,"sv":22,"m":["Male_Bottom_Sc_Parkourguy_Mesh","Male_Bottom_Sc_Parkourguy_N_Mesh","Male_Hair_Sc_Parkourguy_Mesh","Male_Hair_Sc_Parkourguy_N_Mesh","Male_Head_Sc_Parkourguy_Mesh","Male_Head_Sc_Parkourguy_N_Mesh","Male_Shoe_Sc_Parkourguy_Mesh","Male_Shoe_Sc_Parkourguy_N_Mesh","Male_Top_Sc_Parkourguy_Mesh","Male_Top_Sc_Parkourguy_N_Mesh"],"t":["male_bottom_sc_ParkourGuy_n","male_bottom_sc_Parkourguy_d","male_bottom_sc_Parkourguy_s","male_hat_sc_ParkourGuy_n","male_hat_sc_Parkourguy_d","male_hat_sc_parkourguy_s","male_head_sc_ParkourGuy_d","male_head_sc_ParkourGuy_m","male_head_sc_ParkourGuy_n","male_head_sc_ParkourGuy_s","male_shoe_sc_ParkourGuy_n","male_shoe_sc_Parkourguy_d","male_shoe_sc_parkourguy_s","male_top_sc_ParkourGuy_n","male_top_sc_Parkourguy_d","male_top_sc_Parkourguy_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_10.h~2BicS~2B70iC4dE12tS4~2F5L18UP4g~3D":{"sz":1154550,"sv":17,"m":["Male_SC_Cop_feet_Mesh","Male_SC_Cop_feet_N_Mesh","Male_SC_Cop_leg_N_Mesh","Male_SC_Cop_leg_ingame_Mesh","Male_SC_Cop_top_N_Mesh","Male_SC_Cop_top_ingame_Mesh"],"t":["male_head_sc_cop_d","male_head_sc_cop_gillette_d","male_head_sc_cop_n","male_head_sc_cop_s","male_sc_cop_pants_001_D","male_sc_cop_pants_001_N","male_sc_cop_pants_001_S","male_sc_cop_pants_002_D","male_sc_cop_pants_gillette_d","male_sc_cop_shoe_001_D","male_sc_cop_shoe_001_N","male_sc_cop_shoe_001_S","male_sc_cop_shoe_002_D","male_sc_cop_updress_001_D","male_sc_cop_updress_001_N","male_sc_cop_updress_001_S","male_sc_cop_updress_002_D","male_sc_cop_updress_002_S","male_sc_cop_updress_gillette_d","male_sc_cop_updress_gillette_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_53.LDaRI~2BgFfO8gJjAzgbL707kHF3I~3D":{"sz":2591395,"sv":17,"m":["Male_Bottom_Sc_StreamerGuy_Mesh","Male_Bottom_Sc_StreamerGuy_N_Mesh","Male_Hair_Sc_StreamerGuy_Mesh","Male_Hair_Sc_StreamerGuy_N_Mesh","Male_Head_Sc_StreamerGuy_Mesh","Male_Head_Sc_StreamerGuy_N_Mesh","Male_Shoe_Sc_StreamerGuy_Mesh","Male_Shoe_Sc_StreamerGuy_N_Mesh","Male_Top_Sc_StreamerGuy_Mesh","Male_Top_Sc_StreamerGuy_N_Mesh"],"t":["1P_MW_Pan_D","1P_MW_Pan_N","1P_MW_Pan_S","1P_SW_0200_G18_D","1P_SW_0200_G18_N","College_A01_D","College_A01_Glass","male_bottom_sc_StreamerGuy_d","male_bottom_sc_StreamerGuy_n","male_bottom_sc_StreamerGuy_s","male_hair_sc_StreamerGuy_d","male_head_sc_StreamerGuy_d","male_head_sc_StreamerGuy_m","male_head_sc_StreamerGuy_n","male_head_sc_StreamerGuy_s","male_shoe_sc_StreamerGuy_d","male_shoe_sc_StreamerGuy_n","male_shoe_sc_StreamerGuy_s","male_top_sc_StreamerGuy_d","male_top_sc_StreamerGuy_n","male_top_sc_StreamerGuy_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_37.qXkCy9FrjSY4PgdoERJSW48V2O8~3D":{"sz":2339103,"sv":17,"m":["Male_Bottom_Sc_MusicBro_Black_Mesh","Male_Bottom_Sc_MusicBro_Black_N_Mesh","Male_Hair_Sc_MusicBro_Black_Mesh","Male_Hair_Sc_MusicBro_Black_N_Mesh","Male_Head_Sc_MusicBro_Black_Mesh","Male_Head_Sc_MusicBro_Black_N_Mesh","Male_Shoe_Sc_MusicBro_Black_Mesh","Male_Shoe_Sc_MusicBro_Black_N_Mesh","Male_Top_Sc_MusicBro_Black_Mesh","Male_Top_Sc_MusicBro_Black_N_Mesh"],"t":["Cutscene_Vampirebat_Double_Animation_006_A","Male_Body_Sc_MusicBro_Black_D","Male_Body_Sc_MusicBro_Black_N","Male_Body_Sc_MusicBro_Black_S","Male_Bottom_Sc_MusicBro_Black_D","Male_Bottom_Sc_MusicBro_Black_N","Male_Bottom_Sc_MusicBro_Black_S","Male_Hair_Sc_MusicBro_Black_D","Male_Hair_Sc_MusicBro_Black_N","Male_Hair_Sc_MusicBro_Black_S","Male_Hairroot_Sc_MusicBro_Black_D_rgb","Male_Hairroot_Sc_MusicBro_Black_D_sa","Male_Head_Sc_MusicBro_Black_D","Male_Head_Sc_MusicBro_Black_M","Male_Head_Sc_MusicBro_Black_N","Male_Head_Sc_MusicBro_Black_S","Male_Shoe_Sc_MusicBro_Black_D","Male_Shoe_Sc_MusicBro_Black_N","Male_Shoe_Sc_MusicBro_Black_S","Male_Top_Sc_MusicBro_Black_D","Male_Top_Sc_MusicBro_Black_N","Male_Top_Sc_MusicBro_Black_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_66.1GZrX1l5Sm~2FgqXYqB7dDyULWdn4~3D":{"sz":2554373,"sv":22,"m":["Male_Accessory_Sc_Djmale_Awakening_Mesh","Male_Accessory_Sc_Djmale_Awakening_N_Mesh","Male_Bottom_Sc_Djmale_Awakening_Mesh","Male_Bottom_Sc_Djmale_Awakening_N_Mesh","Male_Hair_Sc_Djmale_Awakening_Mesh","Male_Hair_Sc_Djmale_Awakening_N_Mesh","Male_Head_Sc_Djmale_Awakening_Mesh","Male_Head_Sc_Djmale_Awakening_N_Mesh","Male_Shoe_Sc_Djmale_Awakening_Mesh","Male_Shoe_Sc_Djmale_Awakening_N_Mesh","Male_Top_Sc_Djmale_Awakening_Mesh","Male_Top_Sc_Djmale_Awakening_N_Mesh"],"t":["Male_Accessory_Sc_Djmale_Awakening_D","Male_Accessory_Sc_Djmale_Awakening_MC","Male_Accessory_Sc_Djmale_Awakening_N","Male_Accessory_Sc_Djmale_Awakening_S","Male_Bottom_Sc_Djmale_Awakening_D","Male_Bottom_Sc_Djmale_Awakening_N","Male_Bottom_Sc_Djmale_Awakening_S","Male_Hair_Sc_DJmale_Awakening_D","Male_Hairroot_Sc_Andrew_Awakening_D","Male_Hairroot_Sc_Djmale_Awakening_D","Male_Head_Sc_DJmale_Awakening_D","Male_Head_Sc_DJmale_Awakening_N","Male_Head_Sc_DJmale_Awakening_S","Male_Head_Sc_Djmale_Awakening_M","Male_Sc_Djmale_Awakening_VFX_D","Male_Sc_Djmale_Awakening_headphone_D","Male_Sc_Djmale_Awakening_headphone_N","Male_Sc_Djmale_Awakening_headphone_S","Male_Shoe_Sc_Djmale_Awakening_D","Male_Shoe_Sc_Djmale_Awakening_N","Male_Shoe_Sc_Djmale_Awakening_S","Male_Top_Sc_Djmale_Awakening_D","Male_Top_Sc_Djmale_Awakening_MC","Male_Top_Sc_Djmale_Awakening_N","Male_Top_Sc_Djmale_Awakening_S","male_body_N","male_body_S","male_body_cos_desert_d"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_78.biLkeTz04MPCmAo6~2BvYr57PsqCo~3D":{"sz":2780543,"sv":22,"m":["Male_Accessory_Sc_Mysteryman_Mesh","Male_Accessory_Sc_Mysteryman_N_Mesh","Male_Bottom_Sc_Mysteryman_Mesh","Male_Bottom_Sc_Mysteryman_N_Mesh","Male_Shoe_Sc_Mysteryman_Mesh","Male_Shoe_Sc_Mysteryman_N_Mesh","Male_Top_Sc_Mysteryman_Mesh","Male_Top_Sc_Mysteryman_N_Mesh"],"t":["Male_Accessory_Sc_Mysteryman_D","Male_Accessory_Sc_Mysteryman_N","Male_Accessory_Sc_Mysteryman_S","Male_Bottom_Sc_Mysteryman_D","Male_Bottom_Sc_Mysteryman_N","Male_Bottom_Sc_Mysteryman_S","Male_Shoe_Sc_Mysteryman_D","Male_Shoe_Sc_Mysteryman_N","Male_Shoe_Sc_Mysteryman_S","Male_Top_Sc_Mysteryman_D","Male_Top_Sc_Mysteryman_N","Male_Top_Sc_Mysteryman_S","Mysteryman_MouseFood_D"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_67.9ydmePQ4ZDzWY0nWRs2H5kYA85U~3D":{"sz":2546015,"sv":17,"m":["Female_Bottom_Sc_Assassingirl_Mesh","Female_Bottom_Sc_Assassingirl_N_Mesh","Female_Hair_Sc_Assassingirl_Mesh","Female_Hair_Sc_Assassingirl_N_Mesh","Female_Head_Sc_Assassingirl_Mesh","Female_Head_Sc_Assassingirl_N_Mesh","Female_Shoe_Sc_Assassingirl_Mesh","Female_Shoe_Sc_Assassingirl_N_Mesh","Female_Top_Sc_Assassingirl_Mesh","Female_Top_Sc_Assassingirl_N_Mesh"],"t":["1P_SW_0400_USP45_D","1P_SW_0400_USP45_N","CowboyMK2_GoldCoins_D","CowboyMK2_GoldCoins_N","CowboyMK2_GoldCoins_S","Female_Bottom_Sc_Assassingirl_D","Female_Bottom_Sc_Assassingirl_N","Female_Bottom_Sc_Assassingirl_S","Female_Hair_Sc_Assassingirl_D","Female_Hairroot_Sc_Assassingirl_D_rgb","Female_Hairroot_Sc_Assassingirl_D_sa","Female_Head_Sc_Assassingirl_D","Female_Head_Sc_Assassingirl_M","Female_Head_Sc_Assassingirl_N","Female_Head_Sc_Assassingirl_S","Female_Lowerbody_Sc_Assassingirl_D","Female_Shoe_Sc_Assassingirl_D","Female_Shoe_Sc_Assassingirl_N","Female_Shoe_Sc_Assassingirl_S","Female_Top_Sc_Assassingirl_D","Female_Top_Sc_Assassingirl_MC","Female_Top_Sc_Assassingirl_N_SP","Female_Top_Sc_Assassingirl_S","female_lowerbody_N","female_lowerbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_12.RjjfUt7AET~2Bh2O1lm3Rc9DtK7co~3D":{"sz":1732722,"sv":17,"m":["Female_Bottom_Sc_Graffitist_Mesh","Female_Bottom_Sc_Graffitist_N_Mesh","Female_Hair_Sc_Graffitist_Mesh","Female_Hair_Sc_Graffitist_N_Mesh","Female_Head_Sc_Graffitist_Mesh","Female_Head_Sc_Graffitist_N_Mesh","Female_Shoe_Sc_Graffitist_Mesh","Female_Shoe_Sc_Graffitist_N_Mesh","Female_Top_Sc_Graffitist_Mesh","Female_Top_Sc_Graffitist_N_Mesh"],"t":["PaintSprayer_D","female_body_sc_Graffitist_d","female_body_sc_Graffitist_n","female_body_sc_Graffitist_s","female_bottom_sc_Graffitist_d","female_bottom_sc_Graffitist_n","female_bottom_sc_Graffitist_s","female_hair_sc_Graffitist_d","female_head_sc_Graffitist_d","female_head_sc_Graffitist_m","female_head_sc_Graffitist_n","female_head_sc_Graffitist_s","female_shoe_sc_Graffitist_d","female_shoe_sc_Graffitist_n","female_shoe_sc_Graffitist_s","female_top_sc_Graffitist_d","female_top_sc_Graffitist_n","female_top_sc_Graffitist_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_63.xale~2FzcYcixbtOMDOcMNihd4cFw~3D":{"sz":2979105,"sv":22,"m":["Male_Bottom_Sc_Villain_Mesh","Male_Bottom_Sc_Villain_N_Mesh","Male_Hair_Sc_Villain_Mesh","Male_Hair_Sc_Villain_N_Mesh","Male_Head_Sc_Villain_Mesh","Male_Head_Sc_Villain_N_Mesh","Male_Shoe_Sc_Villain_Mesh","Male_Shoe_Sc_Villain_N_Mesh","Male_Top_Sc_Villain_Mesh","Male_Top_Sc_Villain_N_Mesh"],"t":["1P_MW_Baseballbat_01_D","1P_MW_Baseballbat_01_N","1P_MW_Baseballbat_01_S","1P_PW_M1887_Element_Earth","Male_Bottom_Sc_Villain_D","Male_Bottom_Sc_Villain_N","Male_Bottom_Sc_Villain_S","Male_Hair_Sc_Villain_D","Male_Hairroot_Sc_Villain_D","Male_Head_Sc_Villain_D","Male_Head_Sc_Villain_M","Male_Head_Sc_Villain_N","Male_Head_Sc_Villain_S","Male_Shoe_Sc_Villain_D","Male_Shoe_Sc_Villain_N","Male_Shoe_Sc_Villain_S","Male_Top_Sc_Villain_D","Male_Top_Sc_Villain_N","Male_Top_Sc_Villain_S","Male_Upperbody_Sc_Villain_D","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_54.DIw0YkgToy6QuB7XNxa~2B4jFH7aQ~3D":{"sz":2106008,"sv":17,"m":["Female_Bottom_Sc_Kelly_Awakening_Mesh","Female_Bottom_Sc_Kelly_Awakening_N_Mesh","Female_Hair_Sc_Kelly_Awakening_Mesh","Female_Hair_Sc_Kelly_Awakening_N_Mesh","Female_Head_Sc_Kelly_Awakening_Mesh","Female_Head_Sc_Kelly_Awakening_N_Mesh","Female_Shoe_Sc_Kelly_Awakening_Mesh","Female_Shoe_Sc_Kelly_Awakening_N_Mesh","Female_Top_Sc_Kelly_Awakening_Mesh","Female_Top_Sc_Kelly_Awakening_N_Mesh"],"t":["1P_SW_0200_G18_D","1P_SW_0200_G18_N","female_bottom_sc_kelly_Awakening_d","female_bottom_sc_kelly_Awakening_n","female_bottom_sc_kelly_Awakening_s","female_hair_sc_kelly_Awakening_d","female_head_sc_kelly_Awakening_d","female_head_sc_runner_M","female_head_sc_runner_n","female_head_sc_runner_s","female_sc_runner_top_001_n","female_sc_runner_top_001_s","female_shoe_sc_kelly_Awakening_d","female_shoe_sc_kelly_Awakening_n","female_shoe_sc_kelly_Awakening_s","female_top_sc_kelly_Awakening_d"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_03.~2BLgr5bP2Q5m8F4Nu~2FMJGEPbApiQ~3D":{"sz":1174361,"sv":17,"m":["Female_Hair_Sc_Suit_Mesh","Female_Hair_Sc_Suit_N_Mesh","Female_SC_Suit_accessory_Mesh","Female_SC_Suit_accessory_lobby_N_Mesh","Female_SC_Suit_bottom_Mesh","Female_SC_Suit_bottom_N_Mesh","Female_SC_Suit_head_Mesh","Female_SC_Suit_head_lobby_N_Mesh","Female_SC_Suit_shoe_Mesh","Female_SC_Suit_shoe_N_Mesh","Female_SC_Suit_top_Mesh","Female_SC_Suit_top_N_Mesh","Female_Shoe_Sc_Suit_Mesh","Female_Shoe_Sc_Suit_N_Mesh"],"t":["Female_Accessory_SC_Suit_001_D","Female_Accessory_SC_Suit_001_N","Female_Accessory_SC_Suit_001_S","female_SC_Suit_bottom_001_D","female_SC_Suit_bottom_001_N","female_SC_Suit_bottom_001_S","female_SC_Suit_bottom_002_D","female_SC_Suit_bottom_002_S","female_SC_Suit_hair_001_D","female_SC_Suit_head_001_D","female_SC_Suit_head_001_M","female_SC_Suit_head_001_N","female_SC_Suit_head_001_S","female_SC_Suit_shoe_001_D","female_SC_Suit_shoe_001_N","female_SC_Suit_shoe_001_S","female_SC_Suit_shoe_002_D","female_SC_Suit_top_001_D","female_SC_Suit_top_001_N","female_SC_Suit_top_001_S","female_SC_Suit_top_002_D","female_SC_Suit_top_002_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_41.wJR30NoVkb3jzmGwMDq3q4KFIks~3D":{"sz":1433398,"sv":17,"m":["Male_Bottom_Sc_WinterGuy_Mesh","Male_Bottom_Sc_WinterGuy_N_Mesh","Male_Hair_Sc_WinterGuy_Mesh","Male_Hair_Sc_WinterGuy_N_Mesh","Male_Head_Sc_WinterGuy_Mesh","Male_Head_Sc_WinterGuy_N_Mesh","Male_Shoe_Sc_WinterGuy_Mesh","Male_Shoe_Sc_WinterGuy_N_Mesh","Male_Top_Sc_WinterGuy_Mesh","Male_Top_Sc_WinterGuy_N_Mesh"],"t":["Football_01C","Male_Bottom_Sc_WinterGuy_D","Male_Bottom_Sc_WinterGuy_N","Male_Bottom_Sc_WinterGuy_S","Male_Hair_Sc_WinterGuy_D","Male_Head_Sc_WinterGuy_D","Male_Head_Sc_WinterGuy_M","Male_Head_Sc_WinterGuy_N","Male_Head_Sc_WinterGuy_S","Male_Shoe_Sc_WinterGuy_D","Male_Shoe_Sc_WinterGuy_N","Male_Shoe_Sc_WinterGuy_S","Male_Top_Sc_WinterGuy_D","Male_Top_Sc_WinterGuy_N","Male_Top_Sc_WinterGuy_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_35.PXEBcL7v~2BrtXvPMfnH~2Fhn1J8IPw~3D":{"sz":2451722,"sv":17,"m":["Male_Accessory_Sc_Falconer_Mesh","Male_Accessory_Sc_Falconer_N_Mesh","Male_Bottom_Sc_Falconer_Mesh","Male_Bottom_Sc_Falconer_N_Mesh","Male_Hair_Sc_Falconer_Mesh","Male_Hair_Sc_Falconer_N_Mesh","Male_Head_Sc_Falconer_Mesh","Male_Head_Sc_Falconer_N_Mesh","Male_Shoe_Sc_Falconer_Mesh","Male_Shoe_Sc_Falconer_N_Mesh","Male_Top_Sc_Falconer_Mesh","Male_Top_Sc_Falconer_N_Mesh"],"t":["Male_Accessory_Sc_Falconer_D","Male_Accessory_Sc_Falconer_N","Male_Accessory_Sc_Falconer_S","Male_Body_Sc_Falconer_D","Male_Bottom_Sc_Falconer_D","Male_Bottom_Sc_Falconer_N","Male_Bottom_Sc_Falconer_S","Male_Hair_Sc_Falconer_D","Male_Hairroot_Sc_Falconer_D_rgb","Male_Hairroot_Sc_Falconer_D_sa","Male_Head_Sc_Falconer_D","Male_Head_Sc_Falconer_M","Male_Head_Sc_Falconer_N","Male_Head_Sc_Falconer_S","Male_Shoe_Sc_Falconer_D","Male_Shoe_Sc_Falconer_N","Male_Shoe_Sc_Falconer_S","Male_Top_Sc_Falconer_D","Male_Top_Sc_Falconer_N","Male_Top_Sc_Falconer_S","male_body_N","male_body_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_16.9bog~2FBr7RK5zdBpynw10zCdPQ0s~3D":{"sz":3923011,"sv":17,"m":["Female_Bottom_Sc_Moco_Awakening_Mesh","Female_Bottom_Sc_Moco_Awakening_N_Mesh","Female_Hair_Sc_Moco_Awakening_Mesh","Female_Hair_Sc_Moco_Awakening_N_Mesh","Female_Head_Sc_Moco_Awakening_Mesh","Female_Head_Sc_Moco_Awakening_N_Mesh","Female_Shoe_Sc_Moco_Awakening_Mesh","Female_Shoe_Sc_Moco_Awakening_N_Mesh","Female_Top_Sc_Moco_Awakening_Mesh","Female_Top_Sc_Moco_Awakening_N_Mesh"],"t":["Female_Body_Sc_Moco_Awakening_D","Female_Bottom_Sc_Moco_Awakening_D","Female_Bottom_Sc_Moco_Awakening_N","Female_Bottom_Sc_Moco_Awakening_S","Female_Hair_Sc_Moco_Awakening_D","Female_Hair_Sc_Moco_Awakening_N","Female_Hair_Sc_Moco_Awakening_S","Female_Hairroot_Sc_Moco_Awakening_D_rgb","Female_Hairroot_Sc_Moco_Awakening_D_sa","Female_Head_Sc_Moco_Awakening_D","Female_Head_Sc_Moco_Awakening_M","Female_Head_Sc_Moco_Awakening_N","Female_Head_Sc_Moco_Awakening_S","Female_Shoe_Sc_Moco_Awakening_D","Female_Shoe_Sc_Moco_Awakening_N","Female_Shoe_Sc_Moco_Awakening_S","Female_Top_Sc_Moco_Awakening_D","Female_Top_Sc_Moco_Awakening_N","Female_Top_Sc_Moco_Awakening_S","female_Newbody_n","female_Newbody_s","minimap_AlphaIsland","minimap_Azores_TH","minimap_Sonoran"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_31.AvRYZ5oimluUm~2BdMFRp~2B7aYnU84~3D":{"sz":2257395,"sv":17,"m":["Male_Bottom_Sc_Professor_Mesh","Male_Bottom_Sc_Professor_N_Mesh","Male_Hair_Sc_Professor_Mesh","Male_Hair_Sc_Professor_N_Mesh","Male_Head_SC_Professor_Mesh","Male_Shoe_Sc_Professor_Mesh","Male_Shoe_Sc_Professor_N_Mesh","Male_Top_Sc_Professor_Mesh","Male_Top_Sc_Professor_N_Mesh"],"t":["Gangsterrap_A01_D","Gangsterrap_A01_N","Gangsterrap_A01_S","Male_Body_Cos_Professor_D","Male_Bottom_Sc_Professor_D","Male_Bottom_Sc_Professor_N","Male_Bottom_Sc_Professor_S","Male_Hair_Sc_Professor_D","Male_Hairroot_Sc_Professor_D_rgb","Male_Hairroot_Sc_Professor_D_sa","Male_Head_Sc_Professor_D","Male_Head_Sc_Professor_M","Male_Head_Sc_Professor_N","Male_Head_Sc_Professor_S","Male_Shoe_Sc_Professor_D","Male_Shoe_Sc_Professor_N","Male_Shoe_Sc_Professor_S","Male_Top_Sc_Professor_D","Male_Top_Sc_Professor_N","Male_Top_Sc_Professor_S","male_body_N","male_body_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_18.2fRAka2mz9zWqWEppkW8aB6E040~3D":{"sz":1379871,"sv":17,"m":["Male_SC_Seaman_clothes_N_Mesh","Male_SC_Seaman_clothes_ingame_Mesh","Male_SC_Seaman_feet_N_Mesh","Male_SC_Seaman_feet_ingame_Mesh","Male_SC_Seaman_hair_Ingame_Mesh","Male_SC_Seaman_hair_lobby_N_Mesh","Male_SC_Seaman_head_ingame_Mesh","Male_SC_Seaman_head_lobby_N_Mesh","Male_SC_Seaman_leg_N_Mesh","Male_SC_Seaman_leg_ingame_Mesh"],"t":["Male_Accessory_Sc_Seaman_D","Male_Hairroot_Sc_Seaman_D_rgb","Male_Hairroot_Sc_Seaman_D_sa","male_head_sc_seaman_d","male_head_sc_seaman_m","male_head_sc_seaman_n","male_head_sc_seaman_s","male_sc_seaman_bottom_001_d","male_sc_seaman_bottom_001_n","male_sc_seaman_bottom_001_s","male_sc_seaman_hat_001_d","male_sc_seaman_hat_001_n","male_sc_seaman_hat_001_s","male_sc_seaman_shoes_001_d","male_sc_seaman_shoes_001_n","male_sc_seaman_shoes_001_s","male_sc_seaman_top_001_d","male_sc_seaman_top_001_n","male_sc_seaman_top_001_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_62.o~2FELJ0~2BswGVk~2F~2BDPzjlpxie6x~2FA~3D":{"sz":2281922,"sv":17,"m":["Male_Accessory_Sc_Designer_Mesh","Male_Accessory_Sc_Designer_N_Mesh","Male_Bottom_Sc_Designer_Mesh","Male_Bottom_Sc_Designer_N_Mesh","Male_Hair_Sc_Designer_Mesh","Male_Hair_Sc_Designer_N_Mesh","Male_Head_Sc_Designer_Mesh","Male_Head_Sc_Designer_N_Mesh","Male_Shoe_Sc_Designer_Mesh","Male_Shoe_Sc_Designer_N_Mesh","Male_Top_Sc_Designer_Mesh","Male_Top_Sc_Designer_N_Mesh"],"t":["Male_Accessory_Sc_Designer_D","Male_Accessory_Sc_Designer_N","Male_Accessory_Sc_Designer_S","Male_Bottom_Sc_Designer_D","Male_Bottom_Sc_Designer_N","Male_Bottom_Sc_Designer_S","Male_Hair_Cos_Roseperfume_White_D","Male_Hairroot_Sc_Designer_rgb","Male_Hairroot_Sc_Designer_sa","Male_Hat_Sc_Designer_D","Male_Hat_Sc_Designer_N","Male_Hat_Sc_Designer_S","Male_Head_Sc_Designer_D","Male_Head_Sc_Designer_M","Male_Head_Sc_Designer_N","Male_Head_Sc_Designer_S","Male_Shoe_Sc_Designer_D","Male_Shoe_Sc_Designer_N","Male_Shoe_Sc_Designer_S","Male_Top_Sc_Designer_D","Male_Top_Sc_Designer_N","Male_Top_Sc_Designer_S","male_Bottom_Cos_Angelik_D"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_73.7ltimfapIACVY5ixWEvLukGlQKE~3D":{"sz":2351093,"sv":22,"m":["Female_Bottom_Sc_MischiefGirl_Mesh","Female_Bottom_Sc_MischiefGirl_N_Mesh","Female_Hair_Sc_MischiefGirl_Mesh","Female_Hair_Sc_MischiefGirl_N_Mesh","Female_Head_Sc_MischiefGirl_Mesh","Female_Head_Sc_MischiefGirl_N_Mesh","Female_Shoe_Sc_MischiefGirl_Mesh","Female_Shoe_Sc_MischiefGirl_N_Mesh","Female_Top_Sc_MischiefGirl_Mesh","Female_Top_Sc_MischiefGirl_N_Mesh"],"t":["Female_Bottom_Sc_MischiefGirl_D","Female_Bottom_Sc_MischiefGirl_N","Female_Bottom_Sc_MischiefGirl_S","Female_Hair_Sc_MischiefGirl_D","Female_Hairroot_Sc_MischiefGirl_D","Female_Head_Sc_MischiefGirl_D","Female_Head_Sc_MischiefGirl_M","Female_Head_Sc_MischiefGirl_N","Female_Head_Sc_MischiefGirl_S","Female_Shoe_Sc_MischiefGirl_D","Female_Shoe_Sc_MischiefGirl_N","Female_Shoe_Sc_MischiefGirl_S","Female_Top_Sc_MischiefGirl_D","Female_Top_Sc_MischiefGirl_N","Female_Top_Sc_MischiefGirl_S","MischiefGirl_Box_D","female_upperbody_D","female_upperbody_N","female_upperbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_77.9VbgDxioKZd7UEtanP5PSZFoKF4~3D":{"sz":2364425,"sv":17,"m":["Male_Bottom_Sc_Dreamlandboy_Mesh","Male_Bottom_Sc_Dreamlandboy_N_Mesh","Male_Hair_Sc_Dreamlandboy_Mesh","Male_Hair_Sc_Dreamlandboy_N_Mesh","Male_Head_Sc_Dreamlandboy_Mesh","Male_Head_Sc_Dreamlandboy_N_Mesh","Male_Shoe_Sc_Dreamlandboy_Mesh","Male_Shoe_Sc_Dreamlandboy_N_Mesh","Male_Top_Sc_Dreamlandboy_Mesh","Male_Top_Sc_Dreamlandboy_N_Mesh"],"t":["Male_Bottom_Sc_Dreamlandboy_D","Male_Bottom_Sc_Dreamlandboy_N","Male_Bottom_Sc_Dreamlandboy_S","Male_Hair_Sc_Dreamlandboy_D_A","Male_Head_Sc_Delivery_M","Male_Head_Sc_Dreamlandboy_D","Male_Head_Sc_Dreamlandboy_N","Male_Head_Sc_Dreamlandboy_S","Male_Sc_Dreamlandboy_VFX_D","Male_Sc_Dreamlandboy_VFX_M","Male_Sc_Dreamlandboy_VFX_N","Male_Sc_Dreamlandboy_VFX_S","Male_Shoe_Sc_Dreamlandboy_D","Male_Shoe_Sc_Dreamlandboy_N","Male_Shoe_Sc_Dreamlandboy_S","Male_Top_Sc_Dreamlandboy_D","Male_Top_Sc_Dreamlandboy_MC","Male_Top_Sc_Dreamlandboy_N","Male_Top_Sc_Dreamlandboy_S","Male_Upperbody_Sc_Dreamlandboy_D","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_76.ARzo39xyD5EzYOlDc5wYwhsRs14~3D":{"sz":2637595,"sv":17,"m":["Female_Bottom_Sc_ShadowGirl_Mesh","Female_Bottom_Sc_ShadowGirl_N_Mesh","Female_Hair_Sc_ShadowGirl_Mesh","Female_Hair_Sc_ShadowGirl_N_Mesh","Female_Head_Sc_ShadowGirl_Mesh","Female_Head_Sc_ShadowGirl_N_Mesh","Female_Shoe_Sc_ShadowGirl_Mesh","Female_Shoe_Sc_ShadowGirl_N_Mesh","Female_Top_Sc_ShadowGirl_Mesh","Female_Top_Sc_ShadowGirl_N_Mesh"],"t":["1P_MW_Katana_D","1P_MW_Katana_N","1P_MW_Katana_S","Female_Bottom_Sc_ShadowGirl_D","Female_Bottom_Sc_ShadowGirl_N","Female_Bottom_Sc_ShadowGirl_S","Female_Hair_SC_ShadowGirl_D","Female_Hairroot_Sc_Tomboy_D_rgb","Female_Hairroot_Sc_Tomboy_D_sa","Female_Hat_SC_ShadowGirl_D","Female_Hat_SC_ShadowGirl_N","Female_Hat_SC_ShadowGirl_S","Female_Head_SC_ShadowGirl_D","Female_Head_SC_ShadowGirl_N","Female_Head_SC_ShadowGirl_S","Female_Head_Sc_PartyGirl_M","Female_Headadditive_Sc_ShadowGirl_D_A_rgb","Female_Headadditive_Sc_ShadowGirl_D_A_sa","Female_Shoe_Sc_ShadowGirl_D","Female_Shoe_Sc_ShadowGirl_N","Female_Shoe_Sc_ShadowGirl_S","Female_Top_Sc_ShadowGirl_D","Female_Top_Sc_ShadowGirl_N","Female_Top_Sc_ShadowGirl_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_60.WFVCEBrl20A9axyZG6v5MdrtizA~3D":{"sz":2426131,"sv":17,"m":["Female_Bottom_Sc_GangGirl_Mesh","Female_Bottom_Sc_GangGirl_N_Mesh","Female_Hair_Sc_GangGirl_Mesh","Female_Hair_Sc_GangGirl_N_Mesh","Female_Head_Sc_GangGirl_Mesh","Female_Head_Sc_GangGirl_N_Mesh","Female_Shoe_Sc_GangGirl_Mesh","Female_Shoe_Sc_GangGirl_N_Mesh","Female_Top_Sc_GangGirl_Mesh","Female_Top_Sc_GangGirl_N_Mesh"],"t":["1P_SW_0200_G18_D","1P_SW_0200_G18_N","1P_SW_0200_G18_S","Female_Bottom_Sc_GangGirl_D","Female_Bottom_Sc_GangGirl_N","Female_Bottom_Sc_GangGirl_S","Female_Hair_Sc_GangGirl_D","Female_Hairroot_Sc_GangGirl_D_rgb","Female_Hairroot_Sc_GangGirl_D_sa","Female_Head_Sc_GangGirl_D","Female_Head_Sc_GangGirl_M","Female_Head_Sc_GangGirl_N","Female_Head_Sc_GangGirl_S","Female_Shoe_Sc_GangGirl_D","Female_Shoe_Sc_GangGirl_N","Female_Shoe_Sc_GangGirl_S","Female_Top_Sc_GangGirl_D","Female_Top_Sc_GangGirl_N","Female_Top_Sc_GangGirl_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_24.xY~2BSrB5MZCcd89K0eJFDO39I8oc~3D":{"sz":2434557,"sv":17,"m":["Male_Bottom_Sc_Playboy_Mesh","Male_Bottom_Sc_Playboy_N_Mesh","Male_Hair_Sc_Playboy_Mesh","Male_Hair_Sc_Playboy_N_Mesh","Male_Head_Sc_Playboy_Mesh","Male_Head_Sc_Playboy_N_Mesh","Male_Shoe_Sc_Playboy_Mesh","Male_Shoe_Sc_Playboy_N_Mesh","Male_Top_Sc_Playboy_Mesh","Male_Top_Sc_Playboy_N_Mesh"],"t":["1P_SW_0200_G18_D","1P_SW_0200_G18_N","CowboyMK2_GoldCoins_D","CowboyMK2_GoldCoins_N","CowboyMK2_GoldCoins_S","Male_Accessory_Sc_Playboy_D","Male_Hairroot_Sc_Playboy_D_rgb","Male_Hairroot_Sc_Playboy_D_sa","Playboy_Handkerchief","male_body_N","male_body_S","male_body_sc_Playboy_d","male_bottom_sc_Playboy_d","male_bottom_sc_Playboy_n","male_bottom_sc_Playboy_s","male_cos_no1_updress_001_s","male_cos_no1_updress_002_n","male_hair_sc_Playboy_D","male_head_sc_Playboy_d","male_head_sc_Playboy_m","male_head_sc_Playboy_n","male_head_sc_Playboy_s","male_jacket_Playboy_D","male_shoe_sc_Playboy_d","male_shoe_sc_Playboy_n","male_shoe_sc_Playboy_s","male_top_sc_Playboy_n","male_top_sc_playboy_d","male_top_sc_playboy_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_36.w7unY~2BDCtbd5nKbgZY55XMV600E~3D":{"sz":1507682,"sv":17,"m":["Male_Bottom_Sc_StreetBeat_Mesh","Male_Bottom_Sc_StreetBeat_N_Mesh","Male_Hair_Sc_StreetBeat_Mesh","Male_Hair_Sc_StreetBeat_N_Mesh","Male_Head_Sc_StreetBeat_Mesh","Male_Head_Sc_StreetBeat_N_Mesh","Male_Shoe_Sc_StreetBeat_Mesh","Male_Shoe_Sc_StreetBeat_N_Mesh","Male_Top_Sc_StreetBeat_Mesh","Male_Top_Sc_StreetBeat_N_Mesh"],"t":["Male_Bottom_Sc_StreetBeat_D","Male_Bottom_Sc_StreetBeat_N","Male_Bottom_Sc_StreetBeat_S","Male_Hair_Sc_StreetBeat_D","Male_Hair_Sc_StreetBeat_N","Male_Hair_Sc_StreetBeat_S","Male_Hairroot_Sc_StreetBeat_D_rgb","Male_Hairroot_Sc_StreetBeat_D_sa","Male_Hat_Sc_StreetBeat_D","Male_Hat_Sc_StreetBeat_N","Male_Hat_Sc_StreetBeat_S","Male_Head_Sc_StreetBeat_D","Male_Head_Sc_StreetBeat_M","Male_Head_Sc_StreetBeat_N","Male_Head_Sc_StreetBeat_S","Male_Shoe_Sc_StreetBeat_D","Male_Shoe_Sc_StreetBeat_N","Male_Shoe_Sc_StreetBeat_S","Male_Top_Sc_StreetBeat_D","Male_Top_Sc_StreetBeat_N","Male_Top_Sc_StreetBeat_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_33.N09ktmT~2FDl9evYFuI5rOWzvGuGw~3D":{"sz":3376786,"sv":17,"m":["Male_Accessory_Sc_Superstar_Mesh","Male_Accessory_Sc_Superstar_N_Mesh","Male_Bottom_Sc_Superstar_Mesh","Male_Bottom_Sc_Superstar_N_Mesh","Male_Hair_Sc_Superstar_Mesh","Male_Hair_Sc_Superstar_N_Mesh","Male_Head_Sc_Superstar_Mesh","Male_Head_Sc_Superstar_N_Mesh","Male_Shoe_Sc_Superstar_Mesh","Male_Shoe_Sc_Superstar_N_Mesh","Male_Top_Sc_Superstar_Mesh","Male_Top_Sc_Superstar_N_Mesh"],"t":["Male_Accessory_Sc_Superstar_C","Male_Accessory_Sc_Superstar_D","Male_Accessory_Sc_Superstar_M","Male_Accessory_Sc_Superstar_N","Male_Accessory_Sc_Superstar_S","Male_Bottom_Sc_Superstar_C","Male_Bottom_Sc_Superstar_D","Male_Bottom_Sc_Superstar_M","Male_Bottom_Sc_Superstar_N","Male_Bottom_Sc_Superstar_S","Male_Hair_Sc_Superstar_D","Male_Hairroot_Sc_Superstar_D_rgb","Male_Hairroot_Sc_Superstar_D_sa","Male_Head_Sc_Superstar_D","Male_Head_Sc_Superstar_M","Male_Head_Sc_Superstar_N","Male_Head_Sc_Superstar_S","Male_Shoe_Sc_Superstar_C","Male_Shoe_Sc_Superstar_D","Male_Shoe_Sc_Superstar_M","Male_Shoe_Sc_Superstar_N","Male_Shoe_Sc_Superstar_S","Male_Top_Sc_Superstar_C","Male_Top_Sc_Superstar_D","Male_Top_Sc_Superstar_M","Male_Top_Sc_Superstar_N","Male_Top_Sc_Superstar_S","Superstar_D"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_21.BpLCOSpci1iJjhTpDaMCsDd8~2Bnc~3D":{"sz":1771787,"sv":22,"m":["Male_Bottom_SC_MonkeyGod_Mesh","Male_Bottom_SC_MonkeyGod_N_Mesh","Male_Head_SC_MonkeyGod_Mesh","Male_Head_SC_MonkeyGod_N_Mesh","Male_Shoe_SC_MonkeyGod_Mesh","Male_Shoe_SC_MonkeyGod_N_Mesh","Male_Top_SC_MonkeyGod_Mesh","Male_Top_SC_MonkeyGod_N_Mesh","Male_accessory_cos_MonkeyGod_Mesh","Male_accessory_cos_MonkeyGod_N_Mesh"],"t":["Male_Hairroot_Sc_MonkeyGod_D","Male_SC_Monkeygod_head_d","MonkeyGod_Weapon_D","MonkeyGod_Weapon_N","MonkeyGod_Weapon_S","male_Jacket_MonkeyGod_d","male_bottom_sc_MonkeyGod_d","male_bottom_sc_MonkeyGod_n","male_bottom_sc_MonkeyGod_s","male_cos_no1_head_001_M","male_cos_no1_head_001_N","male_cos_no1_head_001_S","male_cos_no1_updress_001_s","male_cos_no1_updress_002_n","male_hair_sc_MonkeyGod_d","male_head_sc_MonkeyGod_d","male_head_sc_MonkeyGod_n","male_head_sc_MonkeyGod_s","male_shoe_sc_MonkeyGod_d","male_shoe_sc_MonkeyGod_n","male_shoe_sc_MonkeyGod_s","male_top_sc_MonkeyGod_d","male_top_sc_MonkeyGod_n","male_top_sc_MonkeyGod_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_44.2M3x8C4KyWsL~2B0GgmKvci1UqsQg~3D":{"sz":1947980,"sv":17,"m":["Male_Bottom_Sc_Andrew_Awakening_Mesh","Male_Bottom_Sc_Andrew_Awakening_N_Mesh","Male_Hair_Sc_Andrew_Awakening_Mesh","Male_Hair_Sc_Andrew_Awakening_N_Mesh","Male_Head_Sc_Andrew_Awakening_Mesh","Male_Head_Sc_Andrew_Awakening_N_Mesh","Male_Shoe_Sc_Andrew_Awakening_Mesh","Male_Shoe_Sc_Andrew_Awakening_N_Mesh","Male_Top_Sc_Andrew_Awakening_Mesh","Male_Top_Sc_Andrew_Awakening_N_Mesh"],"t":["Male_Accessory_Sc_Andrew_Awakening_D","Male_Body_Sc_Andrew_Awakening_D","Male_Bottom_Sc_Andrew_Awakening_D","Male_Bottom_Sc_Andrew_Awakening_N","Male_Bottom_Sc_Andrew_Awakening_S","Male_Hair_Sc_Andrew_Awakening_D","Male_Head_Sc_Andrew_Awakening_D","Male_Head_Sc_Andrew_Awakening_M","Male_Shoe_Sc_Andrew_Awakening_D","Male_Shoe_Sc_Andrew_Awakening_N","Male_Shoe_Sc_Andrew_Awakening_S","Male_Top_Sc_Andrew_Awakening_D","Male_Top_Sc_Andrew_Awakening_N","Male_Top_Sc_Andrew_Awakening_S","male_body_N","male_body_S","male_head_sc_cop_n","male_head_sc_cop_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_25.CgwYFmyUWabBBq4qR5pjOELfxSI~3D":{"sz":1410259,"sv":17,"m":["Male_Accessory_Cos_Djmale_Mesh","Male_Accessory_Cos_Djmale_N_Mesh","Male_Bottom_Cos_Djmale_Mesh","Male_Bottom_Cos_Djmale_N_Mesh","Male_Shoe_Cos_Djmale_Mesh","Male_Shoe_Cos_Djmale_N_Mesh","Male_Top_Cos_Djmale_Mesh","Male_Top_Cos_Djmale_N_Mesh"],"t":["male_accessory_cos_Djmale_d","male_accessory_cos_Djmale_n","male_accessory_cos_Djmale_s","male_bottom_cos_Djmale_d","male_bottom_cos_Djmale_n","male_bottom_cos_Djmale_s","male_shoe_cos_Djmale_d","male_shoe_cos_Djmale_n","male_shoe_cos_Djmale_s","male_top_cos_Djmale_d","male_top_cos_Djmale_n","male_top_cos_Djmale_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_34.GthX9ZM3~2Bwnulsee0orwQICix~2Fs~3D":{"sz":1966942,"sv":22,"m":["Male_Bottom_Sc_Delivery_Mesh","Male_Bottom_Sc_Delivery_N_Mesh","Male_Hair_Sc_Delivery_Mesh","Male_Hair_Sc_Delivery_N_Mesh","Male_Head_Sc_Delivery_Mesh","Male_Head_Sc_Delivery_N_Mesh","Male_Shoe_Sc_Delivery_Mesh","Male_Shoe_Sc_Delivery_N_Mesh","Male_Top_Sc_Delivery_Mesh","Male_Top_Sc_Delivery_N_Mesh"],"t":["Delivery_D","Male_Body_Sc_Delivery_D","Male_Body_Sc_Delivery_N","Male_Body_Sc_Delivery_S","Male_Bottom_Sc_Delivery_D","Male_Bottom_Sc_Delivery_N","Male_Bottom_Sc_Delivery_S","Male_Hair_Sc_Delivery_D","Male_Hairroot_Sc_Delivery_D","Male_Head_Sc_Delivery_D","Male_Head_Sc_Delivery_M","Male_Head_Sc_Delivery_N","Male_Head_Sc_Delivery_S","Male_Shoe_Sc_Delivery_D","Male_Shoe_Sc_Delivery_N","Male_Shoe_Sc_Delivery_S","Male_Top_Sc_Delivery_D","Male_Top_Sc_Delivery_N","Male_Top_Sc_Delivery_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_26.EyQ~2FRlJpBURzIlkvofjg97enzHw~3D":{"sz":1972228,"sv":22,"m":["Male_Accessory_Sc_Demolitionist_Mesh","Male_Accessory_Sc_Demolitionist_N_Mesh","Male_Bottom_Sc_Demolitionist_Mesh","Male_Bottom_Sc_Demolitionist_N_Mesh","Male_Hair_Sc_Demolitionist_Mesh","Male_Hair_Sc_Demolitionist_N_Mesh","Male_Head_Sc_Demolitionist_Mesh","Male_Head_Sc_Demolitionist_N_Mesh","Male_Shoe_Sc_Demolitionist_Mesh","Male_Shoe_Sc_Demolitionist_N_Mesh","Male_Top_Sc_Demolitionist_Mesh","Male_Top_Sc_Demolitionist_N_Mesh"],"t":["Bomb_01_D","Bomb_01_N","Bomb_01_S","Event_UAV_D","Event_UAV_N","Event_UAV_S","airdrop_christmas_D","male_accessory_sc_Demolitionist_d","male_accessory_sc_Demolitionist_n","male_accessory_sc_Demolitionist_s","male_body_N","male_body_S","male_body_sc_Demolitionist_d","male_bottom_sc_Demolitionist_d","male_bottom_sc_Demolitionist_n","male_bottom_sc_Demolitionist_s","male_hair_sc_Demolitionist_d","male_head_sc_Demolitionist_d","male_head_sc_Demolitionist_m","male_head_sc_Demolitionist_n","male_head_sc_Demolitionist_s","male_shoe_sc_Demolitionist_d","male_shoe_sc_Demolitionist_n","male_shoe_sc_Demolitionist_s","male_top_sc_Demolitionist_d","male_top_sc_Demolitionist_n","male_top_sc_Demolitionist_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_01.x3LcNBgmIRrQ9SACZWEcYbACVSY~3D":{"sz":1644536,"sv":22,"m":["Female_SC_Nurse_feet_ingame_Mesh","Female_SC_Nurse_feet_lobby_N_Mesh","Female_SC_Nurse_hair_ingame_Mesh","Female_SC_Nurse_hair_lobby_N_Mesh","Female_SC_Nurse_head_ingame_Mesh","Female_SC_Nurse_head_lobby_N_Mesh","Female_SC_Nurse_leg_ingame_Mesh","Female_SC_Nurse_leg_lobby_N_Mesh","Female_SC_Nurse_top_ingame_Mesh","Female_SC_Nurse_top_lobby_N_Mesh"],"t":["Female_Bottom_Sc_Nurse_02_D_nastc","Female_Bottom_Sc_Nurse_D__nastc","female_sc_Nurse_Hair_d","female_sc_Nurse_bottom_001_n","female_sc_Nurse_bottom_001_s","female_sc_Nurse_hat_001_d","female_sc_Nurse_hat_001_n","female_sc_Nurse_hat_001_s","female_sc_Nurse_head_001_M","female_sc_Nurse_head_001_d","female_sc_Nurse_head_001_n","female_sc_Nurse_head_001_s","female_sc_Nurse_shoes_001_d","female_sc_Nurse_shoes_001_n","female_sc_Nurse_shoes_001_s","female_sc_Nurse_shoes_002_d","female_sc_Nurse_top_001_d","female_sc_Nurse_top_001_n","female_sc_Nurse_top_001_s","female_sc_Nurse_top_002_d"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_20.iGd8JYaRfk5r4E5o9dI4ECD2QTc~3D":{"sz":2514415,"sv":17,"m":["Male_Bottom_Sc_Mafiaman_Mesh","Male_Bottom_Sc_Mafiaman_N_Mesh","Male_Shoe_Sc_Mafiaman_Mesh","Male_Shoe_Sc_Mafiaman_N_Mesh","Male_Top_Sc_Mafiaman_Mesh","Male_Top_Sc_Mafiaman_N_Mesh"],"t":["1P_PW_AK47_D","1P_PW_AK47_N","1P_PW_AK47_S","Cyberwasp_Bullet_D","Rhythmgirl_Microphone_D","Rhythmgirl_Microphone_N","Rhythmgirl_Microphone_S","male_body_N","male_body_S","male_body_sc_Mafiaman_d","male_bottom_sc_Mafiaman_d","male_bottom_sc_Mafiaman_n","male_bottom_sc_Mafiaman_s","male_cos_no1_updress_001_s","male_cos_no1_updress_002_n","male_jacket_GangLeader_d","male_shoe_sc_Mafiaman_d","male_shoe_sc_Mafiaman_n","male_shoe_sc_Mafiaman_s","male_top_sc_Mafiaman_d","male_top_sc_Mafiaman_n","male_top_sc_Mafiaman_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_72.PsWet~2FkufTejTKeGWCBOJs0xrMg~3D":{"sz":3713214,"sv":22,"m":["Female_Bottom_Sc_Electricgirl_Mesh","Female_Bottom_Sc_Electricgirl_N_Mesh","Female_Hair_Sc_Electricgirl_Mesh","Female_Hair_Sc_Electricgirl_N_Mesh","Female_Head_Sc_Electricgirl_Mesh","Female_Head_Sc_Electricgirl_N_Mesh","Female_Shoe_Sc_Electricgirl_Mesh","Female_Shoe_Sc_Electricgirl_N_Mesh","Female_Top_Sc_Electricgirl_Mesh","Female_Top_Sc_Electricgirl_N_Mesh"],"t":["1P_PW_0104_M4A1_D","1P_PW_0104_M4A1_N","1P_PW_0104_M4A1_S","1P_PW_Kar98k_D","1P_PW_Kar98k_N","Emote_41CSmaster_Logo_D","Female_Body_Sc_Electricgirl_D","Female_Bottom_Sc_Electricgirl_D","Female_Bottom_Sc_Electricgirl_N","Female_Bottom_Sc_Electricgirl_S","Female_Hair_Sc_ Electricgirl_D","Female_Hairroot_Sc_ Electricgirl_D","Female_Head_Sc_ Electricgirl_D","Female_Head_Sc_ Electricgirl_M","Female_Head_Sc_ Electricgirl_N","Female_Head_Sc_ Electricgirl_S","Female_Shoe_Sc_Electricgirl_D","Female_Shoe_Sc_Electricgirl_N","Female_Shoe_Sc_Electricgirl_S","Female_Top_Sc_Electricgirl_D","Female_Top_Sc_Electricgirl_N","Female_Top_Sc_Electricgirl_S","female_Newbody_n","female_Newbody_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_23.6g~2FD8uEHL7ocB0RyjVJbpIPDvzQ~3D":{"sz":3127654,"sv":22,"m":["Male_Bottom_SC_Hitman_Mesh","Male_Bottom_SC_Hitman_N_Mesh","Male_Head_SC_Hitman_Mesh","Male_Head_SC_Hitman_N_Mesh","Male_Shoe_SC_Hitman_Mesh","Male_Shoe_SC_Hitman_N_Mesh","Male_Top_SC_Hitman_Mesh","Male_Top_SC_Hitman_N_Mesh"],"t":["1P_SW_0200_G18_D","1P_SW_0200_G18_N","Desert_Eagle_Clip_D","Male_Hairroot_Sc_Hitman_D","male_Jacket_Hitman_D","male_bottom_SC_Hitman_d","male_bottom_SC_Hitman_n","male_bottom_SC_Hitman_s","male_cos_no1_updress_001_s","male_cos_no1_updress_002_n","male_head_SC_Hitman_d","male_head_SC_Hitman_m","male_head_SC_Hitman_n","male_head_SC_Hitman_s","male_shoe_SC_Hitman_d","male_shoe_SC_Hitman_n","male_shoe_SC_Hitman_s","male_top_SC_Hitman_d","male_top_SC_Hitman_n","male_top_SC_Hitman_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_08.5ZkaMkyDcf3jSBBLNw95ar~2FdXXc~3D":{"sz":1467674,"sv":17,"m":["Female_Bottom_Sc_Agent_Mesh","Female_Bottom_Sc_Agent_N_Mesh","Female_Hair_Sc_Agent_Mesh","Female_Hair_Sc_Agent_N_Mesh","Female_Head_Sc_Agent_Mesh","Female_Head_Sc_Agent_N_Mesh","Female_Shoe_Sc_Agent_Mesh","Female_Shoe_Sc_Agent_N_Mesh","Female_Top_Sc_Agent_Mesh","Female_Top_Sc_Agent_N_Mesh"],"t":["3P_PW_CAMO_AWM_D","Female_jacket_001_n","Female_jacket_001_s","female_bottom_sc_Agent_d","female_bottom_sc_Agent_n","female_bottom_sc_Agent_s","female_cos_Jacket_Agent_D","female_hair_sc_Agent_d","female_hat_sc_Agent_d","female_hat_sc_Agent_n","female_hat_sc_Agent_s","female_head_sc_Agent_d","female_head_sc_Agent_m","female_head_sc_Agent_n","female_head_sc_Agent_s","female_shoe_sc_Agent_d","female_shoe_sc_Agent_n","female_shoe_sc_Agent_s","female_top_sc_Agent_d","female_top_sc_Agent_n","female_top_sc_Agent_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_09.u8hkJJj7v~2FQCC0~2Fy9nvMVswAP88~3D":{"sz":1794293,"sv":17,"m":["Female_Bottom_Sc_JunkEngineer_Mesh","Female_Bottom_Sc_JunkEngineer_N_Mesh","Female_Hair_Sc_JunkEngineer_Mesh","Female_Hair_Sc_JunkEngineer_N_Mesh","Female_Head_Sc_JunkEngineer_Mesh","Female_Head_Sc_JunkEngineer_N_Mesh","Female_Shoe_Sc_JunkEngineer_Mesh","Female_Shoe_Sc_JunkEngineer_N_Mesh","Female_Top_Sc_JunkEngineer_Mesh","Female_Top_Sc_JunkEngineer_N_Mesh"],"t":["1P_PW_4000_MP5_N","1P_PW_4000_MP5_S","1P_PW_MP5_Bumblebee_D","Female_Hairroot_Sc_Richgirl_D_rgb","Female_Hairroot_Sc_Richgirl_D_sa","female_Newbody_n","female_Newbody_s","female_body_sc_JunkEngineer_d","female_bottom_sc_JunkEngineer_d","female_bottom_sc_JunkEngineer_n","female_bottom_sc_JunkEngineer_s","female_hat_sc_JunkEngineer_d","female_hat_sc_JunkEngineer_n","female_hat_sc_JunkEngineer_s","female_head_sc_JunkEngineer_d","female_head_sc_JunkEngineer_m","female_head_sc_JunkEngineer_n","female_head_sc_JunkEngineer_s","female_shoe_sc_JunkEngineer_d","female_shoe_sc_JunkEngineer_n","female_shoe_sc_JunkEngineer_s","female_top_sc_JunkEngineer_d","female_top_sc_JunkEngineer_n","female_top_sc_JunkEngineer_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_70.mYuRDs3m26EamG8RFhX9hjgUFYU~3D":{"sz":2101703,"sv":17,"m":["Male_Accessory_Sc_Geek_Mesh","Male_Accessory_Sc_Geek_N_Mesh","Male_Bottom_Sc_Geek_Mesh","Male_Bottom_Sc_Geek_N_Mesh","Male_Hair_Sc_Geek_Mesh","Male_Hair_Sc_Geek_N_Mesh","Male_Head_Sc_Geek_Mesh","Male_Head_Sc_Geek_N_Mesh","Male_Shoe_Sc_Geek_Mesh","Male_Shoe_Sc_Geek_N_Mesh","Male_Top_Sc_Geek_Mesh","Male_Top_Sc_Geek_N_Mesh"],"t":["Male_Accessory_Sc_Geek_D","Male_Accessory_Sc_Geek_N","Male_Accessory_Sc_Geek_S","Male_Bottom_Sc_Geek_D","Male_Bottom_Sc_Geek_N","Male_Bottom_Sc_Geek_S","Male_Hair_Sc_Geek_D","Male_Hairroot_Sc_Geek_D_rgb","Male_Hairroot_Sc_Geek_D_sa","Male_Head_Sc_Geek_D","Male_Head_Sc_Geek_M","Male_Head_Sc_Geek_N","Male_Head_Sc_Geek_S","Male_Shoe_Sc_Geek_D","Male_Shoe_Sc_Geek_N","Male_Shoe_Sc_Geek_S","Male_Top_Sc_Geek_D","Male_Top_Sc_Geek_N","Male_Top_Sc_Geek_S","spider_D","spider_N","spider_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_65.R28vbah~2B~2FesfVxib~2F3qqB~2BqZVGM~3D":{"sz":2322137,"sv":22,"m":["Female_Bottom_Sc_Nanoscientist_Mesh","Female_Bottom_Sc_Nanoscientist_N_Mesh","Female_Hair_Sc_Nanoscientist_Mesh","Female_Hair_Sc_Nanoscientist_N_Mesh","Female_Head_Sc_Nanoscientist_Mesh","Female_Head_Sc_Nanoscientist_N_Mesh","Female_Shoe_Sc_Nanoscientist_Mesh","Female_Shoe_Sc_Nanoscientist_N_Mesh","Female_Top_Sc_Nanoscientist_Mesh","Female_Top_Sc_Nanoscientist_N_Mesh"],"t":["Female_Bottom_Sc_Nanoscientist_D","Female_Bottom_Sc_Nanoscientist_N","Female_Bottom_Sc_Nanoscientist_S","Female_Hair_Sc_Nanoscientist_D","Female_Hairroot_Sc_Nanoscientist_D","Female_Head_Sc_Nanoscientist_D","Female_Head_Sc_Nanoscientist_Faical_M","Female_Head_Sc_Nanoscientist_M","Female_Head_Sc_Nanoscientist_N","Female_Head_Sc_Nanoscientist_S","Female_Shoe_Sc_Nanoscientist_D","Female_Shoe_Sc_Nanoscientist_N","Female_Shoe_Sc_Nanoscientist_S","Female_Top_Sc_Nanoscientist_D","Female_Top_Sc_Nanoscientist_MC","Female_Top_Sc_Nanoscientist_N","Female_Top_Sc_Nanoscientist_S","UIFX_Glow2_A"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_11.CCXZE29QTAM6vIngO2LKYtrtkcc~3D":{"sz":1548211,"sv":17,"m":["Female_Bottom_Sc_Tomboy_Mesh","Female_Bottom_Sc_Tomboy_N_Mesh","Female_Hair_Sc_Tomboy_Mesh","Female_Hair_Sc_Tomboy_N_Mesh","Female_Head_Sc_Tomboy_Mesh","Female_Head_Sc_Tomboy_N_Mesh","Female_Shoes_Sc_Tomboy_Mesh","Female_Shoes_Sc_Tomboy_N_Mesh","Female_Top_Sc_Tomboy_Mesh","Female_Top_Sc_Tomboy_N_Mesh"],"t":["Butterfly Knife_D","Butterfly Knife_N","Butterfly Knife_S","female_body_sc_Tomboy_d","female_bottom_sc_Tomboy_d","female_bottom_sc_Tomboy_n","female_bottom_sc_Tomboy_s","female_head_sc_Tomboy_d","female_head_sc_Tomboy_m","female_head_sc_Tomboy_n","female_head_sc_Tomboy_s","female_shoe_sc_Tomboy_d","female_shoe_sc_Tomboy_n","female_shoe_sc_Tomboy_s","female_top_sc_Tomboy_d","female_top_sc_Tomboy_n","female_top_sc_Tomboy_s","male_body_N","male_body_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_59.vi~2B3IWRgQTPD3AfhSASTj~2FdWrvA~3D":{"sz":1711828,"sv":17,"m":["Female_Bottom_Cos_Singers_Mesh","Female_Bottom_Cos_Singers_N_Mesh","Female_Shoe_Cos_Singers_Mesh","Female_Shoe_Cos_Singers_N_Mesh","Male_Bottom_Sc_Singers_Mesh","Male_Bottom_Sc_Singers_N_Mesh","Male_Hair_Sc_Singers_Mesh","Male_Hair_Sc_Singers_N_Mesh","Male_Head_Sc_Singers_Mesh","Male_Head_Sc_Singers_N_Mesh","Male_Shoe_Sc_Singers_Mesh","Male_Shoe_Sc_Singers_N_Mesh","Male_Top_Sc_Singers_Mesh","Male_Top_Sc_Singers_N_Mesh"],"t":["Male_Body_Sc_Singers_D","Male_Bottom_Sc_Singers_D","Male_Bottom_Sc_Singers_N","Male_Bottom_Sc_Singers_S","Male_Hair_Sc_Singers_D","Male_Hairroot_SC_Singers_D_rgb","Male_Hairroot_SC_Singers_D_sa","Male_Head_Sc_Singers_D","Male_Head_Sc_Singers_M","Male_Head_Sc_Singers_N","Male_Head_Sc_Singers_S","Male_Shoe_Sc_Singers_D","Male_Shoe_Sc_Singers_N","Male_Shoe_Sc_Singers_S","Male_Top_Sc_Singers_D","Male_Top_Sc_Singers_N","Male_Top_Sc_Singers_S","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_28.wm5TNXzI7fsXn5aFweNzUjvlqnY~3D":{"sz":1682719,"sv":17,"m":["Male_Bottom_Sc_SoccerStar_Mesh","Male_Bottom_Sc_SoccerStar_N_Mesh","Male_Hair_Sc_SoccerStar_Mesh","Male_Hair_Sc_SoccerStar_N_Mesh","Male_Head_Sc_SoccerStar_Mesh","Male_Head_Sc_SoccerStar_N_Mesh","Male_Shoe_Sc_SoccerStar_Mesh","Male_Shoe_Sc_SoccerStar_N_Mesh","Male_Top_Sc_SoccerStar_Mesh","Male_Top_Sc_SoccerStar_N_Mesh"],"t":["Football_01A","Male_Hairroot_Sc_SoccerStar_D_rgb","Male_Hairroot_Sc_SoccerStar_D_sa","male_body_N","male_body_S","male_body_sc_SoccerStar_d","male_bottom_sc_SoccerStar_d","male_bottom_sc_SoccerStar_n","male_bottom_sc_SoccerStar_s","male_hair_sc_SoccerStar_d","male_head_sc_SoccerStar_d","male_head_sc_SoccerStar_m","male_head_sc_SoccerStar_n","male_head_sc_SoccerStar_s","male_shoe_sc_SoccerStar_d","male_shoe_sc_SoccerStar_n","male_shoe_sc_SoccerStar_s","male_top_sc_SoccerStar_d","male_top_sc_SoccerStar_n","male_top_sc_SoccerStar_s"]},"contentcache/Optional/ios/optionalavatarres/gameassetbundles/optionalab_avatar_38.OGKQHD4lBsPTBXw2QMHH3pwjUpE~3D":{"sz":2261347,"sv":17,"m":["Male_Accessory_Sc_MusicBro_White_Mesh","Male_Accessory_Sc_MusicBro_White_N_Mesh","Male_Bottom_Sc_MusicBro_White_Mesh","Male_Bottom_Sc_MusicBro_White_N_Mesh","Male_Hair_Sc_MusicBro_White_Mesh","Male_Hair_Sc_MusicBro_White_N_Mesh","Male_Head_Sc_MusicBro_White_Mesh","Male_Head_Sc_MusicBro_White_N_Mesh","Male_Shoe_Sc_MusicBro_White_Mesh","Male_Shoe_Sc_MusicBro_White_N_Mesh","Male_Top_Sc_MusicBro_White_Mesh","Male_Top_Sc_MusicBro_White_N_Mesh"],"t":["Male_Accessory_Sc_MusicBro_White_D","Male_Accessory_Sc_MusicBro_White_N","Male_Accessory_Sc_MusicBro_White_S","Male_Bottom_Sc_MusicBro_White_D","Male_Bottom_Sc_MusicBro_White_N","Male_Bottom_Sc_MusicBro_White_S","Male_Hair_Sc_MusicBro_White_D","Male_Hairroot_Sc_MusicBro_White_D_rgb","Male_Hairroot_Sc_MusicBro_White_D_sa","Male_Head_Sc_MusicBro_White_D","Male_Head_Sc_MusicBro_White_N","Male_Head_Sc_MusicBro_White_s","Male_Shoe_Sc_MusicBro_White_D","Male_Shoe_Sc_MusicBro_White_N","Male_Shoe_Sc_MusicBro_White_S","Male_Top_Sc_MusicBro_White_D","Male_Top_Sc_MusicBro_White_N","Male_Top_Sc_MusicBro_White_S","male_head_sc_SoccerStar_m"]},"contentcache/Optional/ios/gameassetbundles/optionalab_685.ciWPs6viIO~2BuOhmLWBdQPhNVAwA~3D":{"sz":2637189,"sv":22,"m":["Female_Accessory_Cos_Fastbreaking24_Mask_Mesh","Female_Accessory_Cos_Fastbreaking24_Mask_N_Mesh","Female_Accessory_Cos_Flamedino_01_Mesh","Female_Accessory_Cos_Flamedino_01_N_Mesh","Female_Accessory_Cos_PKglasses_Mesh","Female_Accessory_Cos_PKglasses_N_Mesh","Female_Hair_Cos_Storm26_Mesh","Female_Hair_Cos_Storm26_N_Mesh","Female_Shoe_Cos_Cat26_01_Fur_N_Mesh","Female_Shoe_Cos_Cat26_01_Mesh","Female_Shoe_Cos_Cat26_01_N_Mesh","Female_Shoe_Soccer_Mesh","Female_Shoe_Soccer_N_Mesh","Male_Accessory_Cos_Eggday2021_Mesh","Male_Accessory_Cos_Eggday2021_N_Mesh","Male_Accessory_Cos_Fastbreaking24_Mask_Mesh","Male_Accessory_Cos_Fastbreaking24_Mask_N_Mesh","Male_Accessory_Cos_Flamedino_01_Mesh","Male_Accessory_Cos_Flamedino_01_N_Mesh","Male_Bottom_Cos_Eggday2021_Mesh","Male_Bottom_Cos_Eggday2021_N_Mesh","Male_Hair_Cos_Chocobar25_Mesh","Male_Hair_Cos_Chocobar25_N_Mesh","Male_Hair_Cos_Storm26_Mesh","Male_Hair_Cos_Storm26_N_Mesh","Male_Shoe_Cos_Cat26_01_Fur_N_Mesh","Male_Shoe_Cos_Cat26_01_Mesh","Male_Shoe_Cos_Cat26_01_N_Mesh","Male_Shoe_Cos_Eggday2021_Mesh","Male_Shoe_Cos_Eggday2021_N_Mesh","Male_Shoe_Soccer_Mesh","Male_Shoe_Soccer_N_Mesh","Male_Top_Cos_CSRank39_Mesh","Male_Top_Cos_CSRank39_N_Mesh","Male_Top_Cos_CSRank40_Mesh","Male_Top_Cos_CSRank40_N_Mesh","Male_Top_Cos_Chocobar25_Mesh","Male_Top_Cos_Chocobar25_N_Mesh","Male_Top_Cos_Rank54_Mesh","Male_Top_Cos_Rank54_N_Mesh","male_accessory_cos_Baseball_Mesh"],"t":["EnergyCrystal_N","Female_Hair_Cos_Executioner_D","Fur_0 ","Male_Accessory_Cos_ Fastbreaking24_Mask_N","Male_Accessory_Cos_ Fastbreaking24_Mask_S","Male_Accessory_Cos_Bull26_D","Male_Accessory_Cos_Eggday2021_N","Male_Accessory_Cos_Flamedino_01_D","Male_Accessory_Cos_Flamedino_01_N","Male_Accessory_Cos_Flamedino_01_S","Male_Accessory_Cos_Owlranger_FP_D","Male_Accessory_Cos_Scorpio26_FP_D_A","Male_Bottom_Cos_Bull26_D","Male_Bottom_Cos_Eggday2021_N","Male_Bottom_Cos_Eggday2021_S","Male_Hair_Cos_Darkghost_D","Male_Hair_Cos_Fashiontrends_N","Male_Hair_Cos_Fashiontrends_S","Male_Hair_Cos_Storm26_D","Male_Hat_Cos_Flamedino_01_D","Male_Hat_Cos_Flamedino_01_N","Male_Hat_Cos_Flamedino_01_S","Male_Hat_Cos_Storm26_D","Male_Hat_Cos_Storm26_S","Male_Headadditive_Cos_Halloween26_01_D_A","Male_Shoe_Cos_Bull26_D","Male_Shoe_Cos_Cat26_01_D","Male_Shoe_Cos_Cat26_01_FM","Male_Shoe_Cos_Cat26_01_N","Male_Shoe_Cos_Cat26_01_S","Male_Shoe_Cos_Eggday2021_N","Male_Shoe_Cos_Eggday2021_S","Male_Shoe_Cos_Ninja_Watermelon_FP_D","Male_Top_Cos_Bull26_D","Male_Top_Cos_CSRank39_D","Male_Top_Cos_CSRank39_N","Male_Top_Cos_CSRank39_S","Male_Top_Cos_CSRank40_N","Male_Top_Cos_CSRank40_S","Male_Top_Cos_CSrank40_D","Male_Top_Cos_Eggday2021_N","Male_Top_Cos_Rank54_D","Male_Top_Cos_Rank54_N","Male_Top_Cos_Rank54_S","female_sc_runner_shoe_001_s","male_glass_cos_baseball_yellow_n","male_glass_cos_baseball_yellow_s","male_shoe_soccer_n","male_shoe_soccer_s"]},"contentcache/Optional/ios/gameassetbundles/optionalab_676.IbpCR9tK8BhIb3naurmbVgeNN6Q~3D":{"sz":5741906,"sv":22,"m":["Female_Accessory_Cos_Psychology_Mesh","Female_Accessory_Cos_Psychology_N_Mesh","Female_Bottom_Cos_Fastbreaking_Treasure_Mesh","Female_Bottom_Cos_Fastbreaking_Treasure_N_Mesh","Female_Bottom_Cos_Psychology_Mesh","Female_Bottom_Cos_Psychology_N_Mesh","Female_Hair_Cos_Psychology_Mesh","Female_Hair_Cos_Psychology_N_Mesh","Female_Shoe_Cos_Psychology_Mesh","Female_Shoe_Cos_Psychology_N_Mesh","Female_Top_Cos_Psychology_Mesh","Female_Top_Cos_Psychology_N_Mesh","Male_Accessory_Cos_ID_Depend26_Mesh","Male_Accessory_Cos_ID_Depend26_N_Mesh","Male_Accessory_Cos_Psychology_Mesh","Male_Accessory_Cos_Psychology_N_Mesh","Male_Bottom_Cos_Psychology_Mesh","Male_Bottom_Cos_Psychology_N_Mesh","Male_Bottom_Cos_US_Depend26_Mesh","Male_Bottom_Cos_US_Depend26_N_Mesh","Male_Hair_Cos_Psychology_Mesh","Male_Hair_Cos_Psychology_N_Mesh","Male_Shoe_Cos_Psychology_Mesh","Male_Shoe_Cos_Psychology_N_Mesh","Male_Shoe_Cos_US_Depend26_Mesh","Male_Shoe_Cos_US_Depend26_N_Mesh","Male_Top_Cos_Psychology_Mesh","Male_Top_Cos_Psychology_N_Mesh","Male_Top_Cos_US_Depend26_Mesh","Male_Top_Cos_US_Depend26_N_Mesh"],"t":["Female_Accessory_Cos_Psychology_D","Female_Accessory_Cos_Psychology_D_A","Female_Accessory_Cos_Psychology_MC","Female_Accessory_Cos_Psychology_N","Female_Accessory_Cos_Psychology_S","Female_Bottom_Cos_Fastbreaking_Treasure_D_A","Female_Bottom_Cos_Fastbreaking_Treasure_MC","Female_Bottom_Cos_Fastbreaking_Treasure_N","Female_Bottom_Cos_Fastbreaking_Treasure_S","Female_Bottom_Cos_Psychology_D","Female_Bottom_Cos_Psychology_N","Female_Bottom_Cos_Psychology_S","Female_Hair_Cos_Psychology_D","Female_Shoe_Cos_Psychology_D","Female_Shoe_Cos_Psychology_N","Female_Shoe_Cos_Psychology_S","Female_Top_Cos_Psychology_D","Female_Top_Cos_Psychology_D_A","Female_Top_Cos_Psychology_MC","Female_Top_Cos_Psychology_N","Female_Top_Cos_Psychology_S","Male_Accessory_Cos_ID_Depend26_D","Male_Accessory_Cos_ID_Depend26_N","Male_Accessory_Cos_ID_Depend26_S","Male_Accessory_Cos_Psychology_D","Male_Accessory_Cos_Psychology_MC","Male_Accessory_Cos_Psychology_N","Male_Accessory_Cos_Psychology_S","Male_Body_Cos_Psychology_D","Male_Bottom_Cos_ID_Depend26_D","Male_Bottom_Cos_Psychology_D","Male_Bottom_Cos_Psychology_N","Male_Bottom_Cos_Psychology_S","Male_Bottom_Cos_US_Depend26_N","Male_Bottom_Cos_US_Depend26_S","Male_Cos_Psychology_VFX_D","Male_Cos_Psychology_VFX_MC","Male_Cos_Psychology_VFX_N","Male_Cos_Psychology_VFX_S","Male_Hair_Cos_Psychology_D","Male_Shoe_Cos_ID_Depend26_D","Male_Shoe_Cos_Psychology_D","Male_Shoe_Cos_Psychology_N","Male_Shoe_Cos_Psychology_S","Male_Shoe_Cos_US_Depend26_N","Male_Shoe_Cos_US_Depend26_S","Male_Top_Cos_ID_Depend26_D","Male_Top_Cos_Psychology_D","Male_Top_Cos_Psychology_D_A","Male_Top_Cos_Psychology_MC","Male_Top_Cos_Psychology_N","Male_Top_Cos_Psychology_S","Male_Top_Cos_US_Depend26_N","Male_Top_Cos_US_Depend26_S","Male_Upperbody_Cos_Metamorphosis_D","female_upperbody_N","female_upperbody_Psychology_D","female_upperbody_S","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/gameassetbundles/optionalab_681.C3ofV7urhWB9rpKcKCCtjdnDVq0~3D":{"sz":2656210,"sv":22,"m":["Female_Accessory_Cos_TH_Banana_Mesh","Female_Accessory_Cos_TH_Banana_N_Mesh","Female_Accessory_Cos_TH_Strawberry_Mesh","Female_Accessory_Cos_TH_Strawberry_N_Mesh","Female_Bottom_Cos_Diwali26_Mesh","Female_Bottom_Cos_Diwali26_N_Mesh","Female_Top_Cos_Diwali26_Mesh","Female_Top_Cos_Diwali26_N_Mesh","Male_Accessory_Cos_Diwali26_Mesh","Male_Accessory_Cos_Diwali26_N_Mesh","Male_Accessory_Cos_TH_Banana_Mesh","Male_Accessory_Cos_TH_Banana_N_Mesh","Male_Accessory_Cos_TH_Strawberry_Mesh","Male_Accessory_Cos_TH_Strawberry_N_Mesh","Male_Bottom_Cos_Diwali26_Mesh","Male_Bottom_Cos_Diwali26_N_Mesh","Male_Shoe_Cos_Diwali26_Mesh","Male_Shoe_Cos_Diwali26_N_Mesh","Male_Top_Cos_Diwali26_Mesh","Male_Top_Cos_Diwali26_N_Mesh"],"t":["Female_Bottom_Cos_Diwali26_D","Female_Bottom_Cos_Diwali26_N","Female_Bottom_Cos_Diwali26_S","Female_Cos_Diwali26_VFX_D_A","Female_Headadditive_Cos_Bloodmoon26_D_A","Female_Top_Cos_Diwali26_D","Female_Top_Cos_Diwali26_N","Female_Top_Cos_Diwali26_S","Male_Accessory_Cos_Diwali26_D","Male_Accessory_Cos_Diwali26_N","Male_Accessory_Cos_Diwali26_S","Male_Accessory_Cos_TH_Banana_D","Male_Accessory_Cos_TH_Banana_N","Male_Accessory_Cos_TH_Banana_S","Male_Accessory_Cos_TH_Strawberry_D","Male_Accessory_Cos_TH_Strawberry_N","Male_Accessory_Cos_TH_Strawberry_S","Male_Body_Cos_Bloodmoon26_D","Male_Bottom_Cos_Diwali26_D","Male_Bottom_Cos_Diwali26_N","Male_Bottom_Cos_Diwali26_S","Male_Cos_Diwali26_VFX_D_A","Male_Shoe_Cos_Diwali26_D","Male_Shoe_Cos_Diwali26_N","Male_Shoe_Cos_Diwali26_S","Male_Top_Cos_Diwali26_D","Male_Top_Cos_Diwali26_N","Male_Top_Cos_Diwali26_S","male_body_N","male_body_S"]},"contentcache/Optional/ios/gameassetbundles/optionalab_682.oD4dP2hX55mCbTV~2Fhv08OmCE72g~3D":{"sz":4529071,"sv":22,"m":["Female_Accessory_Cos_Flamedino_Mesh","Female_Accessory_Cos_Flamedino_N_Mesh","Female_Bottom_Cos_Cat26_Mesh","Female_Bottom_Cos_Cat26_N_Mesh","Female_Bottom_Cos_Flamedino_Mesh","Female_Bottom_Cos_Flamedino_N_Mesh","Female_Hair_Cos_Cat26_Mesh","Female_Hair_Cos_Cat26_N_Mesh","Female_Hair_Cos_Flamedino_Mesh","Female_Hair_Cos_Flamedino_N_Mesh","Female_Shoe_Cos_Cat26_Mesh","Female_Shoe_Cos_Cat26_N_Mesh","Female_Shoe_Cos_Flamedino_Mesh","Female_Shoe_Cos_Flamedino_N_Mesh","Female_Top_Cos_Cat26_Mesh","Female_Top_Cos_Cat26_N_Mesh","Female_Top_Cos_Flamedino_Mesh","Female_Top_Cos_Flamedino_N_Mesh","Male_Accessory_Cos_Cat26_Mesh","Male_Accessory_Cos_Cat26_N_Mesh","Male_Accessory_Cos_Flamedino_Mesh","Male_Accessory_Cos_Flamedino_N_Mesh","Male_Bottom_Cos_Cat26_Mesh","Male_Bottom_Cos_Cat26_N_Mesh","Male_Bottom_Cos_Flamedino_Mesh","Male_Bottom_Cos_Flamedino_N_Mesh","Male_Hair_Cos_Cat26_Mesh","Male_Hair_Cos_Cat26_N_Mesh","Male_Hair_Cos_Flamedino_Mesh","Male_Hair_Cos_Flamedino_N_Mesh","Male_Shoe_Cos_Cat26_Mesh","Male_Shoe_Cos_Cat26_N_Mesh","Male_Shoe_Cos_Flamedino_Mesh","Male_Shoe_Cos_Flamedino_N_Mesh","Male_Top_Cos_Cat26_Mesh","Male_Top_Cos_Cat26_N_Mesh","Male_Top_Cos_Flamedino_Mesh","Male_Top_Cos_Flamedino_N_Mesh"],"t":["Emote_Flamedino_Move_D","Emote_Flamedino_Move_M","Emote_Flamedino_Move_N","Emote_Flamedino_Move_S","Female_Accessory_Cos_Flamedino_D","Female_Accessory_Cos_Flamedino_N","Female_Accessory_Cos_Flamedino_S","Female_Bottom_Cos_Cat26_D","Female_Bottom_Cos_Cat26_N","Female_Bottom_Cos_Cat26_S","Female_Bottom_Cos_Flamedino_D","Female_Bottom_Cos_Flamedino_N","Female_Bottom_Cos_Flamedino_S","Female_Hair_Cos_Cat26_D","Female_Hair_Cos_Flamedino_D","Female_Shoe_Cos_Cat26_D","Female_Shoe_Cos_Cat26_N","Female_Shoe_Cos_Cat26_S","Female_Shoe_Cos_Flamedino_D","Female_Shoe_Cos_Flamedino_N","Female_Shoe_Cos_Flamedino_S","Female_Top_Cos_Cat26_D","Female_Top_Cos_Cat26_N","Female_Top_Cos_Cat26_S","Female_Top_Cos_Cat26_VFX_D","Female_Top_Cos_Cat26_VFX_FM","Female_Top_Cos_Cat26_VFX_N","Female_Top_Cos_Flamedino_D","Female_Top_Cos_Flamedino_D_A","Female_Top_Cos_Flamedino_N","Female_Top_Cos_Flamedino_S","Fur_0 ","Male_Accessory_Cos_Cat26_D","Male_Accessory_Cos_Cat26_N","Male_Accessory_Cos_Cat26_S","Male_Accessory_Cos_Flamedino_D","Male_Accessory_Cos_Flamedino_N","Male_Accessory_Cos_Flamedino_S","Male_Bottom_Cos_Cat26_D","Male_Bottom_Cos_Cat26_N","Male_Bottom_Cos_Cat26_S","Male_Bottom_Cos_Flamedino_D","Male_Bottom_Cos_Flamedino_N","Male_Bottom_Cos_Flamedino_S","Male_Hair_Cos_Cat26_D","Male_Hair_Cos_Dreamland_Nightmare_D","Male_Hat_Cos_Flamedino_D","Male_Hat_Cos_Flamedino_N","Male_Hat_Cos_Flamedino_S","Male_Headadditive_Cos_Cat26_D_A","Male_Shoe_Cos_Cat26_D","Male_Shoe_Cos_Cat26_N","Male_Shoe_Cos_Cat26_S","Male_Shoe_Cos_Flamedino_D","Male_Shoe_Cos_Flamedino_N","Male_Shoe_Cos_Flamedino_S","Male_Top_Cos_Cat26_D","Male_Top_Cos_Cat26_FM","Male_Top_Cos_Cat26_N","Male_Top_Cos_Cat26_S","Male_Top_Cos_Flamedino_D","Male_Top_Cos_Flamedino_N","Male_Top_Cos_Flamedino_S","Male_Upperbody_Cos_Sparta_D","UIFX_Glow9","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/gameassetbundles/optionalab_669.BOU1m9hX6BLftBaTGwuhsYbPmOc~3D":{"sz":2907561,"sv":22,"m":["Female_Accessory_Cos_TH_Trend26_Mesh","Female_Accessory_Cos_TH_Trend26_N_Mesh","Female_Bottom_Cos_Metamorphosis_Mesh","Female_Bottom_Cos_Metamorphosis_N_Mesh","Female_Hair_Cos_Metamorphosis_Mesh","Female_Hair_Cos_Metamorphosis_N_Mesh","Female_Shoe_Cos_Metamorphosis_Mesh","Female_Shoe_Cos_Metamorphosis_N_Mesh","Female_Top_Cos_Metamorphosis_Mesh","Female_Top_Cos_Metamorphosis_N_Mesh","Male_Accessory_Cos_Biker_Mesh","Male_Accessory_Cos_Biker_N_Mesh","Male_Accessory_Cos_TH_Trend26_Mesh","Male_Accessory_Cos_TH_Trend26_N_Mesh","Male_Bottom_Cos_Metamorphosis_Mesh","Male_Bottom_Cos_Metamorphosis_N_Mesh","Male_Bottom_Cos_Thkol_Mesh","Male_Bottom_Cos_Thkol_N_Mesh","Male_Hair_Cos_Metamorphosis_Mesh","Male_Hair_Cos_Metamorphosis_N_Mesh","Male_Shoe_Cos_Metamorphosis_Mesh","Male_Shoe_Cos_Metamorphosis_N_Mesh","Male_Top_Cos_Metamorphosis_Mesh","Male_Top_Cos_Metamorphosis_N_Mesh","male_lobby_shoe_cos_techwear_N_Mesh","male_shoe_cos_techwear_Mesh"],"t":["Female_Body_Cos_Metamorphosis_D","Female_Bottom_Cos_Metamorphosis_D","Female_Bottom_Cos_Metamorphosis_N","Female_Bottom_Cos_Metamorphosis_S","Female_Hair_Cos_Metamorphosis_D","Female_Hair_Cos_Surf_D","Female_Hat_Cos_Metamorphosis_D","Female_Hat_Cos_Metamorphosis_N","Female_Hat_Cos_Metamorphosis_S","Female_Shoe_Cos_Metamorphosis_D","Female_Shoe_Cos_Metamorphosis_N","Female_Shoe_Cos_Metamorphosis_S","Female_Top_Cos_Metamorphosis_D","Female_Top_Cos_Metamorphosis_FM","Female_Top_Cos_Metamorphosis_N","Female_Top_Cos_Metamorphosis_S","Fur_0 ","Fur_1 ","Fur_2 ","Fur_3 ","Fur_4 ","Fur_5 ","Fur_6 ","Fur_7 ","Fur_8 ","Fur_9 ","Male_Accessory_Cos_Biker_D","Male_Accessory_Cos_Biker_MC","Male_Accessory_Cos_Biker_N","Male_Accessory_Cos_Biker_S","Male_Accessory_Cos_TH_Tele_D","Male_Accessory_Cos_TH_Trend26_D","Male_Accessory_Cos_TH_Trend26_N","Male_Accessory_Cos_TH_Trend26_S","Male_Body_Cos_Thkol_D","Male_Bottom_Cos_Metamorphosis_D","Male_Bottom_Cos_Metamorphosis_N","Male_Bottom_Cos_Metamorphosis_S","Male_Bottom_Cos_TH_Tele_D","Male_Bottom_Cos_TH_Tele_N","Male_Bottom_Cos_TH_Tele_S","Male_Hat_Cos_Metamorphosis_D","Male_Hat_Cos_Metamorphosis_N","Male_Hat_Cos_Metamorphosis_S","Male_Shoe_Cos_Metamorphosis_D","Male_Shoe_Cos_Metamorphosis_N","Male_Shoe_Cos_Metamorphosis_S","Male_Shoe_Cos_TH_Tele_D","Male_Top_Cos_Metamorphosis_D","Male_Top_Cos_Metamorphosis_N","Male_Top_Cos_Metamorphosis_S","Male_Top_Cos_TH_Tele_D","Male_Top_Cos_TH_Tele_N","Male_Top_Cos_TH_Tele_S","Male_Upperbody_Cos_Metamorphosis_D","female_Newbody_n","female_Newbody_s","male_body_N","male_body_S","male_shoe_cos_techwear_black_N","male_shoe_cos_techwear_black_S","male_upperbody_N","male_upperbody_S"]},"contentcache/Optional/ios/gameassetbundles/optionalab_680.n0~2FflNZCc5d67ihf3C6ZElJSbRA~3D":{"sz":2375432,"sv":22,"m":["Female_Bottom_Cos_Sugarskull26_Mesh","Female_Bottom_Cos_Sugarskull26_N_Mesh","Female_Hair_Cos_Sugarskull26_Mesh","Female_Hair_Cos_Sugarskull26_N_Mesh","Female_Shoe_Cos_Sugarskull26_Mesh","Female_Shoe_Cos_Sugarskull26_N_Mesh","Female_Top_Cos_Sugarskull26_Mesh","Female_Top_Cos_Sugarskull26_N_Mesh","Male_Accessory_Cos_Sugarskull26_Mesh","Male_Accessory_Cos_Sugarskull26_N_Mesh","Male_Bottom_Cos_Sugarskull26_Mesh","Male_Bottom_Cos_Sugarskull26_N_Mesh","Male_Shoe_Cos_Sugarskull26_Mesh","Male_Shoe_Cos_Sugarskull26_N_Mesh","Male_Top_Cos_Sugarskull26_Mesh","Male_Top_Cos_Sugarskull26_N_Mesh"],"t":["Female_Bottom_Cos_Sugarskull26_D_A","Female_Bottom_Cos_Sugarskull26_N","Female_Bottom_Cos_Sugarskull26_S","Female_Hair_Cos_Halloween22_D","Female_Hat_Cos_Sugarskull26_D_A","Female_Hat_Cos_Sugarskull26_MC","Female_Hat_Cos_Sugarskull26_N","Female_Hat_Cos_Sugarskull26_S","Female_Headadditive_Cos_Sugarskull26_D_A","Female_Shoe_Cos_Sugarskull26_D","Female_Shoe_Cos_Sugarskull26_N","Female_Shoe_Cos_Sugarskull26_S","Female_Top_Cos_Sugarskull26_D_A","Female_Top_Cos_Sugarskull26_N","Female_Top_Cos_Sugarskull26_S","Female_lowerbody_Cos_Sugarskull26_D","Female_upperbody_Cos_Sugarskull26_D","Male_Accessory_Cos_Sugarskull26_D","Male_Accessory_Cos_Sugarskull26_N","Male_Accessory_Cos_Sugarskull26_S","Male_Accessory_Cos_Sugarskull26_VFX_D_A","Male_Bottom_Cos_Sugarskull26_D","Male_Bottom_Cos_Sugarskull26_N","Male_Bottom_Cos_Sugarskull26_S","Male_Shoe_Cos_Sugarskull26_D","Male_Shoe_Cos_Sugarskull26_N","Male_Shoe_Cos_Sugarskull26_S","Male_Top_Cos_Sugarskull26_D","Male_Top_Cos_Sugarskull26_N","Male_Top_Cos_Sugarskull26_S","female_lowerbody_N","female_lowerbody_S","female_upperbody_N","female_upperbody_S"]}}};
+
+// DANH SÁCH NHÂN VẬT MOD (ĐÃ XÁC MINH TỪ 67 BUNDLE optionalab_avatar_* TRONG contentcache_ios.zip)
+// Ghi chú: Nhân vật SF v22 nhận trực tiếp 6 gói đồ hiện đại (optionalab_669..685); nhân vật SF v17 ghép chéo nhau giữa các nhân vật v17.
 const DEFAULT_CHARACTERS = [
-  { id: "ignis",   name: "Ignis",          gender: "male",   verified: true,  vfx: true,  fxText: "✨ Hiệu ứng của đồ", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["superteen","ignis"], bundleHint: "optionalab_avatar_68", imgId: "" },
-  { id: "alok_aw", name: "Alok Thức Tỉnh", gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["alok","dj_alok","awakened_alok"], bundleHint: "", imgId: "" },
-  { id: "dimitri", name: "Dimitri",        gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["dimitri"], bundleHint: "", imgId: "" },
-  { id: "kapella", name: "Kapella",        gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kapella"], bundleHint: "", imgId: "" },
-  { id: "kelly",   name: "Kelly",          gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kelly","runner"], bundleHint: "", imgId: "" },
-  { id: "hayato",  name: "Hayato",         gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["hayato","samurai"], bundleHint: "", imgId: "" },
-  { id: "moco",    name: "Moco",           gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["moco","hacker"], bundleHint: "", imgId: "" },
-  { id: "maxim",   name: "Maxim",          gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["maxim"], bundleHint: "", imgId: "" },
-  { id: "orion",   name: "Orion",          gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["orion"], bundleHint: "", imgId: "" },
-  { id: "tatsuya", name: "Tatsuya",        gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["tatsuya"], bundleHint: "", imgId: "" },
-  { id: "chrono",  name: "Chrono",         gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["chrono","cr7"], bundleHint: "", imgId: "" },
-  { id: "skyler",  name: "Skyler",         gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["skyler","sontung"], bundleHint: "", imgId: "" },
-  { id: "sonia",   name: "Sonia",          gender: "female", verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["sonia"], bundleHint: "", imgId: "" },
-  { id: "santino", name: "Santino",        gender: "male",   verified: false, vfx: false, fxText: "",                  slots: 6, tags: ["Dáng đứng"],             codenames: ["santino"], bundleHint: "", imgId: "" }
+  { id: "ignis",      name: "Ignis",              gender: "male",   sfVer: 22, verified: true, vfx: true,  fxText: "✨ Hiệu ứng của đồ", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["superteen","ignis"],              bundleHint: "optionalab_avatar_68", imgId: "" },
+  { id: "alok_aw",    name: "Alok Thức Tỉnh",     gender: "male",   sfVer: 22, verified: true, vfx: true,  fxText: "✨ SF v22 • Tương thích đồ mới", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["djmale_awakening","alok"], bundleHint: "optionalab_avatar_66", imgId: "" },
+  { id: "alvaro_aw",  name: "Alvaro Thức Tỉnh",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["demolitionist_awakening","alvaro"], bundleHint: "optionalab_avatar_64", imgId: "" },
+  { id: "wukong",     name: "Ngộ Không (Wukong)", gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["monkeygod","wukong"],             bundleHint: "optionalab_avatar_21", imgId: "" },
+  { id: "kairos",     name: "Kairos / Eclipse",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["eclipseman","kairos"],            bundleHint: "optionalab_avatar_79", imgId: "" },
+  { id: "ryden",      name: "Aurora / Ryden",     gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["auroraboy","ryden"],              bundleHint: "optionalab_avatar_74", imgId: "" },
+  { id: "mysteryman", name: "Mysteryman (v22)",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["mysteryman"],                     bundleHint: "optionalab_avatar_78", imgId: "" },
+  { id: "villain",    name: "Orion / Villain",    gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["villain","orion"],                bundleHint: "optionalab_avatar_63", imgId: "" },
+  { id: "electricg",  name: "Kassie / Electric",  gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["electricgirl","kassie"],          bundleHint: "optionalab_avatar_72", imgId: "" },
+  { id: "mischief",   name: "Mischief Girl",      gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["mischiefgirl"],                   bundleHint: "optionalab_avatar_73", imgId: "" },
+  { id: "nanosci",    name: "Sonia (Nanoscientist)", gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["nanoscientist","sonia"],        bundleHint: "optionalab_avatar_65", imgId: "" },
+  { id: "crazygirl",  name: "Luna / Crazygirl",   gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["crazygirl","luna"],               bundleHint: "optionalab_avatar_58", imgId: "" },
+  { id: "mademana",   name: "MadeManA (Nữ v22)",  gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["mademana"],                       bundleHint: "optionalab_avatar_47", imgId: "" },
+  { id: "rafael",     name: "Rafael (Hitman)",    gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["hitman","rafael"],                bundleHint: "optionalab_avatar_23", imgId: "" },
+  { id: "alvaro",     name: "Alvaro",             gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["demolitionist","alvaro"],         bundleHint: "optionalab_avatar_26", imgId: "" },
+  { id: "parkour",    name: "Joseph / Parkour",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["parkourguy","joseph"],            bundleHint: "optionalab_avatar_27", imgId: "" },
+  { id: "bounty",     name: "Bounty (Nam v22)",   gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["bounty"],                         bundleHint: "optionalab_avatar_32", imgId: "" },
+  { id: "delivery",   name: "Delivery (Nam v22)", gender: "male",   sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["delivery"],                       bundleHint: "optionalab_avatar_34", imgId: "" },
+  { id: "olivia",     name: "Olivia (Y tá)",      gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["nurse","olivia"],                 bundleHint: "optionalab_avatar_01", imgId: "" },
+  { id: "richgirl",   name: "Caroline (Richgirl)",gender: "female", sfVer: 22, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["richgirl","caroline"],            bundleHint: "optionalab_avatar_06", imgId: "" },
+  { id: "alok",       name: "Alok (Bản gốc v17)", gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["djmale","alok"],                  bundleHint: "optionalab_avatar_25", imgId: "" },
+  { id: "dimitri",    name: "Dimitri (v17)",      gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["musicbro_black","dimitri"],       bundleHint: "optionalab_avatar_37", imgId: "" },
+  { id: "thiva",      name: "Thiva (v17)",        gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["musicbro_white","thiva"],         bundleHint: "optionalab_avatar_38", imgId: "" },
+  { id: "kapella",    name: "Kapella (v17)",      gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kpopsinger","kapella"],           bundleHint: "optionalab_avatar_48", imgId: "" },
+  { id: "kelly_aw",   name: "Kelly Thức Tỉnh (v17)", gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["kelly_awakening","kelly"],     bundleHint: "optionalab_avatar_54", imgId: "" },
+  { id: "hayato_aw",  name: "Hayato Thức Tỉnh (v17)", gender: "male",  sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Súng sảnh","Dáng đứng"], codenames: ["hayato_awakening","hayato"],   bundleHint: "optionalab_avatar_29", imgId: "" },
+  { id: "hayato",     name: "Hayato (v17)",       gender: "male",   sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["samurai","hayato"],               bundleHint: "optionalab_avatar_22", imgId: "" },
+  { id: "moco_aw",    name: "Moco Thức Tỉnh (v17)", gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],            codenames: ["moco_awakening","moco"],          bundleHint: "optionalab_avatar_16", imgId: "" },
+  { id: "moco",       name: "Moco (v17)",         gender: "female", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],             codenames: ["hackergirl","moco"],              bundleHint: "optionalab_avatar_07", imgId: "" },
+  { id: "andrew_aw",  name: "Andrew Thức Tỉnh (v17)", gender: "male", sfVer: 17, verified: true, vfx: false, fxText: "", slots: 6, tags: ["Dáng đứng"],            codenames: ["andrew_awakening","andrew"],      bundleHint: "optionalab_avatar_44", imgId: "" }
 ];
 
 const st = {
@@ -527,6 +545,7 @@ const st = {
   characters: DEFAULT_CHARACTERS.map(c => ({ ...c })),
   cat: 'Tất cả',
   q: '',
+  onlyInZip: false,
   selected: new Map(),
   items: [],
   syncLoading: false,
@@ -1234,7 +1253,7 @@ const IOS_RES = {
   zipName: '',
   entries: new Map(),      // lowerBasename -> { name, basename, method, compSize, uncompSize, localHeaderOff }
   entryList: [],
-  bundleIndex: null,       // tải từ ./ios_bundle_index.json (do GitHub Actions quét)
+  bundleIndex: BUILTIN_IOS_BUNDLE_INDEX, // Có sẵn 71 bundle thật từ contentcache_ios.zip (tự cập nhật nếu có ./ios_bundle_index.json)
   loading: false,
   status: 'Chưa nạp contentcache_ios.zip (238 MB)'
 };
@@ -1379,19 +1398,20 @@ async function clearIosResCache(){
   if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
 }
 
+let _extIndexChecked = false;
 async function loadIosBundleIndex(){
-  if(IOS_RES.bundleIndex) return IOS_RES.bundleIndex;
+  if(_extIndexChecked) return IOS_RES.bundleIndex;
+  _extIndexChecked = true;
   try{
     const r = await fetch(FF_PATH_CONFIG.iosIndexJsonUrl + '?t=' + Math.floor(Date.now()/60000), { cache:'no-store' });
-    if(!r.ok) return null;
+    if(!r.ok) return IOS_RES.bundleIndex;
     const j = await r.json();
-    if(j && typeof j === 'object'){
+    if(j && j.bundles && Object.keys(j.bundles).length > 0){
       IOS_RES.bundleIndex = j;
       if(st.step === 3) renderStep3Items(); else if(st.step === 2) renderStep2Char();
-      return j;
     }
   }catch(_){}
-  return null;
+  return IOS_RES.bundleIndex;
 }
 
 async function loadIosResFromFile(file){
@@ -1610,7 +1630,19 @@ function categoryPartRegex(cat){
   return null;
 }
 
-// Tìm Bundle Đích của nhân vật trong IOS_RES / ios_bundle_index.json
+function idxNameOf(entry){
+  return Array.isArray(entry) ? String(entry[1] || '') : String(entry || '');
+}
+
+// Trích xuất mã bộ đồ (setKey) từ tên UMAMeshData (vd Male_Top_Cos_Flamedino_Mesh -> flamedino)
+function extractMeshSetKey(meshName){
+  let s = String(meshName || '').replace(/_N_Mesh$/i, '').replace(/_Mesh$/i, '');
+  s = s.replace(/^(?:Male|Female)_(?:lobby_)?(?:Top|Bottom|Head|Hair|Shoe|Shoes|Accessory|Mask|Facepaint|Headadditive)_(?:Cos_|SC_|Sc_)?/i, '');
+  s = s.replace(/^(?:Male|Female)_(?:SC_|Sc_|Cos_)/i, '');
+  return s.toLowerCase().trim();
+}
+
+// Tìm Bundle Đích của nhân vật trong IOS_RES / IOS_RES.bundleIndex
 function resolveCharacterTargetBundle(ch){
   if(!ch) return null;
   if(ch.customBundlePath){
@@ -1618,32 +1650,65 @@ function resolveCharacterTargetBundle(ch){
     if(rec) return rec.name;
     return ch.customBundlePath;
   }
-  // 1. Ưu tiên khớp bundleHint đã xác minh (vd Ignis -> optionalab_avatar_68)
   if(ch.bundleHint && IOS_RES.entryList.length){
     const h = ch.bundleHint.toLowerCase();
     const hit = IOS_RES.entryList.find(e => e.basename.toLowerCase().startsWith(h + '.') || e.basename.toLowerCase().includes(h));
     if(hit) return hit.name;
   }
-  // 2. Khớp tên mã nhân vật trong ios_bundle_index.json (m: meshes, t: textures)
   if(IOS_RES.bundleIndex && IOS_RES.bundleIndex.bundles){
     const bundles = IOS_RES.bundleIndex.bundles;
-    const keys = (ch.codenames || []).map(x => String(x).toLowerCase()).filter(x => x.length >= 3);
     if(ch.bundleHint){
+      const h = ch.bundleHint.toLowerCase();
       for(const bpath of Object.keys(bundles)){
-        if(bpath.toLowerCase().includes(ch.bundleHint.toLowerCase())) return bpath;
+        if(bpath.toLowerCase().includes(h)) return bpath;
       }
     }
+    const keys = (ch.codenames || []).map(x => String(x).toLowerCase()).filter(x => x.length >= 3);
     for(const [bpath, info] of Object.entries(bundles)){
-      const meshes = (info.m || []).map(x => String(x[1] || '').toLowerCase());
+      const meshes = (info.m || []).map(x => idxNameOf(x).toLowerCase());
       for(const kw of keys){
-        if(meshes.some(mn => mn.includes('_sc_' + kw) || mn.includes('_' + kw + '_'))) return bpath;
+        if(meshes.some(mn => mn.includes('_sc_' + kw) || mn.includes('_' + kw + '_') || mn.endsWith('_' + kw + '_mesh'))) return bpath;
       }
     }
   }
   return null;
 }
 
-// Trích xuất tập từ khóa đặc trưng từ codename API ("1") và tên vật phẩm ("3") để khớp donor trong ios_bundle_index.json
+// Lấy toàn bộ danh sách các bộ trang phục thật có sẵn trong bundleIndex theo danh mục & giới tính & phiên bản SF
+function listAvailableDonorSets(cat, targetGender, targetSfVer){
+  if(!IOS_RES.bundleIndex || !IOS_RES.bundleIndex.bundles) return [];
+  const partRx = categoryPartRegex(cat);
+  const gRx = targetGender === 'female' ? /^female_/i : /^male_/i;
+  const out = [];
+  const seen = new Set();
+  for(const [bpath, info] of Object.entries(IOS_RES.bundleIndex.bundles)){
+    const sv = Number(info.sv) || 22;
+    if(targetSfVer && ((targetSfVer >= 22) !== (sv >= 22))) continue;
+    const isClothBundle = /\/optionalab_\d+\./i.test(bpath);
+    const meshes = (info.m || []).map(idxNameOf);
+    for(const mn of meshes){
+      if(partRx && !partRx.test(mn)) continue;
+      if(targetGender && /^male_|^female_/i.test(mn) && !gRx.test(mn)) continue;
+      const sk = extractMeshSetKey(mn);
+      if(!sk) continue;
+      const k = bpath + '|' + sk;
+      if(seen.has(k)) continue;
+      seen.add(k);
+      const base = bpath.split('/').pop().split('.')[0];
+      out.push({
+        bundlePath: bpath,
+        bundleShort: base,
+        setKey: sk,
+        label: `${sk} (${base}${isClothBundle ? ' • Đồ' : ' • NV'})`,
+        isCloth: isClothBundle,
+        sv
+      });
+    }
+  }
+  out.sort((a,b) => (Number(b.isCloth) - Number(a.isCloth)) || a.setKey.localeCompare(b.setKey));
+  return out;
+}
+
 function extractItemTokens(it){
   const stop = new Set(['icon','avatar','male','female','cos','sc','top','bottom','head','hair','shoe','shoes','mask','accessory','facepaint','headadditive','weapon','skin','skins','the','of','and','for','in','on','set','part','mesh','basic']);
   const raw = `${it.code || ''} ${it.name || ''}`.toLowerCase();
@@ -1651,36 +1716,60 @@ function extractItemTokens(it){
   return [...new Set(toks)];
 }
 
-function resolveDonorBundleForItem(it, targetBundlePath){
+function resolveDonorBundleForItem(it, targetBundlePath, targetChar = null){
   if(!IOS_RES.bundleIndex || !IOS_RES.bundleIndex.bundles) return null;
+  if(it.cat === 'Súng') return null;
   const partRx = categoryPartRegex(it.cat);
   const toks = extractItemTokens(it);
   if(!toks.length) return null;
+  const targetInfo = targetBundlePath ? IOS_RES.bundleIndex.bundles[targetBundlePath] : null;
+  const targetSv = (targetInfo && targetInfo.sv) || (targetChar && targetChar.sfVer) || 22;
+  const targetGender = targetChar ? targetChar.gender : '';
+
   const codeCore = String(it.code || '').toLowerCase()
     .replace(/^icon_avatar_(?:male_|female_)?(?:cos_|sc_)?(?:top_|bottom_|head_|hair_|shoe_|shoes_|mask_|accessory_|headadditive_)?/i, '')
     .replace(/^icon_/i, '')
     .trim();
 
-  let bestPath = null, bestScore = 0;
+  let best = null;
   for(const [bpath, info] of Object.entries(IOS_RES.bundleIndex.bundles)){
     if(targetBundlePath && bpath.toLowerCase() === targetBundlePath.toLowerCase()) continue;
-    const meshNames = (info.m || []).map(x => String(x[1] || ''));
-    const texNames = (info.t || []).map(x => String(x[1] || ''));
-    const candMeshes = partRx ? meshNames.filter(n => partRx.test(n)) : meshNames;
-    const candTexs = partRx ? texNames.filter(n => partRx.test(n)) : texNames;
-    if(!candMeshes.length && !candTexs.length) continue;
+    const sv = Number(info.sv) || 22;
+    if((targetSv >= 22) !== (sv >= 22)) continue; // Bảo vệ schema UMAMeshData (v22 59 trường vs v17 55 trường)
 
-    const hay = (candMeshes.join(' ') + ' ' + candTexs.join(' ')).toLowerCase();
-    let score = 0;
-    if(codeCore && codeCore.length >= 4 && hay.includes(codeCore)) score += 100;
-    let matchedToks = 0;
-    for(const tk of toks){
-      if(hay.includes(tk)){ matchedToks++; score += (tk.length >= 5 ? 12 : 7); }
+    const meshNames = (info.m || []).map(idxNameOf);
+    const candMeshes = partRx ? meshNames.filter(n => partRx.test(n)) : meshNames;
+    if(!candMeshes.length) continue;
+
+    // Nhóm các mesh trong bundle theo setKey (vì 1 bundle như optionalab_682 chứa nhiều bộ đồ khác nhau)
+    const bySet = new Map();
+    for(const mn of candMeshes){
+      if(targetGender && /^male_|^female_/i.test(mn)){
+        const isF = /^female_/i.test(mn);
+        if((targetGender === 'female') !== isF) continue;
+      }
+      const sk = extractMeshSetKey(mn);
+      if(!sk) continue;
+      if(!bySet.has(sk)) bySet.set(sk, []);
+      bySet.get(sk).push(mn);
     }
-    if(matchedToks === toks.length && toks.length >= 1) score += 25;
-    if(score > bestScore){ bestScore = score; bestPath = bpath; }
+
+    for(const [sk, mlist] of bySet.entries()){
+      let score = 0;
+      if(codeCore && codeCore.length >= 4 && (sk === codeCore || sk.includes(codeCore) || codeCore.includes(sk))){
+        score += 120;
+      }
+      let matchedToks = 0;
+      for(const tk of toks){
+        if(sk.includes(tk)){ matchedToks++; score += (tk.length >= 5 ? 16 : 9); }
+      }
+      if(matchedToks === toks.length && toks.length >= 1) score += 25;
+      if(score >= 30 && (!best || score > best.score)){
+        best = { bundlePath: bpath, setKey: sk, score, sv };
+      }
+    }
   }
-  return bestScore >= 20 ? { bundlePath: bestPath, score: bestScore } : null;
+  return best;
 }
 
 // BỘ MÁY UNITYFS + SERIALIZEDFILE V22 + LZMA EXACT-SIZE REPACKER (ĐÃ KIỂM CHỨNG 100% TRÊN BUNDLE THẬT)
@@ -1862,38 +1951,49 @@ const UNITYFS_TOOL = (() => {
     return { sig, ver, uVer, uRev, headerSize, origSize: buf.length, nodes };
   }
 
-  function parseSF22(data){
+  function parseSF(data){
     const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
-    const version = dv.getUint32(8, false);
-    if(version < 22) throw new Error('Chỉ hỗ trợ SerializedFile v22+ (hiện tại v' + version + ')');
-    const endian = data[16];
+    const sfVer = dv.getUint32(8, false);
+    if(sfVer < 15) throw new Error('SerializedFile phiên bản quá cũ: v' + sfVer);
+    let pos = 16;
+    const endian = data[pos]; pos += 4;
     const le = (endian === 0);
-    const dataOff = Number(dv.getBigUint64(32, false));
-    let pos = 48;
+    let dataOff;
+    if(sfVer >= 22){
+      dataOff = Number(dv.getBigUint64(32, false));
+      pos = 48;
+    } else {
+      dataOff = dv.getUint32(12, false);
+    }
+    const uVerStart = pos;
     while(pos < data.length && data[pos] !== 0) pos++;
-    pos += 1; // unityVer null
+    const uVer = DEC.decode(data.subarray(uVerStart, pos));
+    pos += 1; // null
     pos += 4; // targetPlatform
     const enableTT = data[pos++];
     const tc = dv.getInt32(pos, le); pos += 4;
     const types = [];
+    const nodeSz = sfVer >= 19 ? 32 : 24;
     for(let i = 0; i < tc; i++){
       const cid = dv.getInt32(pos, le); pos += 4;
       pos += 3; // isStripped + scriptTypeIndex
       if(cid === 114) pos += 16;
-      pos += 16;
+      pos += 16; // oldTypeHash
       let isUmaMesh = false;
       if(enableTT){
         const nn = dv.getInt32(pos, le);
         const sbl = dv.getInt32(pos + 4, le);
         pos += 8;
-        pos += nn * 32;
+        pos += nn * nodeSz;
         if(cid === 114 && sbl > 0){
           const sb = DEC.decode(data.subarray(pos, pos + sbl));
           if(sb.includes('UMAMeshData')) isUmaMesh = true;
         }
         pos += sbl;
-        const dc = dv.getInt32(pos, le);
-        pos += 4 + dc * 4;
+        if(sfVer >= 21){
+          const dc = dv.getInt32(pos, le);
+          pos += 4 + dc * 4;
+        }
       }
       types.push({ cid, isUmaMesh });
     }
@@ -1902,11 +2002,15 @@ const UNITYFS_TOOL = (() => {
     for(let i = 0; i < oc; i++){
       pos = (pos + 3) & ~3;
       const entryPos = pos;
-      const pid = dv.getBigInt64(pos, le);
-      const bstart = Number(dv.getBigUint64(pos + 8, le));
-      const bsize = dv.getUint32(pos + 16, le);
-      const tidx = dv.getInt32(pos + 20, le);
-      pos += 24;
+      const pid = dv.getBigInt64(pos, le); pos += 8;
+      let bstart;
+      if(sfVer >= 22){
+        bstart = Number(dv.getBigUint64(pos, le)); pos += 8;
+      } else {
+        bstart = dv.getUint32(pos, le); pos += 4;
+      }
+      const bsize = dv.getUint32(pos, le); pos += 4;
+      const tidx = dv.getInt32(pos, le); pos += 4;
       const t = types[tidx] || { cid: -1, isUmaMesh: false };
       const raw = data.subarray(dataOff + bstart, dataOff + bstart + bsize);
       let name = '';
@@ -1919,32 +2023,54 @@ const UNITYFS_TOOL = (() => {
       }
       objs.push({ entryPos, pid: pid.toString(), pidBig: pid, bstart, bsize, tidx, cid: t.cid, isUmaMesh: t.isUmaMesh, name, data: raw });
     }
-    return { le, dataOff, objs, metaBytes: new Uint8Array(data.subarray(0, dataOff)) };
+    return { sfVer, uVer, le, dataOff, objs, metaBytes: new Uint8Array(data.subarray(0, dataOff)) };
   }
 
-  function parseTex2DLayout(b, le = true){
+  function parseTex2DLayout(b, sfVer, le = true){
     const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
     let p = 0;
     const nlen = dv.getUint32(p, le); p += 4;
     const name = DEC.decode(b.subarray(p, p + nlen));
     p += (nlen + 3) & ~3;
     const afterName = p;
-    p += 36;
-    const mlen = dv.getUint32(p, le); p += 4 + ((mlen + 3) & ~3);
-    p += 48;
-    const pblen = dv.getUint32(p, le); p += 4 + ((pblen + 3) & ~3);
-    const imgLenOff = p;
-    const imgLen = dv.getUint32(p, le); p += 4;
-    const imgData = b.subarray(p, p + imgLen);
-    p += (imgLen + 3) & ~3;
-    const sOff = Number(dv.getBigUint64(p, le));
-    const sSz = dv.getUint32(p + 8, le);
-    return { name, afterName, imgLenOff, imgData, sOff, sSz };
+    let w, h, csz, fmt, mcnt, imgLenOff, imgLen, imgData, sOff, sSz;
+    if(sfVer >= 22){
+      w = dv.getInt32(p + 8, le);
+      h = dv.getInt32(p + 12, le);
+      csz = dv.getInt32(p + 16, le);
+      fmt = dv.getInt32(p + 24, le);
+      mcnt = dv.getInt32(p + 28, le);
+      p += 36;
+      const mlen = dv.getUint32(p, le); p += 4 + ((mlen + 3) & ~3);
+      p += 48;
+      const pblen = dv.getUint32(p, le); p += 4 + ((pblen + 3) & ~3);
+      imgLenOff = p;
+      imgLen = dv.getUint32(p, le); p += 4;
+      imgData = b.subarray(p, p + imgLen);
+      p += (imgLen + 3) & ~3;
+      sOff = Number(dv.getBigUint64(p, le));
+      sSz = dv.getUint32(p + 8, le);
+    } else {
+      // SF v17 (Unity 2018.4.11f1): 76-byte middle header, 4-byte StreamingInfo offset
+      w = dv.getInt32(p + 8, le);
+      h = dv.getInt32(p + 12, le);
+      csz = dv.getInt32(p + 16, le);
+      fmt = dv.getInt32(p + 20, le);
+      mcnt = dv.getInt32(p + 24, le);
+      p += 76;
+      imgLenOff = p;
+      imgLen = dv.getUint32(p, le); p += 4;
+      imgData = b.subarray(p, p + imgLen);
+      p += (imgLen + 3) & ~3;
+      sOff = dv.getUint32(p, le);
+      sSz = dv.getUint32(p + 4, le);
+    }
+    return { name, afterName, w, h, csz, fmt, mcnt, imgLenOff, imgData, sOff, sSz };
   }
 
-  function swapTex2DInline(targetBytes, donorBytes, donorRess, le = true){
-    const t = parseTex2DLayout(targetBytes, le);
-    const d = parseTex2DLayout(donorBytes, le);
+  function swapTex2DInline(targetBytes, targetSfVer, donorBytes, donorSfVer, donorRess, le = true){
+    const t = parseTex2DLayout(targetBytes, targetSfVer, le);
+    const d = parseTex2DLayout(donorBytes, donorSfVer, le);
     let pixels;
     if(d.imgData.length > 0){
       pixels = d.imgData;
@@ -1953,16 +2079,32 @@ const UNITYFS_TOOL = (() => {
     } else {
       throw new Error('Texture nguồn không có dữ liệu ảnh: ' + d.name);
     }
+    // Giữ nguyên cấu trúc header của phiên bản target (v17 hoặc v22), chỉ cập nhật W/H/CompleteSize/Format/MipCount từ donor
+    const mid = new Uint8Array(targetBytes.subarray(t.afterName, t.imgLenOff));
+    const mdv = new DataView(mid.buffer);
+    if(targetSfVer >= 22){
+      mdv.setInt32(8, d.w, le);
+      mdv.setInt32(12, d.h, le);
+      mdv.setInt32(16, d.csz, le);
+      mdv.setInt32(20, 0, le);
+      mdv.setInt32(24, d.fmt, le);
+      mdv.setInt32(28, d.mcnt, le);
+    } else {
+      mdv.setInt32(8, d.w, le);
+      mdv.setInt32(12, d.h, le);
+      mdv.setInt32(16, d.csz, le);
+      mdv.setInt32(20, d.fmt, le);
+      mdv.setInt32(24, d.mcnt, le);
+    }
     const pad = (4 - (pixels.length % 4)) % 4;
-    const midLen = d.imgLenOff - d.afterName;
-    const out = new Uint8Array(t.afterName + midLen + 4 + pixels.length + pad + 16);
+    const streamEmptyLen = targetSfVer >= 22 ? 16 : 12;
+    const out = new Uint8Array(t.afterName + mid.length + 4 + pixels.length + pad + streamEmptyLen);
     const odv = new DataView(out.buffer);
     let w = 0;
     out.set(targetBytes.subarray(0, t.afterName), w); w += t.afterName;
-    out.set(donorBytes.subarray(d.afterName, d.imgLenOff), w); w += midLen;
+    out.set(mid, w); w += mid.length;
     odv.setUint32(w, pixels.length, le); w += 4;
-    out.set(pixels, w); w += pixels.length + pad;
-    // 16 byte cuối mặc định là 0 (StreamingInfo rỗng)
+    out.set(pixels, w);
     return { bytes: out, oldSlice: [t.sOff, t.sSz] };
   }
 
@@ -1977,7 +2119,7 @@ const UNITYFS_TOOL = (() => {
     return out;
   }
 
-  function rebuildSF22(sf, replacements){
+  function rebuildSF(sf, replacements){
     const meta = new Uint8Array(sf.metaBytes);
     const mdv = new DataView(meta.buffer);
     const parts = [];
@@ -1989,11 +2131,20 @@ const UNITYFS_TOOL = (() => {
       const payload = replacements.get(o.pid) || o.data;
       parts.push(payload);
       bodyLen += payload.length;
-      mdv.setBigUint64(o.entryPos + 8, BigInt(newStart), sf.le);
-      mdv.setUint32(o.entryPos + 16, payload.length, sf.le);
+      if(sf.sfVer >= 22){
+        mdv.setBigUint64(o.entryPos + 8, BigInt(newStart), sf.le);
+        mdv.setUint32(o.entryPos + 16, payload.length, sf.le);
+      } else {
+        mdv.setUint32(o.entryPos + 8, newStart, sf.le);
+        mdv.setUint32(o.entryPos + 12, payload.length, sf.le);
+      }
     }
     const totalSize = meta.length + bodyLen;
-    mdv.setBigUint64(24, BigInt(totalSize), false);
+    if(sf.sfVer >= 22){
+      mdv.setBigUint64(24, BigInt(totalSize), false);
+    } else {
+      mdv.setUint32(4, totalSize, false);
+    }
     const out = new Uint8Array(totalSize);
     out.set(meta, 0);
     let w = meta.length;
@@ -2015,7 +2166,6 @@ const UNITYFS_TOOL = (() => {
       curOff += ndata.length;
     }
 
-    // Build uncompressed BlocksInfo
     let infoLen = 16 + 4 + blocks.length * 10 + 4;
     const pathBytes = dirEntries.map(d => ENC.encode(d.path));
     for(const pb of pathBytes) infoLen += 20 + pb.length + 1;
@@ -2043,7 +2193,8 @@ const UNITYFS_TOOL = (() => {
     const uVerB = ENC.encode(parsed.uVer);
     const uRevB = ENC.encode(parsed.uRev);
     const prefixLen = sigB.length + 1 + 4 + uVerB.length + 1 + uRevB.length + 1;
-    const hdrLen = (prefixLen + 20 + 15) & ~15;
+    // UnityFS v6 không align 16 byte sau header; v7/v8 align 16 byte
+    const hdrLen = parsed.ver >= 7 ? ((prefixLen + 20 + 15) & ~15) : (prefixLen + 20);
     const dataTotal = compChunks.reduce((s, c) => s + c.length, 0);
     const minTotal = hdrLen + dataTotal + info.length;
     const exactMatch = (targetExactSize && targetExactSize >= minTotal);
@@ -2063,7 +2214,7 @@ const UNITYFS_TOOL = (() => {
     odv.setUint32(w, 0x000000C0, false); w += 4;
     w = hdrLen;
     for(const c of compChunks){ out.set(c, w); w += c.length; }
-    w += gap; // zero padding
+    w += gap;
     out.set(info, w);
     return { bytes: out, exactMatch, gap, minTotal };
   }
@@ -2072,8 +2223,8 @@ const UNITYFS_TOOL = (() => {
     const s = String(name || '').toLowerCase();
     if(/_n_mesh$/.test(s)) return 'mesh_n';
     if(/_mesh$/.test(s)) return 'mesh';
-    if(/_body_.*_d$/.test(s)) return 'body_d';
-    if(/_d$/.test(s)) return 'tex_d';
+    if(/_body_.*_d$|_upperbody_.*_d$/.test(s)) return 'body_d';
+    if(/_d$|_d_a$/.test(s)) return 'tex_d';
     if(/_n$/.test(s)) return 'tex_n';
     if(/_s$/.test(s)) return 'tex_s';
     return '';
@@ -2084,80 +2235,29 @@ const UNITYFS_TOOL = (() => {
     const cabNode = parsed.nodes.find(n => !n.path.endsWith('.resS') && !n.path.endsWith('.resource'));
     if(!cabNode) throw new Error('Không tìm thấy tệp CAB trong UnityFS');
     const ressNode = parsed.nodes.find(n => n.path.endsWith('.resS')) || null;
-    const sf = parseSF22(cabNode.data);
+    const sf = parseSF(cabNode.data);
     const meshes = sf.objs.filter(o => o.cid === 114 && (o.isUmaMesh || /_Mesh$/i.test(o.name)));
-    const textures = sf.objs.filter(o => o.cid === 28 && o.name);
+    const textures = sf.objs.filter(o => o.cid === 28 && o.name && !/^(vfx_|matcap|default-)/i.test(o.name));
     return { parsed, cabNode, ressNode, sf, meshes, textures };
   }
 
-  async function autoPatchBundles(targetRaw, donorRaw, filterPart = ''){
-    const tInfo = await inspectBundle(targetRaw);
-    const dInfo = await inspectBundle(donorRaw);
-    const partRx = filterPart ? new RegExp(filterPart, 'i') : null;
-
-    const tMeshes = partRx ? tInfo.meshes.filter(m => partRx.test(m.name)) : tInfo.meshes;
-    const dMeshes = partRx ? dInfo.meshes.filter(m => partRx.test(m.name)) : dInfo.meshes;
-    const tTexs = partRx ? tInfo.textures.filter(t => partRx.test(t.name)) : tInfo.textures;
-    const dTexs = partRx ? dInfo.textures.filter(t => partRx.test(t.name)) : dInfo.textures;
-
-    const repl = new Map();
-    const zeroSlices = [];
-    const log = [];
-
-    // Ghép UMAMeshData theo slot (_N_Mesh, _Mesh)
-    const dMeshBySlot = new Map();
-    for(const dm of dMeshes){
-      const k = slotKey(dm.name) || 'mesh';
-      if(!dMeshBySlot.has(k)) dMeshBySlot.set(k, dm);
+  function filterBySetAndGender(list, setKey, targetGender){
+    let out = list;
+    if(targetGender){
+      const gRx = targetGender === 'female' ? /^female_/i : /^male_/i;
+      const byG = out.filter(x => !/^male_|^female_/i.test(x.name) || gRx.test(x.name));
+      if(byG.length) out = byG;
     }
-    for(const tm of tMeshes){
-      const k = slotKey(tm.name) || 'mesh';
-      const dm = dMeshBySlot.get(k) || dMeshes[0];
-      if(!dm) continue;
-      repl.set(tm.pid, swapUmaMesh(tm.data, dm.data, tInfo.sf.le));
-      log.push(`Mesh: ${tm.name} ← ${dm.name}`);
+    if(setKey){
+      const sk = String(setKey).toLowerCase();
+      const bySet = out.filter(x => x.name.toLowerCase().includes(sk));
+      if(bySet.length) out = bySet;
     }
-
-    // Ghép Texture2D theo slot (body_d, tex_d, tex_n, tex_s)
-    const dTexBySlot = new Map();
-    for(const dt of dTexs){
-      const k = slotKey(dt.name);
-      if(k && !dTexBySlot.has(k)) dTexBySlot.set(k, dt);
-    }
-    for(const tt of tTexs){
-      const k = slotKey(tt.name);
-      const dt = k ? dTexBySlot.get(k) : null;
-      if(!dt) continue;
-      const swapped = swapTex2DInline(tt.data, dt.data, dInfo.ressNode ? dInfo.ressNode.data : null, tInfo.sf.le);
-      repl.set(tt.pid, swapped.bytes);
-      if(swapped.oldSlice[1] > 0) zeroSlices.push(swapped.oldSlice);
-      log.push(`Texture: ${tt.name} ← ${dt.name}`);
-    }
-
-    if(!repl.size) throw new Error('Không ghép được cặp UMAMeshData/Texture2D nào giữa 2 bundle');
-
-    const newCab = rebuildSF22(tInfo.sf, repl);
-    const nodeMap = new Map();
-    for(const nd of tInfo.parsed.nodes){
-      if(nd.path === tInfo.cabNode.path){
-        nodeMap.set(nd.path, newCab);
-      } else if(tInfo.ressNode && nd.path === tInfo.ressNode.path){
-        const ress = new Uint8Array(nd.data);
-        for(const [off, sz] of zeroSlices){
-          if(off >= 0 && off + sz <= ress.length) ress.fill(0, off, off + sz);
-        }
-        nodeMap.set(nd.path, ress);
-      } else {
-        nodeMap.set(nd.path, nd.data);
-      }
-    }
-
-    const packed = await packUnityFSLzmaExact(tInfo.parsed, nodeMap, targetRaw.length);
-    return { ...packed, patchedCount: repl.size, log };
+    return out;
   }
 
-  async function patchCharacterMultiPart(targetRaw, patchJobs){
-    // patchJobs: Array<{ label, cat, filterPart, donorRaw }>
+  async function patchCharacterMultiPart(targetRaw, patchJobs, targetGender = ''){
+    // patchJobs: Array<{ label, cat, filterPart, donorSetKey, donorRaw }>
     const tInfo = await inspectBundle(targetRaw);
     const repl = new Map();
     const zeroSlices = [];
@@ -2165,11 +2265,20 @@ const UNITYFS_TOOL = (() => {
 
     for(const job of patchJobs){
       const dInfo = await inspectBundle(job.donorRaw);
+      if((tInfo.sf.sfVer >= 22) !== (dInfo.sf.sfVer >= 22)){
+        throw new Error(
+          `Không thể ghép chéo phiên bản UMAMeshData: nhân vật đích dùng SF v${tInfo.sf.sfVer} (${tInfo.sf.uVer}), còn đồ nguồn "${job.label}" dùng SF v${dInfo.sf.sfVer} (${dInfo.sf.uVer}). Hãy chọn nhân vật có cùng nhãn SF v${dInfo.sf.sfVer} (vd: Ignis hoặc Alok Thức Tỉnh cho đồ v22).`
+        );
+      }
+
       const partRx = job.filterPart ? new RegExp(job.filterPart, 'i') : null;
       const tMeshes = partRx ? tInfo.meshes.filter(m => partRx.test(m.name)) : tInfo.meshes;
-      const dMeshes = partRx ? dInfo.meshes.filter(m => partRx.test(m.name)) : dInfo.meshes;
+      const dMeshesAll = partRx ? dInfo.meshes.filter(m => partRx.test(m.name)) : dInfo.meshes;
+      const dMeshes = filterBySetAndGender(dMeshesAll, job.donorSetKey || '', targetGender);
+
       const tTexs = partRx ? tInfo.textures.filter(t => partRx.test(t.name)) : tInfo.textures;
-      const dTexs = partRx ? dInfo.textures.filter(t => partRx.test(t.name)) : dInfo.textures;
+      const dTexsAll = partRx ? dInfo.textures.filter(t => partRx.test(t.name)) : dInfo.textures;
+      const dTexs = filterBySetAndGender(dTexsAll, job.donorSetKey || '', targetGender);
 
       const dMeshBySlot = new Map();
       for(const dm of dMeshes){
@@ -2195,7 +2304,7 @@ const UNITYFS_TOOL = (() => {
         const k = slotKey(tt.name);
         const dt = k ? dTexBySlot.get(k) : null;
         if(!dt) continue;
-        const swapped = swapTex2DInline(tt.data, dt.data, dInfo.ressNode ? dInfo.ressNode.data : null, tInfo.sf.le);
+        const swapped = swapTex2DInline(tt.data, tInfo.sf.sfVer, dt.data, dInfo.sf.sfVer, dInfo.ressNode ? dInfo.ressNode.data : null, tInfo.sf.le);
         repl.set(tt.pid, swapped.bytes);
         if(swapped.oldSlice[1] > 0) zeroSlices.push(swapped.oldSlice);
         log.push(`[${job.cat}] Texture: ${tt.name} ← ${dt.name}`);
@@ -2208,7 +2317,7 @@ const UNITYFS_TOOL = (() => {
 
     if(!repl.size) throw new Error('Không ghép được đối tượng UMAMeshData/Texture2D nào vào bundle đích.');
 
-    const newCab = rebuildSF22(tInfo.sf, repl);
+    const newCab = rebuildSF(tInfo.sf, repl);
     const nodeMap = new Map();
     for(const nd of tInfo.parsed.nodes){
       if(nd.path === tInfo.cabNode.path){
@@ -2229,6 +2338,10 @@ const UNITYFS_TOOL = (() => {
       throw new Error('Bundle UnityFS sau khi đóng gói không hợp lệ');
     }
     return { ...packed, patchedCount: repl.size, log };
+  }
+
+  async function autoPatchBundles(targetRaw, donorRaw, filterPart = '', donorSetKey = '', targetGender = ''){
+    return patchCharacterMultiPart(targetRaw, [{ label: donorSetKey || 'Thủ công', cat: 'Mod', filterPart, donorSetKey, donorRaw }], targetGender);
   }
 
   return { inspectBundle, autoPatchBundles, patchCharacterMultiPart };
@@ -3239,7 +3352,7 @@ function renderStep2Char(){
           </div>
           <div class="cbody">
             <div class="cname">${esc(c.name)}</div>
-            <div class="cmeta">${c.slots} vị trí${c.verified ? ' • Đã xác minh' : ''}</div>
+            <div class="cmeta">${c.slots} vị trí${c.sfVer ? ' • SF v' + c.sfVer : ''}${c.gender==='female' ? ' • Nữ' : ' • Nam'}</div>
             <div class="ctags">
               ${(c.tags || []).map(t => `<span class="ctag ${t.includes('Súng')?'gun':''}">${t.includes('Súng')?'🔫 ':'🧍 '}${esc(t)}</span>`).join('')}
               ${matchedBundle ? `<span class="ctag ok">✅ ${esc(matchedBundle.split('/').pop().split('.')[0])}</span>` : ''}
@@ -3278,14 +3391,20 @@ function renderStep3Items(){
   if(st.landing) return;
   if(!st.char) return renderStep2Char();
   st.step = 3; renderHeader();
+  const targetBundle = resolveCharacterTargetBundle(st.char);
+  const matchCache = new Map();
+  const getMatch = (it) => {
+    if(!matchCache.has(it.id)) matchCache.set(it.id, resolveDonorBundleForItem(it, targetBundle, st.char));
+    return matchCache.get(it.id);
+  };
   const q = st.q.toLowerCase().trim();
   const filtered = st.items.filter(it =>
     (st.cat === 'Tất cả' || it.cat === st.cat) &&
-    (!q || it.name.toLowerCase().includes(q) || it.id.includes(q) || String(it.type||'').includes(q))
+    (!st.onlyInZip || Boolean(getMatch(it))) &&
+    (!q || it.name.toLowerCase().includes(q) || it.id.includes(q) || String(it.type||'').includes(q) || String(it.code||'').toLowerCase().includes(q))
   );
   const shown = filtered.slice(0, st.pageLimit);
   const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
-  const targetBundle = resolveCharacterTargetBundle(st.char);
 
   const catCounts = {};
   for(const it of st.items) catCounts[it.cat] = (catCounts[it.cat] || 0) + 1;
@@ -3296,6 +3415,7 @@ function renderStep3Items(){
       <button class="pill" id="btnBack2">← Đổi nhân vật</button>
       <span class="pill active">${devLabel}</span>
       <span class="pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">👤 ${esc(st.char.name)}${targetBundle ? ' ✅' : ''}</span>
+      <button class="pill ${st.onlyInZip?'active':''}" id="btnOnlyZip">✅ Sẵn trong ZIP</button>
       <button class="pill" id="btnClr">🗑 Xóa chọn</button>
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
@@ -3354,7 +3474,7 @@ function renderStep3Items(){
             ${rTagHtml}
           </div>
           <div class="nm">${esc(it.name)}</div>
-          <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${esc(it.cat)}</div>
+          <div class="rl" style="color:${col}"><span class="dot" style="background:${col}"></span>${esc(it.cat)}${getMatch(it) ? ' <span style="color:#16a34a">✓</span>' : ''}</div>
         </div>`;
       }).join('') || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px 16px">
         <b style="display:block;font-size:15px;margin-bottom:6px">${st.items.length ? 'Không tìm thấy vật phẩm phù hợp' : (st.syncLoading ? 'Đang tải danh sách vật phẩm...' : 'Chưa có dữ liệu vật phẩm')}</b>
@@ -3366,6 +3486,7 @@ function renderStep3Items(){
 
   $('#btnBack2').onclick = renderStep2Char;
   $('#btnClr').onclick = () => { st.selected.clear(); renderStep3Items(); };
+  $('#btnOnlyZip').onclick = () => { st.onlyInZip = !st.onlyInZip; st.pageLimit = 80; renderStep3Items(); };
   if($('#btnSync')) $('#btnSync').onclick = () => syncFFItems(true);
   if($('#btnFetchRes')) $('#btnFetchRes').onclick = () => fetchIosResOnline(false);
   if($('#btnPickRes')){
@@ -3453,9 +3574,10 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
       donorCache.set(job.donorBundlePath, donorRaw);
     }
     patchJobs.push({
-      label: job.item.name,
+      label: job.donorSetKey ? `${job.item.name} → ${job.donorSetKey}` : job.item.name,
       cat: job.item.cat,
       filterPart: partFilterStringForCat(job.item.cat),
+      donorSetKey: job.donorSetKey || '',
       donorRaw
     });
   }
@@ -3463,7 +3585,7 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
   const stEl = $('#bldSt');
   if(stEl) stEl.textContent = 'Đang ghép UMAMeshData + Texture2D và nén LZMA khớp kích thước gốc...';
 
-  const res = await UNITYFS_TOOL.patchCharacterMultiPart(targetRaw, patchJobs);
+  const res = await UNITYFS_TOOL.patchCharacterMultiPart(targetRaw, patchJobs, st.char ? st.char.gender : '');
   const outPath = normalizeIosBundleOutPath(targetRec.name);
   const chosenSummary = resolvedJobs.map(j => `${j.item.cat} (${j.item.name})`).join(', ');
   const safeCharSlug = String(st.char.name || 'FF').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -3545,28 +3667,44 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs){
 }
 
 function openBundleResolveModal(targetBundlePath, itemMatches){
-  const bundleEntries = IOS_RES.entryList.filter(e => !/\.(txt|json|png|jpg|plist)$/i.test(e.basename) && e.uncompSize > 1024);
-  const mkOpts = (selectedPath) => {
-    const top = bundleEntries.slice(0, 350);
-    const hasSel = selectedPath && top.some(e => e.name.toLowerCase() === selectedPath.toLowerCase());
-    let html = '<option value="">-- Chọn bundle nguồn trong contentcache_ios.zip --</option>';
-    if(selectedPath && !hasSel){
-      const rec = IOS_RES.entries.get(selectedPath.toLowerCase());
-      if(rec) html += `<option value="${esc(rec.name)}" selected>✅ ${esc(rec.basename)} (${Math.round(rec.uncompSize/1024)} KB)</option>`;
+  const targetInfo = (IOS_RES.bundleIndex && targetBundlePath) ? IOS_RES.bundleIndex.bundles[targetBundlePath] : null;
+  const targetSv = (targetInfo && targetInfo.sv) || (st.char && st.char.sfVer) || 22;
+  const targetGender = st.char ? st.char.gender : 'male';
+
+  const avatarBundles = Object.keys((IOS_RES.bundleIndex && IOS_RES.bundleIndex.bundles) || {})
+    .filter(p => /\/optionalavatarres\//i.test(p))
+    .sort();
+
+  const mkTargetOpts = (selPath) => {
+    return '<option value="">-- Chọn bundle nhân vật đích --</option>' + avatarBundles.map(bp => {
+      const info = IOS_RES.bundleIndex.bundles[bp];
+      const base = bp.split('/').pop().split('.')[0];
+      const sample = (info.m && info.m[0]) ? extractMeshSetKey(idxNameOf(info.m[0])) : '';
+      return `<option value="${esc(bp)}" ${selPath && bp.toLowerCase()===selPath.toLowerCase()?'selected':''}>${esc(base)} • ${esc(sample)} (SF v${info.sv||22})</option>`;
+    }).join('');
+  };
+
+  const mkDonorSetOpts = (cat, selBundle, selSetKey) => {
+    const sets = listAvailableDonorSets(cat, targetGender, targetSv);
+    const valWanted = selBundle && selSetKey ? `${selBundle}|${selSetKey}` : '';
+    if(!sets.length){
+      return '<option value="">(Không có bộ nào cùng SF v' + targetSv + ' cho mục ' + esc(cat) + ' trong ZIP)</option>';
     }
-    html += top.map(e => `<option value="${esc(e.name)}" ${selectedPath && e.name.toLowerCase()===selectedPath.toLowerCase()?'selected':''}>${esc(e.basename)} (${Math.round(e.uncompSize/1024)} KB)</option>`).join('');
-    return html;
+    return '<option value="">-- Chọn bộ đồ thật CÓ SẴN trong contentcache_ios.zip --</option>' + sets.map(s => {
+      const v = `${s.bundlePath}|${s.setKey}`;
+      return `<option value="${esc(v)}" ${v.toLowerCase()===valWanted.toLowerCase()?'selected':''}>${esc(s.label)}</option>`;
+    }).join('');
   };
 
   modal(`<div class="modal" id="mo"><div class="box">
     <button class="x" id="mx">✕</button>
-    <h2>🔗 Xác nhận Bundle để ghép thật</h2>
-    <p class="sub">${IOS_RES.bundleIndex ? 'Một số món chưa tự khớp tên trong <code>ios_bundle_index.json</code>.' : 'Chưa có tệp <code>ios_bundle_index.json</code> nên chưa thể tự dò tên bundle.'} Hãy chọn bundle tương ứng bên dưới (CHƯA trừ điểm).</p>
-    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">👤 Bundle ĐÍCH của nhân vật ${esc(st.char.name)}:</label>
-    <select id="mr_target">${mkOpts(targetBundlePath || '')}</select>
+    <h2>🔗 Chọn bộ đồ thật trong ZIP để ghép</h2>
+    <p class="sub">Gói <code>contentcache_ios.zip</code> hiện có <b>67 nhân vật</b> và <b>6 gói trang phục (669, 676, 680, 681, 682, 685)</b>. Một số món bạn chọn chưa nằm trong 238 MB này — hãy chọn bộ đồ thật có sẵn bên dưới (cùng chuẩn <b>SF v${targetSv}</b>, <b>CHƯA trừ điểm</b>):</p>
+    <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">👤 Bundle ĐÍCH của nhân vật ${esc(st.char.name)} (SF v${targetSv}):</label>
+    <select id="mr_target">${mkTargetOpts(targetBundlePath || '')}</select>
     ${itemMatches.map((m, idx) => `
-      <label style="font-size:12px;font-weight:800;display:block;margin:6px 0 4px">${idx+1}. [${esc(m.item.cat)}] ${esc(m.item.name)} ${m.donorBundlePath?'✅':'⚠️'}:</label>
-      <select class="mr_donor" data-idx="${idx}">${mkOpts(m.donorBundlePath || '')}</select>
+      <label style="font-size:12px;font-weight:800;display:block;margin:6px 0 4px">${idx+1}. [${esc(m.item.cat)}] ${esc(m.item.name)} ${m.donorBundlePath?'✅ (tự khớp)':'⚠️ (chưa có trong ZIP → chọn thay thế)'}:</label>
+      <select class="mr_donor" data-idx="${idx}">${mkDonorSetOpts(m.item.cat, m.donorBundlePath, m.donorSetKey)}</select>
     `).join('')}
     <p class="err" id="mr_err"></p>
     <button class="cta pri" id="mr_go">⚡ Ghép UnityFS thật &amp; Xuất file (-1 điểm)</button>
@@ -3581,10 +3719,13 @@ function openBundleResolveModal(targetBundlePath, itemMatches){
     const jobs = [];
     document.querySelectorAll('.mr_donor').forEach(sel => {
       const idx = Number(sel.dataset.idx);
-      const dPath = sel.value;
-      if(dPath) jobs.push({ item: itemMatches[idx].item, donorBundlePath: dPath });
+      const rawVal = sel.value;
+      if(rawVal && rawVal.includes('|')){
+        const [dPath, setKey] = rawVal.split('|');
+        jobs.push({ item: itemMatches[idx].item, donorBundlePath: dPath, donorSetKey: setKey });
+      }
     });
-    if(!jobs.length) return err('Hãy chọn ít nhất 1 Bundle nguồn để ghép.');
+    if(!jobs.length) return err('Hãy chọn ít nhất 1 bộ đồ nguồn có sẵn trong ZIP để ghép.');
     st.char.customBundlePath = tPath;
     try{
       await executeRealIosBuild(tPath, jobs);
@@ -3637,8 +3778,8 @@ async function buildModPackage(){
 
   const targetBundlePath = resolveCharacterTargetBundle(st.char);
   const itemMatches = avatarItems.map(item => {
-    const m = resolveDonorBundleForItem(item, targetBundlePath);
-    return { item, donorBundlePath: m ? m.bundlePath : '' };
+    const m = resolveDonorBundleForItem(item, targetBundlePath, st.char);
+    return { item, donorBundlePath: m ? m.bundlePath : '', donorSetKey: m ? m.setKey : '' };
   });
 
   const allMatched = Boolean(targetBundlePath) && itemMatches.every(m => Boolean(m.donorBundlePath));
