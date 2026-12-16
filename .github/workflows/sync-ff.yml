@@ -58,10 +58,13 @@ jobs:
               if not iid or not name:
                   continue
 
-              if 'character' in typ and not any(b in name.lower() for b in ('bundle','box','crate','fragment','voucher','card','token','memory')):
-                  if iid not in seen_c:
-                      seen_c.add(iid)
-                      chars.append({'1': code, '2': iid, '3': name})
+              is_char_id = bool(re.match(r'^1010\d{5}$', iid))
+              is_char_typ = ('character' in typ or 'survivor' in typ or code.lower().startswith(('icon_face_', 'icon_char_')))
+              if is_char_id or is_char_typ:
+                  if not re.search(r'\b(bundle|box|crate|fragment|voucher|token|memory|trial|deluxe|pack|universal)\b', name.lower()):
+                      if iid not in seen_c:
+                          seen_c.add(iid)
+                          chars.append({'1': code, '2': iid, '3': name})
                   continue
 
               if iid in seen_i:
@@ -74,6 +77,7 @@ jobs:
               items.append({'1': code, '2': iid, '3': name, '5': rarity, '6': typ})
 
           items.sort(key=lambda x: (RARITY_RANK.get(x['5'], 99), x['3'].lower(), x['2']))
+          chars.sort(key=lambda x: (0 if x['2'].startswith('1010') else 1, x['2']))
 
           with open('ff_items.json', 'w', encoding='utf-8') as f:
               json.dump(items, f, ensure_ascii=False, separators=(',', ':'))
