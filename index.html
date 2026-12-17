@@ -1704,10 +1704,10 @@ async function scanExtraZipBundles(showToast = true){
     const knownWeapon = new Set(Object.keys((IOS_RES.weaponIndex && IOS_RES.weaponIndex.bundles) || {}).map(k => k.toLowerCase()));
     const candidates = IOS_RES.entryList.filter(e => {
       const bn = e.basename.toLowerCase();
-      if(e.uncompSize < 16384 || /\.(txt|json|png|jpg|plist|flag|manifest)$/i.test(bn)) return false;
+      if(e.uncompSize < 16384 || /\.(txt|json|png|jpg|plist|flag|manifest|tmp)$/i.test(bn)) return false;
       const key = e.name.toLowerCase();
-      if(knownAvatar.has(key) || knownWeapon.has(key)) return false;
-      return /^optionalab_(?:\d+|avatar_\d+|weapon_\d+|legendweapon_\d+)\./i.test(bn);
+      if(knownAvatar.has(key) && knownWeapon.has(key)) return false;
+      return /^optionalab_(?:\d+(?:_\d+)?|avatar_\d+|weapon_(?:\d+|base)|legendweapon_\d+|legendcloth_\d+|executionweapon_\d+|tailor_\d+|ip_[a-z0-9]+_\d+)\./i.test(bn);
     });
     if(!candidates.length){
       if(showToast) toast('ZIP hiện tại đã được lập chỉ mục đầy đủ (không có gói trang phục/súng mới)');
@@ -1721,21 +1721,20 @@ async function scanExtraZipBundles(showToast = true){
         const raw = await extractZipEntryBytes(IOS_RES.zipBytes, rec);
         if(raw.length < 64 || raw[0] !== 0x55 || raw[1] !== 0x6E) continue;
         const info = await UNITYFS_TOOL.inspectBundle(raw);
-        if(/weapon/i.test(rec.basename)){
-          const previews = (info.containers || []).map(c => c.key.split('/').pop()).filter(k => /preview_/i.test(k));
-          const wMeshes = info.meshes43.map(m => m.name).filter(n => /^(1P|3P|ST|IceWall)/i.test(n));
-          const wTexs = info.textures.map(t => t.name).filter(n => /^(1P|3P|IceWall)/i.test(n));
-          if(previews.length || wMeshes.length){
-            IOS_RES.weaponIndex.bundles[rec.name] = { sz: raw.length, sv: info.sf.sfVer, m: [...new Set(wMeshes)], t: [...new Set(wTexs)], p: [...new Set(previews)] };
-            addedWeapon++;
-          }
-        } else {
-          const umaMeshes = info.meshes.map(m => m.name);
+        const nameIsWeapon = /(?:weapon|executionweapon)/i.test(rec.basename);
+        const umaMeshes = info.meshes.map(m => m.name);
+        const previews = (info.containers || []).map(c => c.key.split('/').pop()).filter(k => /preview_/i.test(k) && !/\.wav$/i.test(k));
+        const wMeshes = info.meshes43.map(m => m.name).filter(n => /^(1P|3P|ST|IceWall)/i.test(n));
+        const wTexs = info.textures.map(t => t.name).filter(n => /^(1P|3P|IceWall)/i.test(n));
+        if(umaMeshes.length && !knownAvatar.has(rec.name.toLowerCase())){
           const umaTexs = info.textures.map(t => t.name);
-          if(umaMeshes.length){
-            IOS_RES.bundleIndex.bundles[rec.name] = { sz: raw.length, sv: info.sf.sfVer, m: [...new Set(umaMeshes)], t: [...new Set(umaTexs)] };
-            addedAvatar++;
-          }
+          IOS_RES.bundleIndex.bundles[rec.name] = { sz: raw.length, sv: info.sf.sfVer, m: [...new Set(umaMeshes)], t: [...new Set(umaTexs)] };
+          addedAvatar++;
+        }
+        const hasWeapon = (nameIsWeapon && (previews.length || wMeshes.length)) || (!umaMeshes.length && (previews.length || wMeshes.length)) || previews.length > 0 || (wMeshes.length >= 2 && wTexs.length >= 2);
+        if(hasWeapon && !knownWeapon.has(rec.name.toLowerCase())){
+          IOS_RES.weaponIndex.bundles[rec.name] = { sz: raw.length, sv: info.sf.sfVer, m: [...new Set(wMeshes)], t: [...new Set(wTexs)], p: [...new Set(previews)] };
+          addedWeapon++;
         }
       }catch(_){}
     }
@@ -2267,31 +2266,66 @@ function buildZipCatalogForChar(ch){
   const ffAvatarItems = st.items.filter(x => x.cat !== 'Súng');
   const findFfPngForZipItem = (cat, sk) => {
     const skL = String(sk || '').toLowerCase();
-    // Chỉ ghép ảnh thật sự trùng mã bộ đồ (tránh ghép nhầm Diwali26 -> Khủng Long Xanh Diwali Dino)
-    const exactCodeHit = ffAvatarItems.find(x => x.cat === cat && x.code && x.code.toLowerCase().includes('_' + skL));
-    if(exactCodeHit) return exactCodeHit.img;
+    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const skNorm = norm(skL);
+    const skNoZero = skL.replace(/_0+(\d+)/g, '_$1'); // bdk_001 -> bdk_1
+    const skAlt = norm(skNoZero);
+    const skBase = skL.replace(/_0*\d+$/, '');        // bdk_001 -> bdk
+    const parts = skL.split('_').filter(p => p.length >= 6 && !/^\d+$/.test(p));
+
+    const poolSame = ffAvatarItems.filter(x => x.cat === cat);
+    const poolNear = (cat === 'Đầu' || cat === 'Mặt nạ')
+      ? ffAvatarItems.filter(x => x.cat === 'Đầu' || x.cat === 'Mặt nạ')
+      : poolSame;
+
+    const tryMatch = (pool) => {
+      // 1. Khớp codename linh hoạt (cho phép lệch dấu _ hoặc số 0)
+      let hit = pool.find(x => {
+        if(!x.code) return false;
+        const cl = x.code.toLowerCase();
+        const cn = norm(cl);
+        return cl.includes('_' + skL) || cl.includes('_' + skNoZero) ||
+          (skNorm.length >= 4 && (cn.includes(skNorm) || (skAlt.length >= 4 && cn.includes(skAlt))));
+      });
+      if(hit) return hit;
+
+      // 2. Khớp mã gốc (vd bdk_001..003 -> _bdk hoặc _bdk_)
+      if(skBase.length >= 3 && !/\d{2}$/.test(skL) && !['top','hat','cap','cat','bat','red','boy','man','gun','set','new'].includes(skBase)){
+        const rxBase = new RegExp('(?:^|_)' + skBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:_|$)', 'i');
+        hit = pool.find(x => x.code && rxBase.test(x.code));
+        if(hit) return hit;
+      }
+
+      // 3. Khớp tên hiển thị khi không có mã hoặc khác định dạng (tránh ghép nhầm theo năm/sự kiện)
+      if(skNorm.length >= 6 && !/\d{2}$/.test(skL) && !/diwali|rank|csrank|basic|storm/.test(skL)){
+        hit = pool.find(x => norm(x.name).includes(skNorm));
+        if(hit) return hit;
+      }
+
+      // 4. Khớp từng đoạn mã dài >= 6 ký tự (tránh ghép nhầm từ chung như white/black/basic/diwali)
+      for(const p of parts){
+        if(/^(?:common|basic|white|black|green|brown|yellow|purple|orange|normal|default|flamedino|diwali|female|summer|winter|golden|silver|shadow|street|battle|animal)$/.test(p)) continue;
+        const rxPart = new RegExp('(?:^|_)' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:_|$)', 'i');
+        hit = pool.find(x => x.code && rxPart.test(x.code));
+        if(hit) return hit;
+      }
+      return null;
+    };
+
+    const matched = tryMatch(poolSame) || tryMatch(poolNear);
+    if(matched) return matched.img;
+
     const exactNameHints = {
-      soccer: ['soccer'],
-      biker: ['biker'],
-      techwear: ['techwear'],
-      baseball: ['baseball'],
-      djmale_awakening: ['alok'],
-      djmale: ['alok'],
-      monkeygod: ['wukong'],
-      bounty: ['chrono'],
-      nurse: ['olivia'],
-      richgirl: ['caroline'],
-      kelly_awakening: ['kelly'],
-      hayato_awakening: ['hayato'],
-      samurai: ['hayato'],
-      moco_awakening: ['moco'],
-      hackergirl: ['moco'],
-      andrew_awakening: ['andrew']
+      soccer: ['soccer'], biker: ['biker'], techwear: ['techwear'], baseball: ['baseball'],
+      djmale_awakening: ['alok'], djmale: ['alok'], monkeygod: ['wukong'], bounty: ['chrono'],
+      nurse: ['olivia'], richgirl: ['caroline'], kelly_awakening: ['kelly'],
+      hayato_awakening: ['hayato'], samurai: ['hayato'], moco_awakening: ['moco'],
+      hackergirl: ['moco'], andrew_awakening: ['andrew']
     };
     const kws = exactNameHints[skL] || [];
     for(const kw of kws){
       const rx = new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-      const hit = ffAvatarItems.find(x => x.cat === cat && rx.test(x.name));
+      const hit = poolSame.find(x => rx.test(x.name));
       if(hit) return hit.img;
     }
     return charImgByCode.get(skL) || '';
@@ -2303,7 +2337,7 @@ function buildZipCatalogForChar(ch){
     if(targetBundlePath && bpath.toLowerCase() === targetBundlePath.toLowerCase()) continue;
     const sv = Number(info.sv) || 22;
     if((targetSv >= 22) !== (sv >= 22)) continue;
-    const isCloth = /\/optionalab_\d+\./i.test(bpath);
+    const isCloth = /\/optionalab_(?:\d+(?:_\d+)?|legendcloth_\d+|tailor_\d+)\./i.test(bpath);
     const bShort = bpath.split('/').pop().split('.')[0];
     const bTag = bShort.replace(/^optionalab_(?:avatar_)?/i, '');
 
@@ -4413,6 +4447,7 @@ function parsePreviewWeaponKey(previewFilename){
     const sk = s.replace(/^icewall_bunker_(?:new_)?/, '');
     return { group: 'Bom keo', weaponPrefix: 'icewall_bunker', skinKey: sk, fullKey: s };
   }
+  s = s.replace(/^(?:pw|sw|mw|ew)_/, ''); // Vá preview_sw_eagle_bard -> eagle_bard
   const m = s.match(/^([a-z0-9]+)_(.+)$/);
   if(!m) return null;
   const wp = m[1], sk = m[2];
