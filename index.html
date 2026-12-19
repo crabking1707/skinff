@@ -3003,7 +3003,7 @@ const UNITYFS_TOOL = (() => {
     return out;
   }
 
-  function assembleUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize){
+  function buildNativeUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize){
     let infoLen = 16 + 4 + blocks.length * 10 + 4;
     const pathBytes = dirEntries.map(d => ENC.encode(d.path));
     for(const pb of pathBytes) infoLen += 20 + pb.length + 1;
@@ -3027,14 +3027,30 @@ const UNITYFS_TOOL = (() => {
       info.set(pb, ip); ip += pb.length + 1;
     }
 
+    // Nén bảng blocksInfo bằng LZ4 và đặt ở ĐẦU file đúng chuẩn UnityFS gốc của Free Fire iOS:
+    //   - UnityFS v6 (súng/NV 2018): fl = 0x43 (không pad 16 byte)
+    //   - UnityFS v8 (NV/đồ 2022.3): fl = 0x243 (pad header & pad sau blocksInfo lên bội số 16 byte)
+    const cInfoRaw = lz4CompressBlock(info);
+    let infoComp, infoCompType;
+    if(cInfoRaw.length < info.length){
+      infoComp = new Uint8Array(cInfoRaw.length);
+      infoComp.set(cInfoRaw);
+      infoCompType = 3; // LZ4HC flag chuẩn UnityFS
+    } else {
+      infoComp = info;
+      infoCompType = 0;
+    }
+    const fl = (parsed.ver >= 7 ? 0x00000240 : 0x00000040) | infoCompType;
+
     const sigB = ENC.encode(parsed.sig);
     const uVerB = ENC.encode(parsed.uVer);
     const uRevB = ENC.encode(parsed.uRev);
     const prefixLen = sigB.length + 1 + 4 + uVerB.length + 1 + uRevB.length + 1;
-    // UnityFS v6 không align 16 byte sau header; v7/v8 align 16 byte
     const hdrLen = parsed.ver >= 7 ? ((prefixLen + 20 + 15) & ~15) : (prefixLen + 20);
+    const infoEnd = hdrLen + infoComp.length;
+    const dataPos = (fl & 0x200) ? ((infoEnd + 15) & ~15) : infoEnd;
     const dataTotal = compChunks.reduce((s, c) => s + c.length, 0);
-    const minTotal = hdrLen + dataTotal + info.length;
+    const minTotal = dataPos + dataTotal;
     const exactMatch = Boolean(targetExactSize && targetExactSize >= minTotal);
     const gap = exactMatch ? (targetExactSize - minTotal) : 0;
     const finalSize = exactMatch ? targetExactSize : minTotal;
@@ -3047,127 +3063,123 @@ const UNITYFS_TOOL = (() => {
     out.set(uVerB, w); w += uVerB.length + 1;
     out.set(uRevB, w); w += uRevB.length + 1;
     odv.setBigUint64(w, BigInt(finalSize), false); w += 8;
+    odv.setUint32(w, infoComp.length, false); w += 4;
     odv.setUint32(w, info.length, false); w += 4;
-    odv.setUint32(w, info.length, false); w += 4;
-    odv.setUint32(w, 0x000000C0, false); w += 4;
-    w = hdrLen;
+    odv.setUint32(w, fl, false); w += 4;
+    out.set(infoComp, hdrLen);
+    w = dataPos;
     for(const c of compChunks){ out.set(c, w); w += c.length; }
-    w += gap;
-    out.set(info, w);
-    return { bytes: out, exactMatch, gap, minTotal };
+    // Phần gap cuối file tự động là byte 0x00 (đúng chuẩn đệm EOF)
+    return { bytes: out, exactMatch, gap, minTotal, fl };
   }
 
-  async function compressNodeLz4Chunks(ndata, onTick){
-    const CHUNK = 131072; // 128 KB chuẩn UnityFS
-    const blocks = [], chunks = [];
-    let totalCb = 0, idx = 0;
-    for(let off = 0; off < ndata.length; off += CHUNK){
-      const slice = ndata.subarray(off, Math.min(off + CHUNK, ndata.length));
-      const c = lz4CompressBlock(slice);
-      if(c.length < slice.length){
-        const copy = new Uint8Array(c.length);
-        copy.set(c);
-        blocks.push({ ub: slice.length, cb: copy.length, bf: 0x0002 });
-        chunks.push(copy);
-        totalCb += copy.length;
-      } else {
-        blocks.push({ ub: slice.length, cb: slice.length, bf: 0x0000 });
-        chunks.push(slice);
-        totalCb += slice.length;
-      }
-      idx++;
-      if((idx & 15) === 0){
-        if(onTick) onTick(off + slice.length, ndata.length);
-        await new Promise(r => setTimeout(r, 0));
-      }
-    }
-    return { blocks, chunks, totalCb };
-  }
-
-  // ĐÓNG GÓI SIÊU TỐC:
-  //  - Bước 1: Nén LZ4 128KB/khối (~0.1–0.3s trên iPhone). Súng hoặc Ignis/Alok xong ngay lập tức!
-  //  - Bước 2 (chỉ khi cần khớp dung lượng gốc tuyệt đối mà LZ4 hơi dư — vd Dimitri/Kapella/Natri):
-  //    Chỉ nén CAB bằng LZMA mode 1 (nhanh gấp 12 lần mode 5) + giữ .resS ở LZ4.
+  // ĐÓNG GÓI CHUẨN UNITYFS GỐC (fl=0x43 cho v6, fl=0x243 cho v8):
+  //  1. Gộp liền mạch CAB + .resS + .resource rồi cắt ĐỀU 128 KB (131.072 B)/block (chỉ block cuối < 128 KB).
+  //  2. Nén toàn bộ bằng LZ4 (bf=0x0003) trong ~0.15 giây.
+  //  3. Nếu tổng dung lượng vượt kích thước gốc, chỉ nén chọn lọc từng block 128 KB lớn nhất bằng LZMA mode 1 (bf=0x0001)
+  //     cho tới khi vừa khít <= targetExactSize rồi đệm 0x00 ở cuối file.
   async function packUnityFSFast(parsed, nodeMap, targetExactSize, opts = {}){
     const exactRequired = opts.exactRequired !== false;
     const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : null;
 
     const dirEntries = [];
-    const nodeDataList = [];
-    let curOff = 0, totalUncomp = 0;
+    let totalUncomp = 0;
     for(const nd of parsed.nodes){
       const ndata = nodeMap.get(nd.path);
-      dirEntries.push({ off: curOff, size: ndata.length, flags: nd.flags, path: nd.path });
-      nodeDataList.push({ nd, ndata, isCab: !nd.path.endsWith('.resS') && !nd.path.endsWith('.resource') });
-      curOff += ndata.length;
+      dirEntries.push({ off: totalUncomp, size: ndata.length, flags: nd.flags, path: nd.path });
       totalUncomp += ndata.length;
+    }
+    const stream = new Uint8Array(totalUncomp);
+    for(let i = 0; i < parsed.nodes.length; i++){
+      stream.set(nodeMap.get(parsed.nodes[i].path), dirEntries[i].off);
     }
 
     if(onProgress) onProgress(`⚡ Đang nén nhanh LZ4 (${(totalUncomp / 1048576).toFixed(1)} MB)...`);
     await new Promise(r => setTimeout(r, 0));
 
-    // Pass 1: Pure-JS LZ4 cho tất cả các node (cực nhanh ~0.1–0.25s!)
-    const lz4PerNode = [];
-    const allLz4Blocks = [], allLz4Chunks = [];
-    let processed = 0;
-    for(const item of nodeDataList){
-      const baseDone = processed;
-      const r = await compressNodeLz4Chunks(item.ndata, (done) => {
+    const CHUNK = 131072; // Đúng 128 KB chuẩn UnityFS cho mọi block (trừ block cuối)
+    const rawChunks = [];
+    const blocks = [];
+    const compChunks = [];
+    let dataTotal = 0;
+
+    for(let off = 0, idx = 0; off < stream.length; off += CHUNK, idx++){
+      const slice = stream.subarray(off, Math.min(off + CHUNK, stream.length));
+      rawChunks.push(slice);
+      const c = lz4CompressBlock(slice);
+      if(c.length < slice.length){
+        const copy = new Uint8Array(c.length);
+        copy.set(c);
+        blocks.push({ ub: slice.length, cb: copy.length, bf: 0x0003 });
+        compChunks.push(copy);
+        dataTotal += copy.length;
+      } else {
+        blocks.push({ ub: slice.length, cb: slice.length, bf: 0x0000 });
+        compChunks.push(slice);
+        dataTotal += slice.length;
+      }
+      if((idx & 15) === 15){
         if(onProgress){
-          const pct = Math.min(99, Math.round(((baseDone + done) * 100) / Math.max(1, totalUncomp)));
+          const pct = Math.min(99, Math.round(((off + slice.length) * 100) / Math.max(1, totalUncomp)));
           onProgress(`⚡ Đang nén nhanh LZ4: ${pct}%...`);
         }
-      });
-      processed += item.ndata.length;
-      lz4PerNode.push(r);
-      for(const b of r.blocks) allLz4Blocks.push(b);
-      for(const c of r.chunks) allLz4Chunks.push(c);
-    }
-
-    const lz4Packed = assembleUnityFS(parsed, allLz4Blocks, allLz4Chunks, dirEntries, targetExactSize);
-    if(!exactRequired || lz4Packed.exactMatch){
-      return { ...lz4Packed, mode: 'LZ4' };
-    }
-
-    // Pass 2 (chỉ chạy cho nhân vật v17 như Dimitri/Kapella/Natri khi LZ4 hơi lớn hơn bản gốc):
-    // Nén riêng CAB bằng LZMA mode 1 (nhanh gấp 10–15x mode 5), giữ .resS ở LZ4 có sẵn!
-    if(onProgress) onProgress('⚡ Đang tối ưu dung lượng khớp gốc (LZMA nhanh cho CAB)...');
-    await new Promise(r => setTimeout(r, 0));
-
-    const hybBlocks = [], hybChunks = [];
-    for(let i = 0; i < nodeDataList.length; i++){
-      const item = nodeDataList[i];
-      if(item.isCab){
-        const cbytes = await lzmaCompressUnityBlock(item.ndata, 1);
-        hybBlocks.push({ ub: item.ndata.length, cb: cbytes.length, bf: 0x0001 });
-        hybChunks.push(cbytes);
-      } else {
-        for(const b of lz4PerNode[i].blocks) hybBlocks.push(b);
-        for(const c of lz4PerNode[i].chunks) hybChunks.push(c);
+        await new Promise(r => setTimeout(r, 0));
       }
     }
-    const hybPacked = assembleUnityFS(parsed, hybBlocks, hybChunks, dirEntries, targetExactSize);
-    if(hybPacked.exactMatch){
-      return { ...hybPacked, mode: 'LZMA1+LZ4' };
+
+    let packed = buildNativeUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize);
+    if(!exactRequired || packed.exactMatch){
+      return { ...packed, mode: 'LZ4' };
     }
 
-    // Pass 3 (hiếm gặp): nén cả .resS bằng LZMA mode 1
-    if(onProgress) onProgress('⏳ Đang nén thêm .resS (LZMA nhanh)...');
-    await new Promise(r => setTimeout(r, 0));
-    const fullBlocks = [], fullChunks = [];
-    for(let i = 0; i < nodeDataList.length; i++){
-      const item = nodeDataList[i];
-      if(item.isCab){
-        fullBlocks.push(hybBlocks[i]);
-        fullChunks.push(hybChunks[i]);
-      } else {
-        const cbytes = await lzmaCompressUnityBlock(item.ndata, 1);
-        fullBlocks.push({ ub: item.ndata.length, cb: cbytes.length, bf: 0x0001 });
-        fullChunks.push(cbytes);
+    // Chỉ nén chọn lọc những block 128 KB lớn nhất bằng LZMA mode 1 cho tới khi vừa khít dung lượng gốc
+    const order = blocks.map((b, i) => ({ i, cb: b.cb })).sort((a, b) => b.cb - a.cb);
+    let estTotal = packed.minTotal;
+    let lzmaCount = 0;
+
+    for(let k = 0; k < order.length; k++){
+      const idx = order[k].i;
+      if(onProgress){
+        const needKb = Math.max(1, Math.ceil((estTotal - targetExactSize) / 1024));
+        onProgress(`⚡ Đang tối ưu khớp kích thước gốc (còn dư ~${needKb} KB • khối ${lzmaCount + 1})...`);
+      }
+      await new Promise(r => setTimeout(r, 0));
+
+      const lzm = await lzmaCompressUnityBlock(rawChunks[idx], 1);
+      const saved = blocks[idx].cb - lzm.length;
+      if(saved > 0){
+        blocks[idx] = { ub: rawChunks[idx].length, cb: lzm.length, bf: 0x0001 };
+        compChunks[idx] = lzm;
+        estTotal -= saved;
+        lzmaCount++;
+      }
+      if(estTotal <= targetExactSize){
+        packed = buildNativeUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize);
+        if(packed.exactMatch){
+          return { ...packed, mode: `LZ4+LZMA1(${lzmaCount}/${blocks.length})` };
+        }
+        estTotal = packed.minTotal;
       }
     }
-    const fullPacked = assembleUnityFS(parsed, fullBlocks, fullChunks, dirEntries, targetExactSize);
-    return { ...fullPacked, mode: 'LZMA1' };
+
+    // Dự phòng cực hiếm: nếu tất cả block đã ở LZMA mode 1 mà vẫn dư vài KB, nén thêm mode 3 cho vài block lớn nhất
+    packed = buildNativeUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize);
+    if(!packed.exactMatch){
+      const order2 = blocks.map((b, i) => ({ i, cb: b.cb })).sort((a, b) => b.cb - a.cb);
+      for(let k = 0; k < Math.min(order2.length, 16); k++){
+        const idx = order2[k].i;
+        if(onProgress) onProgress(`⏳ Đang nén sâu thêm khối ${k + 1}...`);
+        await new Promise(r => setTimeout(r, 0));
+        const lzm3 = await lzmaCompressUnityBlock(rawChunks[idx], 3);
+        if(lzm3.length < blocks[idx].cb){
+          blocks[idx] = { ub: rawChunks[idx].length, cb: lzm3.length, bf: 0x0001 };
+          compChunks[idx] = lzm3;
+          packed = buildNativeUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize);
+          if(packed.exactMatch) return { ...packed, mode: 'LZMA3' };
+        }
+      }
+    }
+    return { ...packed, mode: 'LZ4+LZMA1' };
   }
 
   async function packUnityFSLzmaExact(parsed, nodeMap, targetExactSize, opts = {}){
@@ -3381,12 +3393,12 @@ const UNITYFS_TOOL = (() => {
 
     // 1. Nếu cùng bundle (vd M1887 Vũ Trụ Hủy Diệt LV1 -> LV7, hoặc 2 skin Bom keo/Chảo/Katana/M1917 trong cùng bundle):
     //    Chuyển hướng trực tiếp AssetBundle m_Container (1P, 3P, BackWP, Preview, VFX) để giữ 100% hiệu ứng + model!
+    let containerSwaps = 0;
     if(sameBundle && tInfo.abObj && tInfo.containers.length){
       const abNew = new Uint8Array(tInfo.abObj.data);
       const abDv = new DataView(abNew.buffer);
       const byKey = new Map(tInfo.containers.map(c => [c.key.toLowerCase(), c]));
       const dKAlt = /04$/.test(dK) ? dK.replace(/04$/, '03') : '';
-      let swCount = 0;
 
       for(const c of tInfo.containers){
         const kl = c.key.toLowerCase();
@@ -3407,17 +3419,20 @@ const UNITYFS_TOOL = (() => {
         abDv.setInt32(c.valOff + 8, dst.fileId, tInfo.sf.le);
         abDv.setBigInt64(c.valOff + 12, dst.pathId, tInfo.sf.le);
         log.push(`[Container] ${c.key.split('/').pop()} → ${dst.key.split('/').pop()}`);
-        swCount++;
+        containerSwaps++;
       }
-      if(swCount > 0){
+      if(containerSwaps > 0){
         repl.set(tInfo.abObj.pid, abNew);
       }
     }
 
-    // 2. Ghép Mesh (cid=43) & Texture2D (cid=28) khớp theo targetKey -> donorKey (hoặc donorKeyAlt cho cấp Evo 04 -> 03)
+    // 2. Ghép Mesh (cid=43) khớp theo targetKey -> donorKey (ưu tiên tên ngắn nhất để ST_ chọn thân chính, không lấy nhầm mảnh _L_R)
     const dKMesh = /04$/.test(dK) ? dK.replace(/04$/, '03') : dK;
     const tMeshes = tInfo.meshes43.filter(m => m.name.toLowerCase().includes(tK));
-    const dMeshes = dInfo.meshes43.filter(m => m.name.toLowerCase().includes(dK) || (dKMesh !== dK && m.name.toLowerCase().includes(dKMesh)));
+    const dMeshes = dInfo.meshes43
+      .filter(m => m.name.toLowerCase().includes(dK) || (dKMesh !== dK && m.name.toLowerCase().includes(dKMesh)))
+      .slice()
+      .sort((a, b) => a.name.length - b.name.length);
     const dMeshBySlot = new Map();
     for(const dm of dMeshes){
       const sl = weaponMeshSlot(dm.name);
@@ -3431,21 +3446,25 @@ const UNITYFS_TOOL = (() => {
       log.push(`[Mesh] ${tm.name} ← ${dm.name}`);
     }
 
-    const tTexs = tInfo.textures.filter(t => t.name.toLowerCase().includes(tK));
-    const dTexs = dInfo.textures.filter(t => t.name.toLowerCase().includes(dK) || (dKMesh !== dK && t.name.toLowerCase().includes(dKMesh)));
-    const dTexBySlot = new Map();
-    for(const dt of dTexs){
-      const sl = weaponTexSlot(dt.name);
-      if(sl && !dTexBySlot.has(sl)) dTexBySlot.set(sl, dt);
-    }
-    for(const tt of tTexs){
-      const sl = weaponTexSlot(tt.name);
-      const dt = (sl && dTexBySlot.get(sl)) || (sl && dTexBySlot.get(sl.replace(/^3p_/, '1p_'))) || null;
-      if(!dt || dt.pid === tt.pid) continue;
-      const swapped = swapTex2DInline(tt.data, tInfo.sf.sfVer, dt.data, dInfo.sf.sfVer, dInfo.ressNode ? dInfo.ressNode.data : null, tInfo.sf.le);
-      repl.set(tt.pid, swapped.bytes);
-      if(swapped.oldSlice[1] > 0) zeroSlices.push(swapped.oldSlice);
-      log.push(`[Tex2D] ${tt.name} ← ${dt.name}`);
+    // 3. Nếu không phải đổi cùng bundle đã chuyển hướng đầy đủ Container (1P/3P/Preview/VFX),
+    //    thực hiện ghép thêm Texture2D (khi cùng bundle đã trỏ prefab sang skin mới thì prefab đã dùng sẵn texture gốc trong .resS -> không phình CAB!)
+    if(!(sameBundle && containerSwaps >= 3)){
+      const tTexs = tInfo.textures.filter(t => t.name.toLowerCase().includes(tK));
+      const dTexs = dInfo.textures.filter(t => t.name.toLowerCase().includes(dK) || (dKMesh !== dK && t.name.toLowerCase().includes(dKMesh)));
+      const dTexBySlot = new Map();
+      for(const dt of dTexs){
+        const sl = weaponTexSlot(dt.name);
+        if(sl && !dTexBySlot.has(sl)) dTexBySlot.set(sl, dt);
+      }
+      for(const tt of tTexs){
+        const sl = weaponTexSlot(tt.name);
+        const dt = (sl && dTexBySlot.get(sl)) || (sl && dTexBySlot.get(sl.replace(/^3p_/, '1p_'))) || null;
+        if(!dt || dt.pid === tt.pid) continue;
+        const swapped = swapTex2DInline(tt.data, tInfo.sf.sfVer, dt.data, dInfo.sf.sfVer, dInfo.ressNode ? dInfo.ressNode.data : null, tInfo.sf.le);
+        repl.set(tt.pid, swapped.bytes);
+        if(swapped.oldSlice[1] > 0) zeroSlices.push(swapped.oldSlice);
+        log.push(`[Tex2D] ${tt.name} ← ${dt.name}`);
+      }
     }
 
     if(!repl.size){
@@ -3468,7 +3487,8 @@ const UNITYFS_TOOL = (() => {
       }
     }
 
-    const packed = await packUnityFSFast(tInfo.parsed, nodeMap, targetRaw.length, { exactRequired: false, onProgress });
+    // Bắt buộc khớp 100% dung lượng gốc (fl=0x43/0x243 + khối đều 128KB) để game nạp súng chuẩn
+    const packed = await packUnityFSFast(tInfo.parsed, nodeMap, targetRaw.length, { exactRequired: true, onProgress });
     if(!(packed.bytes instanceof Uint8Array) || packed.bytes.length < 1024 || packed.bytes[0] !== 0x55 || packed.bytes[1] !== 0x6E){
       throw new Error('Bundle súng UnityFS sau đóng gói không hợp lệ');
     }
@@ -5121,7 +5141,7 @@ function renderStepOutfit(){
  * 12. TẠO FILE MOD THẬT 1 BƯỚC (KHÔNG HIỆN LẠI BẢNG CHỌN LẠI)
  * ==========================================================================*/
 function partFilterStringForCat(cat){
-  if(cat === 'Áo') return '_Top_|_Body_';
+  if(cat === 'Áo') return '_Top_|_Body_|_Upperbody_';
   if(cat === 'Quần') return '_Bottom_';
   if(cat === 'Đầu') return '_Head_|_Hair_';
   if(cat === 'Giày') return '_Shoe|_Foot_';
