@@ -1,0 +1,110 @@
+name: Auto Sync FF Items & Characters
+on:
+  schedule:
+    - cron: '0 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch FF Items (6 Cats) and Characters
+        run: |
+          python3 - <<'EOF'
+          import urllib.request, json, re
+
+          # Chỉ chặn theo ranh giới từ chuẩn trên loại/tên (tránh xóa nhầm Pink/Alpine/Boxing/Puppet/Dancer/Mushroom...)
+          BAD_TYPE_RX = re.compile(
+              r'(?:^|_)(?:box|crate|loot|lootbox|character|pet|vehicle|parachute|bundle|'
+              r'backpack|surfboard|skateboard|skyboard|emote|dance|voucher|token|fragment|'
+              r'ticket|banner|pin|music|room|roomcard|profile|title|badge|frame|effect)(?:_|$)',
+              re.IGNORECASE,
+          )
+          BAD_NAME_RX = re.compile(
+              r'\b(?:loot\s*crate|weapon\s*loot\s*crate|crate|bundle|voucher|token|fragment|'
+              r'ticket|room\s*card|name\s*change|memory\s*fragment|emote|parachute|'
+              r'surfboard|skyboard|backpack|banner|avatar\s*banner|music\s*disc|pet\s*skin)\b',
+              re.IGNORECASE,
+          )
+          ALLOW_TYPE_RX = re.compile(
+              r'weapon|gun|rifle|smg|shotgun|sniper|pistol|launcher|melee|fist|katana|pan|bat|scythe|machete|grenade|gloo|armory'
+              r'|mask|facepaint|face_paint|face|goggle|glass|eyewear|beard|makeup|accessory'
+              r'|head|helmet|hat|hair|headwear|cap|crown|hood'
+              r'|top|shirt|jacket|upper|coat|hoodie|vest|sweater|jersey|torso|outfit|clothes|cloth|costume|suit|onesie'
+              r'|bottom|pant|short|lower|trouser|skirt|jean'
+              r'|shoe|boot|sneaker|foot|footwear|sandal',
+              re.IGNORECASE,
+          )
+          ALLOW_CODE_RX = re.compile(
+              r'^icon_(?:slot_)?(?:weapon|gun|melee|gloo|icewall|grenade|'
+              r'avatar_(?:male|female)?_?(?:top|bottom|head|hair|hat|shoe|shoes|mask|facepaint|accessory|outfit|body))',
+              re.IGNORECASE,
+          )
+          RARITY_RANK = {
+              'RED': 0, 'ORANGE_PLUS': 1, 'ORANGE': 2,
+              'PURPLE_PLUS': 3, 'PURPLE': 4, 'BLUE': 5,
+              'GREEN': 6, 'WHITE': 7
+          }
+
+          req = urllib.request.Request(
+              'https://starexx.vercel.app/api/data/items',
+              headers={'User-Agent': 'Mozilla/5.0'}
+          )
+          with urllib.request.urlopen(req, timeout=60) as r:
+              data = json.loads(r.read().decode('utf-8'))
+
+          items, chars = [], []
+          seen_i, seen_c = set(), set()
+
+          for it in data:
+              code = str(it.get('1') or '').strip()
+              iid = str(it.get('2') or '').strip()
+              name = str(it.get('3') or '').strip()
+              rarity = str(it.get('5') or '').strip().upper().replace(' ', '_').replace('+', '_PLUS')
+              typ = str(it.get('6') or 'other').strip().replace(' ', '_').lower()
+              if not iid or not name:
+                  continue
+
+              is_char_id = bool(re.match(r'^1010\d{5}$', iid))
+              is_char_typ = ('character' in typ or 'survivor' in typ or code.lower().startswith(('icon_face_', 'icon_char_')))
+              if is_char_id or is_char_typ:
+                  if not re.search(r'\b(bundle|box|crate|fragment|voucher|token|memory|trial|deluxe|pack|universal)\b', name.lower()):
+                      if iid not in seen_c:
+                          seen_c.add(iid)
+                          chars.append({'1': code, '2': iid, '3': name})
+                  continue
+
+              if iid in seen_i:
+                  continue
+              if BAD_TYPE_RX.search(typ):
+                  continue
+              if BAD_NAME_RX.search(name):
+                  continue
+              if not (ALLOW_TYPE_RX.search(typ) or ALLOW_CODE_RX.search(code)):
+                  continue
+              seen_i.add(iid)
+              items.append({'1': code, '2': iid, '3': name, '5': rarity, '6': typ})
+
+          items.sort(key=lambda x: (RARITY_RANK.get(x['5'], 99), x['3'].lower(), x['2']))
+          chars.sort(key=lambda x: (0 if x['2'].startswith('1010') else 1, x['2']))
+
+          with open('ff_items.json', 'w', encoding='utf-8') as f:
+              json.dump(items, f, ensure_ascii=False, separators=(',', ':'))
+          with open('ff_characters.json', 'w', encoding='utf-8') as f:
+              json.dump(chars, f, ensure_ascii=False, separators=(',', ':'))
+          print('Saved items:', len(items), '| characters:', len(chars))
+          EOF
+      - name: Commit JSON files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ff_items.json ff_characters.json
+          git diff --staged --quiet || git commit -m "chore: sync ff_items.json + ff_characters.json"
+          git push
