@@ -360,9 +360,9 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
 }
 #toast{
   position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;
-  background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;
-  font-weight:800;font-size:13px;max-width:92vw;text-align:center;
-  box-shadow:0 12px 28px rgba(15,23,42,.26);display:none;
+  background:rgba(15,23,42,.95);color:#fff;padding:11px 18px;border-radius:20px;
+  font-weight:800;font-size:13px;line-height:1.4;max-width:92vw;text-align:center;
+  box-shadow:0 14px 32px rgba(15,23,42,.32);display:none;backdrop-filter:blur(10px);
 }
 
 /* Mode selector (Mod Súng / Mod Nhân Vật) */
@@ -433,6 +433,140 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
 .gcard .gname{font-size:13px;font-weight:900;line-height:1.28;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gcard .gsub{font-size:10.5px;color:#94a3b8;font-weight:700;margin-top:4px}
 
+
+/* Marquee scrolling right -> left for notice banner */
+.notice-banner.marquee{
+  display:flex;align-items:center;gap:8px;overflow:hidden;padding:9px 12px;
+}
+.notice-banner.marquee .nb-ic{flex:none;font-size:15px;line-height:1}
+.notice-banner.marquee .nb-track{flex:1;overflow:hidden;white-space:nowrap;position:relative}
+.notice-banner.marquee .nb-txt{
+  display:inline-block;padding-left:100%;white-space:nowrap;font-weight:800;
+  animation:ffMarquee var(--mq-dur, 14s) linear infinite;
+}
+@keyframes ffMarquee{
+  0%{transform:translateX(0%)}
+  100%{transform:translateX(-100%)}
+}
+
+/* Mode cards with 1:1 rounded icons (harmonious horizontal layout) */
+.mode-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.mcard{
+  display:flex;flex-direction:row;align-items:center;gap:14px;width:100%;text-align:left;
+  background:#fff;border:2.5px solid #e2e8f0;border-radius:22px;padding:14px 16px;
+  box-shadow:0 10px 24px rgba(15,23,42,.07);transition:.16s;position:relative;overflow:hidden;
+}
+.mcard.combo{
+  background:linear-gradient(145deg,#fff7ed 0%,#ffffff 50%,#f5f3ff 100%);
+  border-color:#f59e0b;
+}
+.mcard.combo .mnum{background:linear-gradient(135deg,#ea580c,#7c3aed)}
+.mcard .mic-img{
+  width:72px;height:72px;aspect-ratio:1/1;border-radius:18px;overflow:hidden;flex:none;
+  border:2px solid rgba(255,255,255,.92);background:#0f172a;
+  box-shadow:0 8px 20px rgba(15,23,42,.18);
+}
+.mcard .mic-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mcard .mbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mcard .mbody h3{margin:0;font-size:18.5px;font-weight:900;line-height:1.2}
+.mcard .marr{
+  width:32px;height:32px;border-radius:50%;background:rgba(15,23,42,.06);
+  display:grid;place-items:center;font-size:18px;font-weight:900;color:#475569;flex:none;
+}
+
+/* Combo 2-tab switcher (Mod Skin / Mod Súng) */
+.combo-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;
+  background:rgba(255,255,255,.88);padding:6px;border-radius:18px;
+  border:1.5px solid #e2e8f0;box-shadow:0 6px 18px rgba(15,23,42,.05);
+}
+.combo-tab{
+  padding:10px 12px;border-radius:13px;font-weight:900;font-size:13.5px;
+  color:#475569;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+}
+.combo-tab.active{
+  background:linear-gradient(135deg,#0f172a,#334155);color:#fff;
+  box-shadow:0 6px 16px rgba(15,23,42,.2);
+}
+.combo-tab.active.gun-tab{background:linear-gradient(135deg,#dc2626,#ea580c)}
+.combo-tab.active.skin-tab{background:linear-gradient(135deg,#0284c7,#7c3aed)}
+
+/* Reminder Popup (thiết kế theo ảnh mẫu, tối ưu hợp với web) */
+.rem-modal{
+  position:fixed;inset:0;z-index:85;background:rgba(15,23,42,.62);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.rem-wrap{
+  position:relative;width:100%;max-width:430px;display:flex;align-items:center;justify-content:center;
+}
+.rem-box{
+  position:relative;width:100%;max-height:86vh;overflow-y:auto;
+  background:linear-gradient(180deg,#ffffff 0%,#f8faff 100%);
+  border:2px solid rgba(255,255,255,.95);border-radius:28px;
+  padding:20px 18px 18px;box-shadow:0 24px 60px rgba(15,23,42,.34);
+}
+.rem-close{
+  position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;
+  font-size:18px;font-weight:900;display:grid;place-items:center;
+  box-shadow:0 6px 16px rgba(220,38,38,.38);z-index:3;
+}
+.rem-head{text-align:center;padding:2px 34px 10px}
+.rem-head h2{
+  margin:0 0 8px;font-size:23px;font-weight:900;letter-spacing:-.3px;
+  background:linear-gradient(135deg,#0f172a,#4f46e5);-webkit-background-clip:text;
+  background-clip:text;color:transparent;
+}
+.rem-pager{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:68px;padding:4px 14px;border-radius:999px;
+  background:#f1f5f9;border:1.5px solid #cbd5e1;
+  font-size:13px;font-weight:900;color:#0f172a;
+}
+.rem-desc{
+  background:linear-gradient(135deg,#f5f3ff,#ecfeff);
+  border:1.5px solid #ddd6fe;border-radius:18px;
+  padding:12px 14px;margin:8px 0 12px;
+  font-size:13.5px;line-height:1.5;color:#1e293b;font-weight:700;
+  white-space:pre-wrap;word-break:break-word;
+}
+.rem-imgs{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.rem-img-card{
+  width:100%;border-radius:16px;overflow:hidden;border:1.5px solid #e2e8f0;
+  background:#0f172a;box-shadow:0 6px 18px rgba(15,23,42,.1);cursor:zoom-in;
+}
+.rem-img-card img{width:100%;height:auto;max-height:360px;object-fit:contain;display:block;margin:0 auto;background:#0f172a}
+.rem-nav{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.94);border:1.5px solid #cbd5e1;
+  color:#0f172a;font-size:20px;font-weight:900;display:grid;place-items:center;
+  box-shadow:0 8px 22px rgba(15,23,42,.22);
+}
+.rem-nav.prev{left:-10px}
+.rem-nav.next{right:-10px}
+.rem-nav:disabled{opacity:.3;cursor:not-allowed}
+
+/* Admin notice split cards */
+.adm-sec{
+  background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:13px;margin-bottom:12px;
+}
+.adm-sec h3{margin:0 0 8px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:6px}
+.rem-slide-ed{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:10px;margin-bottom:10px;
+}
+.rem-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.rem-thumb{
+  position:relative;width:62px;height:62px;border-radius:10px;overflow:hidden;
+  border:1.5px solid #cbd5e1;background:#0f172a;
+}
+.rem-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rem-thumb button{
+  position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;
+  background:rgba(220,38,38,.92);color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;
+}
+
 </style>
 </head>
 <body>
@@ -441,7 +575,7 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
   <div class="logo"><img src="data:image/webp;base64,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" alt="Logo"></div>
   <div class="brand">
     <b>MODSKIN FF - PREMIUM</b>
-    <small>MAKE BY HIẾU GAMER • v16</small>
+    <small>MAKE BY HIẾU GAMER</small>
   </div>
   <div class="credit" id="credit">
     <span class="n" id="cn" title="Admin bấm vào số để sửa điểm">0</span>
@@ -520,10 +654,12 @@ const MIN_WAIT_SEC = 15;
 const PENDING_TTL = 30 * 60 * 1000;
 
 // CẤU HÌNH API LẤY ĐIỂM (CẬP NHẬT SAU KHI ĐƯA LÊN CLOUDFLARE WORKER / CÓ TOKEN)
+// API Token Layma & Link4M được ẩn hoàn toàn trong Cloudflare Worker Secrets (LAYMA_TOKEN, LINK4M_TOKEN)
 const SHORTENER_CONFIG = {
-  workerEndpoint: "", // Ví dụ khi triển khai Cloudflare Pages + Worker: "/api/shorten"
-  laymaToken: "",     // TODO: Cập nhật LAYMA_TOKEN sau
-  link4mToken: ""     // TODO: Cập nhật LINK4M_TOKEN sau
+  workerEndpoint: "/api/shorten",
+  workerFallbackUrl: "https://skinff.shiroko-1707.workers.dev/api/shorten",
+  statusEndpoint: "/api/link-status",
+  statusFallbackUrl: "https://skinff.shiroko-1707.workers.dev/api/link-status"
 };
 
 // CẤU HÌNH ĐƯỜNG DẪN & NGUỒN TÀI NGUYÊN iOS (ĐÃ XÁC MINH TỪ BUNDLE THẬT + RELEASE 1.4)
@@ -634,12 +770,13 @@ const rndCode = () => {
 };
 
 let toastTimer = null;
-function toast(msg){
+function toast(msg, ms = 0){
   const t = $('#toast');
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  const dur = ms || (String(msg || '').length > 48 ? 4600 : 2800);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, dur);
 }
 function modal(html){ $('#modal').innerHTML = html || ''; }
 function bar(html){ $('#barwrap').innerHTML = html ? `<div class="bar">${html}</div>` : ''; }
@@ -664,7 +801,8 @@ const st = {
   user: null,
   landing: false,
   step: 1,       // 1 = Chọn thiết bị, 2 = Chọn chế độ (1. Mod Súng / 2. Mod Nhân Vật), 3 = Chọn nhân vật hoặc Mod Súng, 4 = Chọn đồ nhân vật
-  mode: '',      // 'weapon' | 'char'
+  mode: '',      // 'weapon' | 'char' | 'combo'
+  comboTab: 'skin', // 'skin' | 'gun' khi đang ở chế độ Mod Cả Súng & Nhân Vật
   device: 'ios',
   char: null,    // Nhân vật mod đã chọn (chế độ Mod Nhân Vật)
   charQ: '',
@@ -701,8 +839,11 @@ let CFG = {
   maintenanceAndroid: false,
   lockSubLink: true,
   lockSubDay: '',
-  notice: ''
+  subUnlockReason: '',
+  notice: '',
+  reminder: null
 };
+const MODE_ICONS = {"weapon":"data:image/webp;base64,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","char":"data:image/webp;base64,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","combo":"data:image/webp;base64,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"};
 
 function isAdminUser(){
   return Boolean(st.user && st.user.admin === true && String(st.user.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase());
@@ -716,9 +857,73 @@ function isDeviceLocked(dev){
   if(dev === 'both') return !isAdminUser();
   return !isAdminUser() && isDeviceMaint(dev);
 }
+const SUB_AUTO_KEY = 'ff_sub_auto_v1';
+
+function getSubAutoState(){
+  try{
+    const raw = localStorage.getItem(SUB_AUTO_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || !s.unlocked || String(s.day || '') !== vnDayKey()){
+      localStorage.removeItem(SUB_AUTO_KEY);
+      return null;
+    }
+    return s;
+  }catch(_){
+    return null;
+  }
+}
+
+function setSubAutoState(reason, provider = ''){
+  const today = vnDayKey();
+  if(!reason){
+    try{ localStorage.removeItem(SUB_AUTO_KEY); }catch(_){}
+    return;
+  }
+  try{
+    localStorage.setItem(SUB_AUTO_KEY, JSON.stringify({
+      unlocked: true,
+      reason,
+      provider,
+      day: today,
+      ts: Date.now()
+    }));
+  }catch(_){}
+}
+
+// Mặc định KHOÁ tất cả link phụ; nếu đang mở (do Admin hoặc tự động mở vì max/lỗi) thì qua 00:00h mỗi ngày tự động khoá lại!
 function isSubLinkLocked(){
-  if(CFG.lockSubLink) return true;
-  return String(CFG.lockSubDay || '') !== vnDayKey();
+  const today = vnDayKey();
+  const auto = getSubAutoState();
+  if(auto && auto.unlocked && auto.day === today) return false;
+  if(!CFG.lockSubLink && String(CFG.lockSubDay || '') === today) return false;
+  return true;
+}
+
+function getSubUnlockReason(){
+  if(isSubLinkLocked()) return '';
+  const today = vnDayKey();
+  const auto = getSubAutoState();
+  if(auto && auto.unlocked && auto.day === today) return auto.reason || 'error';
+  if(!CFG.lockSubLink && String(CFG.lockSubDay || '') === today) return CFG.subUnlockReason || 'admin';
+  return '';
+}
+
+let _midnightTimer = null;
+function scheduleMidnightSubLock(){
+  clearTimeout(_midnightTimer);
+  const nowVn = Date.now() + 7 * 3600000;
+  const msIntoDay = nowVn % 86400000;
+  const msToMidnight = Math.max(1000, 86400000 - msIntoDay + 1500);
+  _midnightTimer = setTimeout(() => {
+    setSubAutoState('');
+    CFG = { ...CFG, lockSubLink: true, lockSubDay: vnDayKey(), subUnlockReason: '' };
+    if(isAdminUser()){
+      B.setCfg({ lockSubLink: true, lockSubDay: vnDayKey(), subUnlockReason: '' }).catch(() => {});
+    }
+    if(st.topup) renderTopup();
+    scheduleMidnightSubLock();
+  }, msToMidnight);
 }
 function shortenOrder(){ return CFG.first === 'Link4M' ? ['Link4M','Layma'] : ['Layma','Link4M']; }
 function shortenOrderSub(){ return CFG.first === 'Link4M' ? ['Layma','Link4M'] : ['Link4M','Layma']; }
@@ -2646,7 +2851,7 @@ async function fetchSingleBundleBytes(bundlePath, dev = activeDeviceKey(), statu
   let lastErr = '';
   for(const u of urls){
     try{
-      if(statusEl) statusEl.textContent = `☁️ Đang tải lẻ từ Cloud: ${basename.split('.')[0]}...`;
+      if(statusEl && !/^Đang mod \d+%/.test(statusEl.textContent || '')) statusEl.textContent = '⏳ Đang xử lý dữ liệu...';
       const resp = await fetch(u, { method: 'GET', mode: 'cors', redirect: 'follow' });
       if(!resp.ok) throw new Error('HTTP ' + resp.status);
       const u8 = new Uint8Array(await resp.arrayBuffer());
@@ -6475,7 +6680,17 @@ const B = {
   setCredits: (uid, n, delta=0) => F.updateDoc(userRef(uid), delta > 0 ? {credits:n, adminBonus:{amt:delta, ts:Date.now()}} : {credits:n}),
   addCredits: (uid, n) => F.updateDoc(userRef(uid), {credits: F.increment(n), adminBonus:{amt:n, ts:Date.now()}}),
   consume: uid => F.updateDoc(userRef(uid), {credits: F.increment(-1)}),
-  claimFree: (uid, day, n) => F.updateDoc(userRef(uid), {credits: F.increment(1), freeDay: day, freeCount: n}),
+  async claimFree(uid, day, n){
+    try{
+      await F.updateDoc(userRef(uid), {credits: F.increment(1), freeDay: day, freeCount: n, totalFreeEarned: F.increment(1)});
+    }catch(e){
+      if(e && e.code === 'permission-denied'){
+        await F.updateDoc(userRef(uid), {credits: F.increment(1), freeDay: day, freeCount: n});
+      } else {
+        throw e;
+      }
+    }
+  },
   onUsersList: (cb, errCb) => F.onSnapshot(F.collection(db,'users'), s => cb(s.docs.map(d => ({uid:d.id, ...d.data()}))), errCb),
   async list(){ const s = await F.getDocs(F.collection(db,'users')); return s.docs.map(d => ({uid:d.id, ...d.data()})); },
   async loadAdminHistory(){
@@ -6555,32 +6770,118 @@ const getPend = () => {
 };
 const setPend = p => p ? localStorage.setItem('ff_pend', JSON.stringify(p)) : localStorage.removeItem('ff_pend');
 
-async function createShortLink(provider, longUrl, mode){
-  if(SHORTENER_CONFIG.workerEndpoint){
-    const r = await fetch(SHORTENER_CONFIG.workerEndpoint, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({provider, url: longUrl, mode})
-    });
-    const j = await r.json().catch(()=>null);
-    if(r.ok && j && j.ok && j.shortUrl) return j.shortUrl;
-    throw new Error((j && j.error) || 'Worker chưa trả về link rút gọn');
+function shortenerApiUrls(type = 'shorten'){
+  const isGh = /github\.io$/i.test(location.hostname || '');
+  const primary = type === 'status' ? SHORTENER_CONFIG.statusEndpoint : SHORTENER_CONFIG.workerEndpoint;
+  const fallback = type === 'status' ? SHORTENER_CONFIG.statusFallbackUrl : SHORTENER_CONFIG.workerFallbackUrl;
+  const list = [];
+  if(!isGh && location.protocol.startsWith('http') && primary) list.push(primary);
+  if(fallback && !list.includes(fallback)) list.push(fallback);
+  return list;
+}
+
+async function syncSubLinkStatusFromWorker(){
+  const urls = shortenerApiUrls('status');
+  for(const u of urls){
+    try{
+      const r = await fetch(u + '?t=' + Date.now(), { method: 'GET', cache: 'no-store' });
+      const j = await r.json().catch(() => null);
+      if(!j || !j.ok) continue;
+      const prevLocked = isSubLinkLocked();
+      const prevAuto = getSubAutoState();
+      if(j.subAutoUnlocked && (j.reason === 'max' || j.reason === 'error')){
+        setSubAutoState(j.reason, j.provider || '');
+      } else if(prevAuto && prevAuto.reason === 'error'){
+        // Layma đã hết lỗi trên Worker -> tự động khoá lại link phụ!
+        setSubAutoState('');
+        if(isAdminUser() && !CFG.lockSubLink && CFG.subUnlockReason === 'error'){
+          const td = vnDayKey();
+          CFG = { ...CFG, lockSubLink: true, lockSubDay: td, subUnlockReason: '' };
+          B.setCfg({ lockSubLink: true, lockSubDay: td, subUnlockReason: '' }).catch(() => {});
+        }
+      }
+      if(st.topup && prevLocked !== isSubLinkLocked()) renderTopup();
+      return j;
+    }catch(_){}
   }
-  throw new Error(`Chưa cấu hình API Token / Worker cho ${provider} (sẽ cập nhật sau)`);
+  return null;
+}
+
+async function notifyWorkerLockSub(){
+  const urls = shortenerApiUrls('status');
+  for(const u of urls){
+    try{
+      await fetch(u, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'lock' })
+      });
+      return;
+    }catch(_){}
+  }
+}
+
+async function createShortLink(provider, longUrl, mode){
+  const urls = shortenerApiUrls('shorten');
+  let lastResult = null;
+  let lastErr = '';
+
+  for(const wu of urls){
+    try{
+      const r = await fetch(wu, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, url: longUrl, mode })
+      });
+      const j = await r.json().catch(() => null);
+      if(j && j.ok && j.shortUrl){
+        return { ok: true, shortUrl: j.shortUrl, autoRelockedSub: !!j.autoRelockedSub };
+      }
+      if(j && j.ok === false){
+        lastResult = j;
+        break;
+      }
+      lastErr = `HTTP ${r.status}`;
+    }catch(e){
+      lastErr = (e && e.message) || String(e);
+    }
+  }
+
+  if(lastResult){
+    return {
+      ok: false,
+      reason: lastResult.reason || 'error',
+      error: lastResult.error || `Lỗi tạo link ${provider}`,
+      httpStatus: lastResult.httpStatus || 0
+    };
+  }
+  return {
+    ok: false,
+    reason: 'error',
+    error: `Không kết nối được máy chủ rút gọn (${lastErr || 'Lỗi mạng'})`,
+    httpStatus: 0
+  };
 }
 
 function closeTopup(){ st.topup = false; modal(''); }
-function openTopup(){ st.topup = true; renderTopup(); }
+function openTopup(){
+  st.topup = true;
+  renderTopup();
+  syncSubLinkStatusFromWorker();
+}
 
 function renderTopup(){
   const u = st.user, used = freeUsed(u), left = FREE_PER_DAY - used, p = getPend();
-  const subLocked = isSubLinkLocked(), subBlocked = subLocked && !u.admin;
+  const subLocked = isSubLinkLocked();
+  const subReason = getSubUnlockReason();
+  const subBlocked = subLocked && !u.admin;
   const o = shortenOrder(), oSub = shortenOrderSub();
 
   const admHtml = u.admin ? `
     <div class="admbox">
       <h4>👑 CHỈ ADMIN</h4>
       <button class="swap" id="swp">🔁 Đổi link • Chính: ${o[0]}→${o[1]} | Phụ: ${oSub[0]}→${oSub[1]}</button>
-      <button class="lksub${subLocked?' on':''}" id="lkSub">${subLocked?'🔓 Mở khoá link phụ (Đang khoá)':'🔒 Khoá link phụ (Đang mở)'}</button>
+      <button class="lksub${subLocked?' on':''}" id="lkSub">${subLocked?'🔓 Mở khoá link phụ (Đang khoá)':'🔒 Khoá link phụ (Đang mở • tự khoá 00:00h)'}</button>
       <input id="ap_u" placeholder="Gmail hoặc tên tài khoản" autocapitalize="none" autocomplete="off">
       <div class="r2">
         <input id="ap_n" type="number" min="1" inputmode="numeric" placeholder="Số điểm">
@@ -6589,12 +6890,20 @@ function renderTopup(){
       <p class="err" id="ap_e"></p>
     </div>` : '';
 
+  const subDesc = subBlocked
+    ? 'Link phụ đang tạm khoá • hãy dùng Link chính'
+    : (subReason === 'max'
+      ? 'Đang mở vì link chính đã max • tự khoá qua 00:00h'
+      : (subReason === 'error'
+        ? 'Đang mở vì link chính bị lỗi • tự khoá khi hết lỗi'
+        : 'Vượt link dự phòng • tự khoá qua 00:00h'));
+
   let body = '';
   if(p){
     const modeLabel = p.mode === 'sub' ? 'Link phụ' : 'Link chính';
     body = `
       <div class="step"><b>Bước 1:</b> vượt <b>${modeLabel}</b> (${esc(p.sh)} • lần ${used+1}/${FREE_PER_DAY}) để lấy mã 5 ký tự.</div>
-      ${p.link ? `<a class="lnk" href="${esc(p.link)}" target="_blank" rel="noopener">👉 Mở ${modeLabel} (${esc(p.sh)})</a>` : '<p class="err">Chưa có link rút gọn (cần cập nhật API token / Worker).</p>'}
+      ${p.link ? `<a class="lnk" href="${esc(p.link)}" target="_blank" rel="noopener">👉 Mở ${modeLabel} (${esc(p.sh)})</a>` : '<p class="err">Chưa có link rút gọn (kiểm tra Secret token trên Cloudflare).</p>'}
       <div class="step"><b>Bước 2:</b> nhập mã 5 ký tự vào ô bên dưới rồi bấm Xác nhận.</div>
       <input class="code" id="cd" maxlength="5" placeholder="•••••" autocomplete="off">
       <p class="err" id="ce"></p>
@@ -6603,11 +6912,11 @@ function renderTopup(){
   } else {
     body = `
       <button class="offer free" id="free" ${left>0?'':'disabled'}>
-        <div>🎁 Lấy free (Link chính)<small>${left>0?'Vượt link nhận mã • +1 điểm/lần':'Hết lượt hôm nay • reset 7:00 sáng'}</small></div>
+        <div>🎁 Lấy free (Link chính)<small>${left>0?'Vượt link nhận mã • +1 điểm/lần':'Hết lượt hôm nay • reset 00:00h'}</small></div>
         <span class="rm">${left}/${FREE_PER_DAY}</span>
       </button>
       <button class="offer free sub" id="freeSub" ${(subBlocked||left<=0)?'disabled':''}>
-        <div>${subBlocked?'🔒 Lấy free (Link phụ)':'🔗 Lấy free (Link phụ)'}<small>${subBlocked?'Link phụ đang tạm khoá':'Vượt link dự phòng • chung lượt'}</small></div>
+        <div>${subBlocked?'🔒 Lấy free (Link phụ)':'🔗 Lấy free (Link phụ)'}<small>${subDesc}</small></div>
         <span class="rm">${subBlocked?'Đã khoá':`${left}/${FREE_PER_DAY}`}</span>
       </button>
       <a class="offer paid" href="${CONTACT_URL}" target="_blank" rel="noopener"><div><b>5.000₫</b>/1 lần</div><span class="soon ct">Liên hệ ad</span></a>
@@ -6647,15 +6956,75 @@ function renderTopup(){
       }
     };
   } else if(left > 0){
+    let busy = false;
     const startFree = async (mode) => {
+      if(busy) return;
+      busy = true;
+      const btn = mode === 'sub' ? $('#freeSub') : $('#free');
+      if(btn) btn.disabled = true;
       const sh = shortenerFor(used, mode);
       const code = rndCode();
       const longUrl = `${location.origin}${location.pathname}?claim=${code}`;
       try{
-        const link = await createShortLink(sh, longUrl, mode);
-        setPend({uid: u.uid, code, mode, sh, link, t: Date.now(), made: Date.now()});
-        renderTopup();
-      }catch(e){ toast(e.message); }
+        const res = await createShortLink(sh, longUrl, mode);
+        if(res && res.ok && res.shortUrl){
+          // Nếu link chính đã chạy lại ổn định (hết lỗi) -> tự động khoá lại link phụ!
+          if(mode === 'main'){
+            const curReason = getSubUnlockReason();
+            if(res.autoRelockedSub || curReason === 'error'){
+              setSubAutoState('');
+              const td = vnDayKey();
+              if(!CFG.lockSubLink && CFG.subUnlockReason === 'error'){
+                CFG = { ...CFG, lockSubLink: true, lockSubDay: td, subUnlockReason: '' };
+                if(isAdminUser()) B.setCfg({ lockSubLink: true, lockSubDay: td, subUnlockReason: '' }).catch(() => {});
+              }
+            }
+          }
+          setPend({uid: u.uid, code, mode, sh, link: res.shortUrl, t: Date.now(), made: Date.now()});
+          renderTopup();
+          return;
+        }
+
+        // Xử lý khi tạo link thất bại
+        const reason = (res && res.reason) || 'error';
+        if(reason === 'config'){
+          toast(res.error || 'Chưa cấu hình API Token Secret trên Cloudflare Worker', 4500);
+          if(btn) btn.disabled = false;
+          return;
+        }
+
+        if(mode === 'main'){
+          const td = vnDayKey();
+          const finalReason = reason === 'max' ? 'max' : 'error';
+          // Tự động mở link phụ ngay lập tức (qua 00:00h tự khoá; nếu do lỗi thì tự khoá lại khi Layma hết lỗi)
+          setSubAutoState(finalReason, sh);
+          if(isAdminUser()){
+            CFG = { ...CFG, lockSubLink: false, lockSubDay: td, subUnlockReason: finalReason };
+            B.setCfg({ lockSubLink: false, lockSubDay: td, subUnlockReason: finalReason }).catch(() => {});
+          }
+          renderTopup();
+          if(finalReason === 'max'){
+            toast('Đã mở link phụ vì link chính đã max và sẽ reset khi qua 00:00h', 5200);
+          } else {
+            toast('Link phụ đã mở vì link chính bị lỗi, vui lòng thử lại sau', 5200);
+          }
+          return;
+        }
+
+        toast((res && res.error) || 'Không tạo được link phụ, vui lòng thử lại sau', 4200);
+        if(btn) btn.disabled = false;
+      }catch(e){
+        if(mode === 'main'){
+          setSubAutoState('error', sh);
+          renderTopup();
+          toast('Link phụ đã mở vì link chính bị lỗi, vui lòng thử lại sau', 5200);
+        } else {
+          toast((e && e.message) || 'Lỗi tạo link, vui lòng thử lại sau', 4200);
+          if(btn) btn.disabled = false;
+        }
+      }finally{
+        busy = false;
+      }
     };
     $('#free').onclick = () => startFree('main');
     if($('#freeSub') && !subBlocked) $('#freeSub').onclick = () => startFree('sub');
@@ -6667,9 +7036,18 @@ function renderTopup(){
     catch(e){ toast('Lỗi: ' + e.message); }
   };
   if($('#lkSub')) $('#lkSub').onclick = async () => {
-    const next = !isSubLinkLocked(), td = vnDayKey();
-    try{ await B.setCfg({lockSubLink: next, lockSubDay: td}); CFG = {...CFG, lockSubLink: next, lockSubDay: td}; toast(next ? '🔒 Đã khoá link phụ' : '🔓 Đã mở khoá link phụ'); renderTopup(); }
-    catch(e){ toast('Lỗi: ' + e.message); }
+    const nextLock = !isSubLinkLocked(), td = vnDayKey();
+    const reason = nextLock ? '' : 'admin';
+    try{
+      if(nextLock){
+        setSubAutoState('');
+        notifyWorkerLockSub();
+      }
+      await B.setCfg({lockSubLink: nextLock, lockSubDay: td, subUnlockReason: reason});
+      CFG = {...CFG, lockSubLink: nextLock, lockSubDay: td, subUnlockReason: reason};
+      toast(nextLock ? '🔒 Đã khoá tất cả link phụ' : '🔓 Đã mở khoá link phụ (tự khoá qua 00:00h)');
+      renderTopup();
+    }catch(e){ toast('Lỗi: ' + e.message); }
   };
   if($('#ap_go')) $('#ap_go').onclick = async () => {
     const raw = $('#ap_u').value.trim(), q = raw.toLowerCase(), n = parseInt($('#ap_n').value, 10);
@@ -6733,10 +7111,12 @@ function openAdminUsers(){
     const sorted = curUsers.slice().sort((a,b) => (onSet.has(b.uid) - onSet.has(a.uid)) || String(a.name||a.email||'').localeCompare(String(b.name||b.email||''), 'vi'));
     const shown = onlyOnline ? sorted.filter(x => onSet.has(x.uid)) : sorted;
     const todayEarned = curUsers.reduce((s,x) => s + (x.freeDay === dayNow() ? (Number(x.freeCount)||0) : 0), 0);
+    const totalEarned = curUsers.reduce((s,x) => s + Math.max(Number(x.totalFreeEarned)||0, Number(x.freeCount)||0), 0);
 
     box.innerHTML = `<button class="x" id="mx">✕</button>
       <h2>Người dùng (${onSet.size}/${curUsers.length} online)</h2>
-      <p class="sub">Điểm kiếm free hôm nay: <b>${todayEarned}</b></p>
+      <p class="sub" style="margin-bottom:3px">Điểm kiếm free hôm nay: <b>${todayEarned}</b></p>
+      <p class="sub" style="margin-top:0;margin-bottom:10px">Tổng kiếm được: <b>${totalEarned}</b></p>
       <div style="display:flex;gap:6px;margin-bottom:10px">
         <button class="pill ${!onlyOnline?'active':''}" id="fAll">Tất cả (${curUsers.length})</button>
         <button class="pill ${onlyOnline?'active':''}" id="fOn">🟢 Online (${onSet.size})</button>
@@ -6823,20 +7203,335 @@ async function openAdminHistory(){
   });
 }
 
-function openAdminNotice(){
-  modal(`<div class="modal" id="mo"><div class="box">
-    <button class="x" id="mx">✕</button>
-    <h2>📢 Thông báo trang chủ</h2>
-    <textarea id="n_txt" rows="4" placeholder="Nhập thông báo hiển thị cho toàn bộ user (để trống để tắt)...">${esc(CFG.notice || '')}</textarea>
-    <button class="cta pri" id="n_save">Lưu thông báo</button>
-  </div></div>`);
-  $('#mx').onclick = () => modal('');
-  $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
-  $('#n_save').onclick = async () => {
-    const notice = $('#n_txt').value.trim();
-    try{ await B.setCfg({notice}); CFG = {...CFG, notice}; toast('✅ Đã cập nhật thông báo'); modal(''); renderCurrent(); }
-    catch(e){ toast('Lỗi: ' + e.message); }
+function renderNoticeBannerHtml(prefix = ''){
+  const txt = String(CFG.notice || '').trim();
+  if(!txt) return '';
+  const full = prefix ? (prefix + txt) : txt;
+  const dur = Math.max(10, Math.min(28, 8 + full.length * 0.16)).toFixed(1);
+  return `<div class="notice-banner marquee"><span class="nb-ic">📢</span><div class="nb-track"><span class="nb-txt" style="--mq-dur:${dur}s">${esc(full)}</span></div></div>`;
+}
+
+// Nén ảnh tải lên từ máy để lưu gọn trong Firestore (< 65 KB/ảnh, hỗ trợ gửi nhiều ảnh)
+function compressReminderImageFile(file, maxDim = 760, quality = 0.72){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try{
+        URL.revokeObjectURL(url);
+        let w = img.naturalWidth || img.width || 600;
+        let h = img.naturalHeight || img.height || 600;
+        if(w > maxDim || h > maxDim){
+          const scale = maxDim / Math.max(w, h);
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        let dataUrl = '';
+        try{ dataUrl = cv.toDataURL('image/webp', quality); }catch(_){}
+        if(!dataUrl || !dataUrl.startsWith('data:image/webp')){
+          dataUrl = cv.toDataURL('image/jpeg', quality);
+        }
+        // Nếu ảnh vẫn lớn hơn 140 KB -> nén nhẹ thêm 1 bậc
+        if(dataUrl.length > 180000){
+          const cv2 = document.createElement('canvas');
+          cv2.width = Math.max(1, Math.round(w * 0.72));
+          cv2.height = Math.max(1, Math.round(h * 0.72));
+          cv2.getContext('2d').drawImage(cv, 0, 0, cv2.width, cv2.height);
+          dataUrl = cv2.toDataURL('image/jpeg', 0.62);
+        }
+        resolve(dataUrl);
+      }catch(err){ reject(err); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh ' + (file.name || ''))); };
+    img.src = url;
+  });
+}
+
+function normalizeReminderObj(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const id = String(raw.id || '').trim();
+  if(!id) return null;
+  let slides = [];
+  if(Array.isArray(raw.slides) && raw.slides.length){
+    slides = raw.slides
+      .map(s => ({
+        desc: String((s && s.desc) || '').trim(),
+        images: Array.isArray(s && s.images) ? s.images.filter(x => typeof x === 'string' && x.length > 8) : []
+      }))
+      .filter(s => s.desc || s.images.length);
+  } else if(raw.desc || (Array.isArray(raw.images) && raw.images.length)){
+    slides = [{
+      desc: String(raw.desc || '').trim(),
+      images: Array.isArray(raw.images) ? raw.images.filter(x => typeof x === 'string' && x.length > 8) : []
+    }];
+  }
+  if(!slides.length) return null;
+  return { id, slides, updatedAt: Number(raw.updatedAt) || 0 };
+}
+
+let _remOpenId = '';
+function markReminderSeen(remId){
+  if(!remId) return;
+  try{
+    const uid = st.user && st.user.uid ? st.user.uid : 'guest';
+    localStorage.setItem('ff_rem_seen_' + uid, remId);
+    if(uid === 'guest') sessionStorage.setItem('ff_rem_guest_seen', remId);
+  }catch(_){}
+}
+
+function hasSeenReminder(remId){
+  if(!remId) return true;
+  try{
+    const uid = st.user && st.user.uid ? st.user.uid : 'guest';
+    if(localStorage.getItem('ff_rem_seen_' + uid) === remId) return true;
+    // Nếu vừa đóng ở màn đăng nhập rồi đăng nhập/đăng ký ngay trong cùng phiên -> không hiện lặp lại 2 lần liên tiếp
+    if(uid !== 'guest' && sessionStorage.getItem('ff_rem_guest_seen') === remId){
+      localStorage.setItem('ff_rem_seen_' + uid, remId);
+      return true;
+    }
+  }catch(_){}
+  return false;
+}
+
+function showReminderPopup(remObj, isPreview = false){
+  const rem = normalizeReminderObj(remObj);
+  if(!rem || !rem.slides.length) return;
+  _remOpenId = rem.id;
+  let idx = 0;
+
+  // Xây dựng lớp overlay riêng (không đè mất modal khác nếu cần)
+  let root = document.getElementById('remPopupRoot');
+  if(!root){
+    root = document.createElement('div');
+    root.id = 'remPopupRoot';
+    document.body.appendChild(root);
+  }
+
+  const closePopup = () => {
+    if(!isPreview) markReminderSeen(rem.id);
+    _remOpenId = '';
+    root.innerHTML = '';
   };
+
+  const renderSlide = () => {
+    const total = rem.slides.length;
+    const cur = rem.slides[idx] || { desc: '', images: [] };
+    root.innerHTML = `
+      <div class="rem-modal" id="remMo">
+        <div class="rem-wrap">
+          ${total > 1 ? `<button class="rem-nav prev" id="remPrev" ${idx <= 0 ? 'disabled' : ''} aria-label="Trước">‹</button>` : ''}
+          <div class="rem-box">
+            <button class="rem-close" id="remX" aria-label="Đóng">✕</button>
+            <div class="rem-head">
+              <h2>Thông Báo</h2>
+              <div class="rem-pager">${idx + 1}/${total}</div>
+            </div>
+            ${cur.desc ? `<div class="rem-desc">${esc(cur.desc)}</div>` : ''}
+            ${cur.images.length ? `
+              <div class="rem-imgs">
+                ${cur.images.map((src, i) => `
+                  <div class="rem-img-card" data-zimg="${i}">
+                    <img src="${esc(src)}" alt="Ảnh thông báo ${i+1}">
+                  </div>
+                `).join('')}
+              </div>` : ''}
+            <button class="cta pri" id="remOk">${idx < total - 1 ? `Xem tiếp (${idx + 2}/${total}) →` : 'Đã hiểu'}</button>
+          </div>
+          ${total > 1 ? `<button class="rem-nav next" id="remNext" ${idx >= total - 1 ? 'disabled' : ''} aria-label="Tiếp">›</button>` : ''}
+        </div>
+      </div>`;
+
+    $('#remX').onclick = closePopup;
+    $('#remMo').onclick = e => { if(e.target.id === 'remMo') closePopup(); };
+    $('#remOk').onclick = () => {
+      if(idx < total - 1){ idx++; renderSlide(); }
+      else closePopup();
+    };
+    if($('#remPrev')) $('#remPrev').onclick = () => { if(idx > 0){ idx--; renderSlide(); } };
+    if($('#remNext')) $('#remNext').onclick = () => { if(idx < total - 1){ idx++; renderSlide(); } };
+    root.querySelectorAll('[data-zimg]').forEach(el => {
+      el.onclick = () => {
+        const src = cur.images[Number(el.dataset.zimg)];
+        if(!src) return;
+        const zv = document.createElement('div');
+        zv.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:14px';
+        zv.innerHTML = `<img src="${esc(src)}" style="max-width:100%;max-height:92vh;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5)">`;
+        zv.onclick = () => zv.remove();
+        document.body.appendChild(zv);
+      };
+    });
+  };
+  renderSlide();
+}
+
+function maybeShowReminderPopup(){
+  if(st.landing) return;
+  const rem = normalizeReminderObj(CFG.reminder);
+  if(!rem) return;
+  if(_remOpenId === rem.id) return;
+  if(hasSeenReminder(rem.id)) return;
+  showReminderPopup(rem, false);
+}
+
+function openAdminNotice(){
+  const curRem = normalizeReminderObj(CFG.reminder);
+  let draftNotice = String(CFG.notice || '');
+  let draftSlides = curRem && curRem.slides.length
+    ? curRem.slides.map(s => ({ desc: s.desc, images: s.images.slice() }))
+    : [{ desc: '', images: [] }];
+
+  const renderNoticeModal = () => {
+    modal(`<div class="modal" id="mo"><div class="box" style="max-width:480px">
+      <button class="x" id="mx">✕</button>
+      <h2>📢 Thông báo trang chủ</h2>
+
+      <div class="adm-sec">
+        <h3>🏃 1. Thông báo chữ chạy (Banner)</h3>
+        <textarea id="n_txt" rows="3" placeholder="Nhập thông báo chạy từ phải qua trái (để trống để tắt)...">${esc(draftNotice)}</textarea>
+        <button class="cta pri" id="n_save" style="padding:10px">💾 Lưu chữ chạy</button>
+      </div>
+
+      <div class="adm-sec" style="background:linear-gradient(155deg,#f5f3ff,#fff7ed);border-color:#ddd6fe">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">🔔 2. Thông báo nhắc nhở (Hiện 1 lần)</h3>
+          <button class="sync-btn" id="remAddSlide" style="background:#7c3aed">+ Thêm trang</button>
+        </div>
+        <p class="sub" style="margin:0 0 10px;font-size:12px">Hiện đúng 1 lần cho mọi tài khoản (kể cả acc cũ lẫn acc mới tạo) mỗi khi Admin bấm Gửi.</p>
+
+        ${draftSlides.map((sl, si) => `
+          <div class="rem-slide-ed" data-si="${si}">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <b style="font-size:12.5px">Trang ${si + 1}/${draftSlides.length}</b>
+              ${draftSlides.length > 1 ? `<button class="sync-btn" data-del-slide="${si}" style="background:#dc2626;padding:4px 9px;font-size:11px">Xóa trang</button>` : ''}
+            </div>
+            <textarea data-sdesc="${si}" rows="3" placeholder="Nhập mô tả cho trang ${si + 1}..." style="margin-bottom:6px">${esc(sl.desc)}</textarea>
+            <div class="rem-thumbs">
+              ${sl.images.map((src, ii) => `
+                <div class="rem-thumb">
+                  <img src="${esc(src)}" alt="img">
+                  <button type="button" data-del-img="${si}:${ii}">✕</button>
+                </div>`).join('')}
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="sync-btn" data-pick-img="${si}" style="background:#0284c7">🖼️ Chọn nhiều ảnh (${sl.images.length})</button>
+              <input type="file" data-file-img="${si}" accept="image/*" multiple class="hide">
+            </div>
+          </div>
+        `).join('')}
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="cta ok" id="remSend" style="flex:1;min-width:160px;padding:11px">🚀 Gửi nhắc nhở</button>
+          <button class="cta" id="remPreview" style="width:auto;padding:11px 13px;background:#0f172a">👁️ Xem thử</button>
+        </div>
+        ${curRem ? `<button class="cta" id="remClear" style="margin-top:8px;padding:9px;background:#fee2e2;color:#b91c1c;font-size:13px">🗑 Xóa thông báo nhắc nhở đang bật</button>` : ''}
+      </div>
+    </div></div>`);
+
+    $('#mx').onclick = () => modal('');
+    $('#mo').onclick = e => { if(e.target.id === 'mo') modal(''); };
+    $('#n_txt').oninput = e => { draftNotice = e.target.value; };
+    document.querySelectorAll('[data-sdesc]').forEach(ta => {
+      ta.oninput = () => { draftSlides[Number(ta.dataset.sdesc)].desc = ta.value; };
+    });
+
+    $('#n_save').onclick = async () => {
+      const notice = draftNotice.trim();
+      try{
+        await B.setCfg({ notice });
+        CFG = { ...CFG, notice };
+        toast('✅ Đã lưu thông báo chữ chạy');
+        modal('');
+        renderCurrent();
+      }catch(e){ toast('Lỗi: ' + e.message); }
+    };
+
+    $('#remAddSlide').onclick = () => {
+      if(draftSlides.length >= 6) return toast('Tối đa 6 trang thông báo');
+      draftSlides.push({ desc: '', images: [] });
+      renderNoticeModal();
+    };
+
+    document.querySelectorAll('[data-del-slide]').forEach(b => b.onclick = () => {
+      draftSlides.splice(Number(b.dataset.delSlide), 1);
+      if(!draftSlides.length) draftSlides.push({ desc: '', images: [] });
+      renderNoticeModal();
+    });
+
+    document.querySelectorAll('[data-del-img]').forEach(b => b.onclick = () => {
+      const [si, ii] = b.dataset.delImg.split(':').map(Number);
+      if(draftSlides[si]) draftSlides[si].images.splice(ii, 1);
+      renderNoticeModal();
+    });
+
+    document.querySelectorAll('[data-pick-img]').forEach(b => {
+      const si = Number(b.dataset.pickImg);
+      const inp = document.querySelector(`[data-file-img="${si}"]`);
+      b.onclick = () => inp && inp.click();
+      if(inp) inp.onchange = async e => {
+        const files = [...(e.target.files || [])];
+        e.target.value = '';
+        if(!files.length) return;
+        b.disabled = true; b.textContent = '⏳ Đang nén ảnh...';
+        try{
+          for(const f of files){
+            if(draftSlides[si].images.length >= 8){ toast('Mỗi trang tối đa 8 ảnh'); break; }
+            const dataUrl = await compressReminderImageFile(f);
+            draftSlides[si].images.push(dataUrl);
+          }
+        }catch(err){
+          toast('Lỗi đọc ảnh: ' + (err && err.message || err));
+        }
+        renderNoticeModal();
+      };
+    });
+
+    $('#remPreview').onclick = () => {
+      const clean = draftSlides
+        .map(s => ({ desc: String(s.desc || '').trim(), images: s.images.slice() }))
+        .filter(s => s.desc || s.images.length);
+      if(!clean.length) return toast('Hãy nhập mô tả hoặc chọn ít nhất 1 ảnh');
+      showReminderPopup({ id: 'preview_' + Date.now(), slides: clean }, true);
+    };
+
+    $('#remSend').onclick = async () => {
+      const clean = draftSlides
+        .map(s => ({ desc: String(s.desc || '').trim(), images: s.images.slice() }))
+        .filter(s => s.desc || s.images.length);
+      if(!clean.length) return toast('Hãy nhập mô tả hoặc chọn ít nhất 1 ảnh trước khi gửi');
+      const payload = { id: 'rem_' + Date.now(), slides: clean, updatedAt: Date.now() };
+      const estBytes = JSON.stringify(payload).length;
+      if(estBytes > 880000){
+        return toast(`Tổng ảnh quá nặng (${Math.round(estBytes/1024)} KB > 880 KB). Hãy bớt 1–2 ảnh để lưu được lên Firebase!`);
+      }
+      const btn = $('#remSend');
+      btn.disabled = true; btn.textContent = '⏳ Đang gửi...';
+      try{
+        await B.setCfg({ reminder: payload });
+        CFG = { ...CFG, reminder: payload };
+        // Đánh dấu Admin đã thấy bản vừa gửi hoặc cho Admin thấy luôn 1 lần
+        toast('✅ Đã gửi thông báo nhắc nhở tới toàn bộ người dùng!');
+        modal('');
+        maybeShowReminderPopup();
+      }catch(e){
+        btn.disabled = false; btn.textContent = '🚀 Gửi nhắc nhở';
+        toast('Lỗi gửi nhắc nhở: ' + (e.message || e));
+      }
+    };
+
+    if($('#remClear')) $('#remClear').onclick = async () => {
+      try{
+        await B.setCfg({ reminder: null });
+        CFG = { ...CFG, reminder: null };
+        toast('🗑 Đã tắt thông báo nhắc nhở');
+        modal('');
+      }catch(e){ toast('Lỗi: ' + e.message); }
+    };
+  };
+  renderNoticeModal();
 }
 
 $('#cn').onclick = async () => {
@@ -6862,7 +7557,7 @@ $('#av').onclick = () => {
     ${u.admin ? `
       <button class="cta" id="admUsers" style="margin-bottom:8px">👥 Quản lý người dùng</button>
       <button class="cta pri" id="admHist" style="margin-bottom:8px">🕘 Lịch sử chọn skin</button>
-      <button class="cta" id="admNotice" style="margin-bottom:8px;background:linear-gradient(135deg,#ec4899,#f97316)">📢 Thông báo${CFG.notice?' (Đang bật)':''}</button>
+      <button class="cta" id="admNotice" style="margin-bottom:8px;background:linear-gradient(135deg,#ec4899,#f97316)">📢 Thông báo${(CFG.notice || CFG.reminder)?' (Đang bật)':''}</button>
       <button class="cta" id="btnMIos" style="margin-bottom:8px;background:${mIos?'#dc2626':'#f59e0b'}">${mIos?'🔓 Tắt bảo trì iOS (Đang BẬT)':'🍎 Bật bảo trì iOS'}</button>
       <button class="cta" id="btnMAnd" style="margin-bottom:8px;background:${mAnd?'#dc2626':'#f59e0b'}">${mAnd?'🔓 Tắt bảo trì Android (Đang BẬT)':'🤖 Bật bảo trì Android'}</button>
       <button class="cta ok" id="admSync" style="margin-bottom:10px">🔄 Cập nhật icon &amp; tên FF ngay</button>
@@ -6896,16 +7591,16 @@ function renderStep1(){
       <a class="pill bug" href="${CONTACT_URL}" target="_blank" rel="noopener">🐞 Báo lỗi</a>
       <span class="pill"><span class="dot" style="background:#10b981"></span>Free Fire • Auto Mod</span>
     </div>
-    ${CFG.notice ? `<div class="notice-banner">📢 <b>Thông báo:</b> ${esc(CFG.notice)}</div>` : ''}
+    ${renderNoticeBannerHtml('Thông báo: ')}
     <h1>Chọn thiết bị của bạn</h1>
-    <p class="sub">Bước 1: Chọn hệ điều hành → Chọn chế độ <b>1. Mod Súng</b> hoặc <b>2. Mod Nhân Vật</b>.</p>
+    <p class="sub">Bước 1: Chọn hệ điều hành để bắt đầu mod.</p>
 
     <button class="dev ${lockIos?'locked':''}" id="d_ios">
       <div class="ic">🍎</div>
       <div>
         <h3>iOS ${CFG.maintenanceIos?'<span class="tag err">BẢO TRÌ</span>':''}</h3>
         <p>Xuất file <b>UnityFS đã mod</b> đúng đường dẫn iOS + tệp <b>.3105</b> (Schema v9).</p>
-        <span class="tag">KHUYÊN DÙNG</span><span class="tag l">ZIP + .3105</span>
+        <span class="tag">IOS</span><span class="tag l">ZIP + .3105</span>
       </div>
     </button>
 
@@ -6949,6 +7644,7 @@ function renderStep1(){
 }
 
 function renderIosResBarHtml(idSuffix){
+  if(!isAdminUser()) return '';
   const dev = activeDeviceKey();
   const cSlot = CLOUD_RES[dev];
   const bIdx = getActiveBundleIndex(dev);
@@ -7031,12 +7727,11 @@ function bindIosResBarEvents(idSuffix){
   if(bc) bc.onclick = clearIosResCache;
 }
 
-// BƯỚC 2: CHIA 2 PHẦN RIÊNG BIỆT (1. MOD SÚNG | 2. MOD NHÂN VẬT)
+// BƯỚC 2: CHỌN CHẾ ĐỘ MOD (1. MOD SÚNG | 2. MOD NHÂN VẬT | 3. MOD CẢ SÚNG & NHÂN VẬT)
 function renderStepMode(){
   if(st.landing) return;
   st.step = 2; renderHeader(); bar('');
   const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
-  const wpBundles = Object.keys((getActiveWeaponIndex() && getActiveWeaponIndex().bundles) || {}).length;
 
   $('#app').innerHTML = `
     <div class="step1-top">
@@ -7044,32 +7739,36 @@ function renderStepMode(){
       <span class="pill active">${devLabel}</span>
       <span class="pill">📂 Chọn chế độ mod</span>
     </div>
-    ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
+    ${renderNoticeBannerHtml()}
     ${renderIosResBarHtml('m')}
     <h1>Bạn muốn mod gì?</h1>
-    <p class="sub">Tách riêng 2 hệ thống độc lập để ghép đúng cấu trúc bundle <b>Súng</b> và bundle <b>Nhân vật</b>.</p>
 
     <div class="mode-grid">
       <button class="mcard gun" id="modeWeapon">
-        <span class="mnum">1 • MOD SÚNG</span>
-        <div class="mic">🔫</div>
-        <h3>Mod Súng &amp; Vũ Khí</h3>
-        <p>Mod nâng cấp súng Evo (vd <b>M1887 Vũ Trụ Hủy Diệt LV1 → LV7</b>), Bom keo, Katana, Chảo, Dao rựa… Xuất riêng gói ZIP + <code>.3105</code>.</p>
-        <div style="margin-top:4px">
-          <span class="tag" style="background:#dc2626">VFX + 1P/3P</span>
-          <span class="tag l">${wpBundles} gói súng ZIP</span>
+        <div class="mic-img"><img src="${MODE_ICONS.weapon}" alt="Mod Súng"></div>
+        <div class="mbody">
+          <span class="mnum">1 • MOD SÚNG</span>
+          <h3>Mod Súng &amp; Vũ Khí</h3>
         </div>
+        <span class="marr">›</span>
       </button>
 
       <button class="mcard char" id="modeChar">
-        <span class="mnum">2 • MOD NHÂN VẬT</span>
-        <div class="mic">👤</div>
-        <h3>Mod Nhân Vật &amp; Đồ</h3>
-        <p>Chọn 1 trong <b>5 nhân vật</b> (Alok Thức Tỉnh, Dimitri, Ignis, Kapella, Natri) rồi ghép Đầu, Áo, Quần, Giày, Mặt nạ chuẩn 100%.</p>
-        <div style="margin-top:4px">
-          <span class="tag" style="background:#7c3aed">5 NHÂN VẬT</span>
-          <span class="tag ok">ĐÃ VÁ IGNIS</span>
+        <div class="mic-img"><img src="${MODE_ICONS.char}" alt="Mod Nhân Vật"></div>
+        <div class="mbody">
+          <span class="mnum">2 • MOD NHÂN VẬT</span>
+          <h3>Mod Nhân Vật &amp; Đồ</h3>
         </div>
+        <span class="marr">›</span>
+      </button>
+
+      <button class="mcard combo" id="modeCombo">
+        <div class="mic-img"><img src="${MODE_ICONS.combo}" alt="Mod Súng và Nhân Vật"></div>
+        <div class="mbody">
+          <span class="mnum">3 • TỔNG HỢP</span>
+          <h3>Mod Cả Skin Súng &amp; Nhân Vật</h3>
+        </div>
+        <span class="marr">›</span>
       </button>
     </div>
   `;
@@ -7078,6 +7777,7 @@ function renderStepMode(){
   bindIosResBarEvents('m');
   $('#modeWeapon').onclick = () => { st.mode = 'weapon'; st.step = 3; renderStepWeapon(); };
   $('#modeChar').onclick = () => { st.mode = 'char'; st.step = 3; renderStepChar(); };
+  $('#modeCombo').onclick = () => { st.mode = 'combo'; st.comboTab = 'skin'; st.step = 3; renderStepChar(); };
 }
 
 /* ============================================================================
@@ -7605,7 +8305,7 @@ function renderStepWeapon(){
       <button class="pill ${st.gunOnlyIcon?'active':''}" id="btnGunIcon">${st.gunOnlyIcon ? '🖼️ Chỉ hiện có ảnh: BẬT' : '🖼️ Chỉ hiện có ảnh'}</button>
       <button class="pill" id="btnGunClr">🗑 Xóa chọn</button>
     </div>
-    ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
+    ${renderNoticeBannerHtml()}
     ${renderIosResBarHtml('w')}
 
     <h1 style="margin-bottom:4px">Chọn Súng Mod</h1>
@@ -7764,7 +8464,8 @@ function renderStepWeapon(){
  * ==========================================================================*/
 function renderStepChar(){
   if(st.landing) return;
-  st.step = 3; st.mode = 'char'; renderHeader(); bar('');
+  const isCombo = st.mode === 'combo';
+  st.step = 3; st.mode = isCombo ? 'combo' : 'char'; renderHeader(); bar('');
   const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
   const q = st.charQ.toLowerCase().trim();
   const list = st.characters.filter(c => !q || c.name.toLowerCase().includes(q) || (c.codenames||[]).some(k => k.includes(q)));
@@ -7772,10 +8473,10 @@ function renderStepChar(){
   $('#app').innerHTML = `
     <div class="step1-top">
       <button class="pill" id="btnBackModeC">← Đổi chế độ</button>
-      <span class="pill active">${devLabel} • 👤 Mod Nhân Vật</span>
+      <span class="pill active">${devLabel} • ${isCombo ? '🔥 Mod Súng & Nhân Vật' : '👤 Mod Nhân Vật'}</span>
       <span class="pill">${st.characters.length} lựa chọn có sẵn</span>
     </div>
-    ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
+    ${renderNoticeBannerHtml()}
     ${renderIosResBarHtml('c')}
     <h1 style="margin-bottom:4px">Chọn nhân vật</h1>
     <p class="sub">${st.characters.length} lựa chọn có sẵn — chọn nhân vật bạn đang mặc trong game để ghép trang phục đúng bundle.</p>
@@ -7822,9 +8523,236 @@ function renderStepChar(){
 function renderStepOutfit(){
   if(st.landing) return;
   if(!st.char) return renderStepChar();
-  st.step = 4; st.mode = 'char'; renderHeader();
+  const isCombo = st.mode === 'combo';
+  st.step = 4; st.mode = isCombo ? 'combo' : 'char'; renderHeader();
+  if(!isCombo) st.comboTab = 'skin';
 
   const targetBundle = resolveCharacterTargetBundle(st.char);
+  const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
+
+  const comboTabsHtml = isCombo ? `
+    <div class="combo-tabs">
+      <button class="combo-tab skin-tab ${st.comboTab==='skin'?'active':''}" id="ctabSkin">👕 Mod Skin (${st.selected.size})</button>
+      <button class="combo-tab gun-tab ${st.comboTab==='gun'?'active':''}" id="ctabGun">🔫 Mod Súng (${st.gunSelected.size})</button>
+    </div>` : '';
+
+  const updateBottomBar = () => {
+    if(isCombo){
+      const totalSel = st.selected.size + st.gunSelected.size;
+      const parts = [];
+      if(st.selected.size) parts.push(`${st.selected.size} đồ`);
+      if(st.gunSelected.size) parts.push(`${st.gunSelected.size} súng`);
+      const detail = parts.length ? parts.join(' + ') : 'Chọn trang phục và/hoặc skin súng muốn mod';
+      bar(`
+        <span class="cnt">${totalSel}</span>
+        <div class="info">
+          <b>Combo • ${esc(st.char.name)}</b>
+          <small>${esc(detail)}</small>
+        </div>
+        <button class="go" id="btnConfirmCombo" ${totalSel?'':'disabled'}>Tạo Combo (${totalSel}) →</button>
+      `);
+      const b = $('#btnConfirmCombo');
+      if(b) b.onclick = buildComboModPackage;
+      return;
+    }
+    const cnt = st.selected.size;
+    const previewNames = [...st.selected.values()].slice(0,3).map(x => x.name).join(', ');
+    bar(`
+      <span class="cnt">${cnt}</span>
+      <div class="info">
+        <b>Đã chọn ${cnt} món • ${esc(st.char.name)}</b>
+        <small>${cnt ? esc(previewNames) : 'Mỗi vị trí (Đầu/Áo/Quần/Giày/Mặt nạ) chọn 1 món'}</small>
+      </div>
+      <button class="go" id="btnConfirm" ${cnt?'':'disabled'}>Xác nhận (${cnt}) →</button>
+    `);
+    const b = $('#btnConfirm');
+    if(b) b.onclick = buildModPackage;
+  };
+
+  // NHÁNH TAB MOD SÚNG TRONG CHẾ ĐỘ COMBO
+  if(isCombo && st.comboTab === 'gun'){
+    if(st.pageLimit > 40 && !st.gunQ) st.pageLimit = 40;
+    const zipWeapons = buildWeaponZipCatalog();
+    const sourceList = st.gunOnlyZip ? zipWeapons : getAllCatalogGuns();
+    const totalCatalogGunCount = st.gunOnlyZip
+      ? st.items.reduce((s, x) => s + (x.cat === 'Súng' ? 1 : 0), 0)
+      : sourceList.length;
+
+    const groupsMap = new Map();
+    for(let i = 0; i < sourceList.length; i++){
+      const g = sourceList[i].group;
+      groupsMap.set(g, (groupsMap.get(g) || 0) + 1);
+    }
+    const groupOrder = [...groupsMap.keys()].sort((a, b) => {
+      const ia = WEAPON_POPULAR_ORDER.indexOf(a), ib = WEAPON_POPULAR_ORDER.indexOf(b);
+      if(ia !== -1 && ib !== -1) return ia - ib;
+      if(ia !== -1) return -1;
+      if(ib !== -1) return 1;
+      return (groupsMap.get(b) - groupsMap.get(a)) || a.localeCompare(b, 'vi');
+    });
+    if(st.gunSub !== 'Tất cả' && !groupsMap.has(st.gunSub)) st.gunSub = 'Tất cả';
+
+    const byId = new Map(sourceList.map(w => [w.id, w]));
+    const rarityTabs = [
+      { id:'all',    label:'Mọi cấp',    dot:'' },
+      { id:'mythic', label:'Thần thoại', dot:'#ef4444' },
+      { id:'elite',  label:'Tinh hoa',   dot:'#f97316' },
+      { id:'epic',   label:'Siêu hiếm',  dot:'#a855f7' },
+      { id:'rare',   label:'Hiếm',       dot:'#38bdf8' }
+    ];
+
+    $('#app').innerHTML = `
+      <div class="step1-top">
+        <button class="pill" id="btnBackChar">← Đổi nhân vật</button>
+        <span class="pill active">${devLabel}</span>
+        <span class="pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">👤 ${esc(st.char.name)}${targetBundle ? ' ✅' : ''}</span>
+        <button class="pill ${st.gunOnlyZip?'active':''}" id="btnGunOnlyZip">${st.gunOnlyZip ? '📦 Súng thật trong kho (' + zipWeapons.length + ')' : '📚 Kho toàn bộ súng (' + totalCatalogGunCount + ')'}</button>
+        <button class="pill ${st.gunOnlyIcon?'active':''}" id="btnGunIcon">${st.gunOnlyIcon ? '🖼️ Chỉ hiện có ảnh: BẬT' : '🖼️ Chỉ hiện có ảnh'}</button>
+        <button class="pill" id="btnGunClr">🗑 Xóa súng</button>
+      </div>
+      ${comboTabsHtml}
+      ${renderNoticeBannerHtml()}
+      ${renderIosResBarHtml('cg')}
+
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input id="gqInp" value="${esc(st.gunQ)}" placeholder="Tìm súng mod... vd: Vũ Trụ Hủy Diệt, Bom Keo, Katana, Chảo...">
+        <button id="gqClr" class="${st.gunQ?'':'hide'}" style="font-weight:900;color:#64748b">✕</button>
+      </div>
+
+      <div class="rarity-bar" id="gunRarityWrap">
+        ${rarityTabs.map(rt => `
+          <button class="rpill ${st.gunRarity===rt.id?'active':''}" data-gr="${rt.id}">
+            ${rt.dot ? `<span class="dot" style="background:${rt.dot}"></span>` : ''}${rt.label}
+          </button>`).join('')}
+      </div>
+
+      <div class="subcats" id="gunSubWrap"></div>
+      <div id="gunGridWrap"></div>
+    `;
+
+    const renderSubcats = () => {
+      const wrap = $('#gunSubWrap');
+      if(!wrap) return;
+      wrap.innerHTML = `<button class="subcat ${st.gunSub==='Tất cả'?'active':''}" data-gsub="Tất cả">Tất cả (${sourceList.length.toLocaleString('vi-VN')})</button>` +
+        groupOrder.map(g => {
+          const has = st.gunSelected.has(g);
+          return `<button class="subcat ${st.gunSub===g?'active':''} ${has?'has-sel':''}" data-gsub="${esc(g)}">${has?'✓ ':''}${esc(g)} (${groupsMap.get(g)})</button>`;
+        }).join('');
+      wrap.querySelectorAll('[data-gsub]').forEach(b => b.onclick = () => {
+        st.gunSub = b.dataset.gsub; st.pageLimit = 40;
+        renderSubcats(); renderGunGrid();
+      });
+    };
+
+    const renderGunGrid = () => {
+      const wrap = $('#gunGridWrap');
+      if(!wrap) return;
+      const q = st.gunQ.toLowerCase().trim();
+      const filtered = [];
+      for(let i = 0; i < sourceList.length; i++){
+        const w = sourceList[i];
+        if(st.gunSub !== 'Tất cả' && w.group !== st.gunSub) continue;
+        if(st.gunRarity !== 'all' && w.tier !== st.gunRarity) continue;
+        if(st.gunOnlyIcon && !w.img) continue;
+        if(q && !w._search.includes(q)) continue;
+        filtered.push(w);
+      }
+      const shown = filtered.slice(0, st.pageLimit);
+      const cardsHtml = shown.map(w => {
+        const picked = st.gunSelected.get(w.group);
+        const isSel = !!(picked && picked.id === w.id);
+        const bgGrad = w.tier === 'mythic'
+          ? 'radial-gradient(circle at 50% 45%,#581c87 0%,#1f091d 60%,#0f0b12 100%)'
+          : (w.tier === 'elite'
+            ? 'radial-gradient(circle at 50% 45%,#422006 0%,#181410 75%)'
+            : 'radial-gradient(circle at 50% 45%,#1e1b4b 0%,#0f1117 78%)');
+        return `
+        <div class="gcard ${isSel?'sel':''} tier-${esc(w.tier)}" data-wid="${esc(w.id)}">
+          <span class="gchk">✓</span>
+          <div class="gthumb" style="background:${bgGrad}">
+            ${w.img ? `<img loading="lazy" decoding="async" src="${esc(w.img)}" data-fb="${esc(w.fbImg || '')}" alt="${esc(w.name)}" onerror="window.__ffImgErr(this)"><div class="zip-tile" style="display:none"><span class="zt-grp">${esc(w.group)}</span><span class="zt-bd">${esc(w.donorSkinKey || '')}</span></div>` : `<div class="zip-tile"><span class="zt-grp">${esc(w.group)}</span><span class="zt-bd">${esc(w.donorSkinKey || '')}</span></div>`}
+            <span class="gtier" style="background:${tierBadgeBg(w.tier)}">${esc(w.tierLabel)}</span>
+            ${w.isZipReal ? `<span class="gzip">Kho #${esc(w.bundleShort)}</span>` : ''}
+          </div>
+          <div class="gbody">
+            <div class="gname">${esc(w.name)}</div>
+            <div class="gsub">${(() => { if(!w.isZipReal) return esc(w.group); const tot = (w.baseOptionsFree && w.baseOptionsFree.length) || 0; return tot ? `🔥 Đè full ${tot} skin ${esc(w.group)}` : esc(w.group); })()}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      wrap.innerHTML = `<div class="gun-grid">${cardsHtml || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px">
+        <b>Không tìm thấy skin súng phù hợp</b>
+        <p class="sub" style="margin:6px 0 0">Thử đổi bộ lọc cấp độ hoặc từ khóa khác.</p>
+      </div>`}</div>` +
+        (filtered.length > shown.length ? `<button class="cta" id="btnGunMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} skin)</button>` : '');
+
+      const gridEl = wrap.querySelector('.gun-grid');
+      if(gridEl){
+        gridEl.onclick = e => {
+          const card = e.target.closest('.gcard');
+          if(!card) return;
+          const w = byId.get(card.dataset.wid);
+          if(!w) return;
+          const prev = st.gunSelected.get(w.group);
+          if(prev && prev.id === w.id){
+            st.gunSelected.delete(w.group);
+            card.classList.remove('sel');
+          } else {
+            if(prev){
+              const prevCard = gridEl.querySelector(`.gcard[data-wid="${CSS.escape(prev.id)}"]`);
+              if(prevCard) prevCard.classList.remove('sel');
+              toast(`🔁 Đã đổi [${w.group}] sang ${w.name}`);
+            }
+            st.gunSelected.set(w.group, w);
+            card.classList.add('sel');
+          }
+          const tabGun = $('#ctabGun');
+          if(tabGun) tabGun.textContent = `🔫 Mod Súng (${st.gunSelected.size})`;
+          renderSubcats();
+          updateBottomBar();
+        };
+      }
+      const moreBtn = $('#btnGunMore');
+      if(moreBtn) moreBtn.onclick = () => { st.pageLimit += 60; renderGunGrid(); };
+    };
+
+    $('#btnBackChar').onclick = renderStepChar;
+    $('#ctabSkin').onclick = () => { st.comboTab = 'skin'; st.pageLimit = 80; renderStepOutfit(); };
+    $('#ctabGun').onclick = () => {};
+    bindIosResBarEvents('cg');
+    $('#btnGunOnlyZip').onclick = () => { st.gunOnlyZip = !st.gunOnlyZip; st.pageLimit = 40; renderStepOutfit(); };
+    $('#btnGunIcon').onclick = () => { st.gunOnlyIcon = !st.gunOnlyIcon; st.pageLimit = 40; renderStepOutfit(); };
+    $('#btnGunClr').onclick = () => {
+      st.gunSelected.clear();
+      const tabGun = $('#ctabGun'); if(tabGun) tabGun.textContent = '🔫 Mod Súng (0)';
+      renderSubcats(); renderGunGrid(); updateBottomBar();
+    };
+    const gqInp = $('#gqInp'), gqClr = $('#gqClr');
+    gqInp.oninput = e => {
+      st.gunQ = e.target.value;
+      gqClr.classList.toggle('hide', !st.gunQ);
+      clearTimeout(_gunSearchTimer);
+      _gunSearchTimer = setTimeout(() => { st.pageLimit = 40; renderGunGrid(); }, 140);
+    };
+    gqClr.onclick = () => {
+      st.gunQ = ''; gqInp.value = ''; gqClr.classList.add('hide');
+      st.pageLimit = 40; renderGunGrid(); gqInp.focus();
+    };
+    $('#gunRarityWrap').querySelectorAll('[data-gr]').forEach(b => b.onclick = () => {
+      st.gunRarity = b.dataset.gr; st.pageLimit = 40;
+      $('#gunRarityWrap').querySelectorAll('[data-gr]').forEach(x => x.classList.toggle('active', x.dataset.gr === st.gunRarity));
+      renderGunGrid();
+    });
+
+    renderSubcats();
+    renderGunGrid();
+    updateBottomBar();
+    return;
+  }
+
+  // NHÁNH CHỌN TRANG PHỤC (MOD NHÂN VẬT HOẶC TAB MOD SKIN CỦA COMBO)
   const supportedCats = getSupportedCatsForTargetBundle(targetBundle);
   const zipItems = buildZipCatalogForChar(st.char);
   const zipById = new Map(zipItems.map(x => [x.id, x]));
@@ -7836,7 +8764,6 @@ function renderStepOutfit(){
     return matchCache.get(it.id);
   };
 
-  // CHỈ HIỂN THỊ TRANG PHỤC (Đầu, Áo, Quần, Giày, Mặt nạ — Súng đã tách sang phần 1. Mod Súng!)
   const avatarCatalog = st.onlyInZip
     ? zipItems
     : st.items.filter(x => x.cat !== 'Súng');
@@ -7853,7 +8780,6 @@ function renderStepOutfit(){
     return true;
   });
   const shown = filtered.slice(0, st.pageLimit);
-  const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
 
   const pickedByCat = {};
   for(const it of st.selected.values()){
@@ -7869,6 +8795,7 @@ function renderStepOutfit(){
       <button class="pill ${st.outfitOnlyIcon?'active':''}" id="btnOutfitIcon">${st.outfitOnlyIcon ? '🖼️ Chỉ hiện có ảnh: BẬT' : '🖼️ Chỉ hiện có ảnh'}</button>
       <button class="pill" id="btnClr">🗑 Xóa chọn</button>
     </div>
+    ${comboTabsHtml}
     <div class="slots-bar">
       ${['Đầu','Áo','Quần','Giày','Mặt nạ'].map(c => {
         const has = !!pickedByCat[c];
@@ -7876,7 +8803,7 @@ function renderStepOutfit(){
         return `<button class="slot-pill ${has?'filled':''}" data-jump="${esc(c)}" title="${canMod?'1 vị trí tối đa 1 món':'Nhân vật này không có slot '+c}">${esc(c)}: ${has?'✓ 1/1':(canMod?'0/1':'—')}</button>`;
       }).join('')}
     </div>
-    ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
+    ${renderNoticeBannerHtml()}
     ${isAdminUser() ? `<div class="sync-bar">
       <div style="flex:1;min-width:180px">
         <b>${esc(st.syncMsg)}</b>
@@ -7938,6 +8865,7 @@ function renderStepOutfit(){
   `;
 
   $('#btnBackChar').onclick = renderStepChar;
+  if(isCombo && $('#ctabGun')) $('#ctabGun').onclick = () => { st.comboTab = 'gun'; st.pageLimit = 40; renderStepOutfit(); };
   $('#btnClr').onclick = () => { st.selected.clear(); renderStepOutfit(); };
   $('#btnOnlyZip').onclick = () => { st.onlyInZip = !st.onlyInZip; st.pageLimit = 80; renderStepOutfit(); };
   $('#btnOutfitIcon').onclick = () => { st.outfitOnlyIcon = !st.outfitOnlyIcon; st.pageLimit = 80; renderStepOutfit(); };
@@ -7989,17 +8917,7 @@ function renderStepOutfit(){
   });
   if($('#btnMore')) $('#btnMore').onclick = () => { st.pageLimit += 120; renderStepOutfit(); };
 
-  const cnt = st.selected.size;
-  const previewNames = [...st.selected.values()].slice(0,3).map(x => x.name).join(', ');
-  bar(`
-    <span class="cnt">${cnt}</span>
-    <div class="info">
-      <b>Đã chọn ${cnt} món • ${esc(st.char.name)}</b>
-      <small>${cnt ? esc(previewNames) : 'Mỗi vị trí (Đầu/Áo/Quần/Giày/Mặt nạ) chọn 1 món'}</small>
-    </div>
-    <button class="go" id="btnConfirm" ${cnt?'':'disabled'}>Xác nhận (${cnt}) →</button>
-  `);
-  $('#btnConfirm').onclick = buildModPackage;
+  updateBottomBar();
 }
 
 /* ============================================================================
@@ -8022,23 +8940,31 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs, extraGuns = [
   const targetBase = targetBundlePath.split('/').pop();
 
   modal(`<div class="modal"><div class="box" style="text-align:center">
-    <h2>⏳ Đang tải lẻ &amp; ghép file UnityFS...</h2>
-    <p class="sub" id="bldSt">Đang tải bundle đích (${esc(targetBase.split('.')[0])})...</p>
+    <h2>⏳ Đang mod Nhân Vật...</h2>
+    <p class="sub" id="bldSt">Đang mod 1%</p>
   </div></div>`);
 
-  const targetRaw = await fetchSingleBundleBytes(targetBundlePath, dev, $('#bldSt'));
+  let charPct = 1;
+  const setCharPct = (p) => {
+    const nxt = Math.max(charPct, Math.min(99, Math.round(p)));
+    charPct = nxt;
+    const el = $('#bldSt');
+    if(el) el.textContent = `Đang mod ${nxt}%`;
+  };
+
+  const targetRaw = await fetchSingleBundleBytes(targetBundlePath, dev, null);
+  setCharPct(12);
   const patchJobs = [];
   const donorCache = new Map();
 
   for(let i = 0; i < resolvedJobs.length; i++){
     const job = resolvedJobs[i];
-    const stEl = $('#bldSt');
-    if(stEl) stEl.textContent = `Đang tải lẻ nguồn ${i+1}/${resolvedJobs.length}: ${job.item.name}...`;
     let donorRaw = donorCache.get(job.donorBundlePath);
     if(!donorRaw){
-      donorRaw = await fetchSingleBundleBytes(job.donorBundlePath, dev, stEl);
+      donorRaw = await fetchSingleBundleBytes(job.donorBundlePath, dev, null);
       donorCache.set(job.donorBundlePath, donorRaw);
     }
+    setCharPct(12 + ((i + 1) / Math.max(1, resolvedJobs.length)) * 30);
     patchJobs.push({
       label: job.donorSetKey ? `${job.item.name} → ${job.donorSetKey}` : job.item.name,
       cat: job.item.cat,
@@ -8048,10 +8974,12 @@ async function executeRealIosBuild(targetBundlePath, resolvedJobs, extraGuns = [
     });
   }
 
-  const stEl = $('#bldSt');
-  if(stEl) stEl.textContent = 'Đang mod 5%';
-
-  const res = await UNITYFS_TOOL.patchCharacterMultiPart(targetRaw, patchJobs, st.char ? st.char.gender : '', msg => { const el = $('#bldSt'); if(el) el.textContent = msg; });
+  setCharPct(45);
+  const res = await UNITYFS_TOOL.patchCharacterMultiPart(targetRaw, patchJobs, st.char ? st.char.gender : '', msg => {
+    const m = String(msg || '').match(/(\d+)%/);
+    if(m) setCharPct(45 + (Number(m[1]) / 100) * 48);
+  });
+  setCharPct(96);
   const outPath = normalizeBundleOutPath(targetBundlePath, dev);
   const chosenSummary = resolvedJobs.map(j => `${j.item.cat} (${j.item.name})`).join(', ');
   const safeCharSlug = String(st.char.name || 'FF').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -8754,6 +9682,466 @@ async function executeWeaponModBuildFull(realWeapons){
   }
 }
 
+async function buildComboModPackage(){
+  const u = st.user;
+  if(!u) return;
+  if(!st.char) return toast('Vui lòng chọn nhân vật mod trước');
+  const hasOutfit = st.selected.size > 0;
+  const hasGuns = st.gunSelected.size > 0;
+  if(!hasOutfit && !hasGuns) return toast('Hãy chọn ít nhất 1 trang phục hoặc 1 súng mod');
+  if(!hasGuns) return buildModPackage();
+  if(!hasOutfit) return buildWeaponModPackage();
+
+  if(u.credits < 1){
+    const c = $('#credit'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    return toast('Bạn cần ít nhất 1 điểm để tạo file — Hãy nạp điểm');
+  }
+
+  const dev = activeDeviceKey();
+  const isAndroid = dev === 'android';
+  if(!isCloudReady(dev) && !CLOUD_RES[dev].checked){
+    await loadCloudDeviceIndexes(dev, false);
+  }
+  if(isAndroid && !isCloudReady('android')){
+    return toast('⚠️ Chưa tải gói tài nguyên Android lên Hugging Face Dataset (CHƯA trừ điểm).');
+  }
+  if(!isAndroid && !isCloudReady('ios') && !IOS_RES.zipBytes){
+    const ok = await fetchIosResOnline(false);
+    if(!ok || !IOS_RES.zipBytes){
+      return toast('⚠️ Chưa nạp được nguồn tài nguyên iOS (CHƯA trừ điểm).');
+    }
+  }
+
+  const targetBundlePath = resolveCharacterTargetBundle(st.char);
+  if(!targetBundlePath){
+    return toast('⚠️ Chưa tìm thấy bundle đích của nhân vật ' + st.char.name + ' (CHƯA trừ điểm).');
+  }
+
+  const avatarItems = [...st.selected.values()].filter(x => x.cat !== 'Súng');
+  const resolvedJobs = [];
+  for(const item of avatarItems){
+    if(item.donorBundlePath && item.donorSetKey){
+      resolvedJobs.push({ item, donorBundlePath: item.donorBundlePath, donorSetKey: item.donorSetKey });
+    } else {
+      const m = resolveDonorBundleForItem(item, targetBundlePath, st.char);
+      if(m && m.bundlePath) resolvedJobs.push({ item, donorBundlePath: m.bundlePath, donorSetKey: m.setKey });
+    }
+  }
+
+  const realWeapons = [...st.gunSelected.values()].filter(
+    w => w.isZipReal && w.donorBundlePath && w.donorSkinKey && ((w.baseOptionsFree && w.baseOptionsFree.length) || w.defaultTarget)
+  );
+
+  if(!resolvedJobs.length && !realWeapons.length){
+    return toast('⚠️ Các mục đã chọn chưa có tệp 3D thật trên kho (CHƯA trừ điểm).');
+  }
+  if(!realWeapons.length) return buildModPackage();
+  if(!resolvedJobs.length) return buildWeaponModPackage();
+
+  await executeComboModBuild(targetBundlePath, resolvedJobs, realWeapons);
+}
+
+async function executeComboModBuild(targetBundlePath, resolvedJobs, realWeapons){
+  const u = st.user;
+  if(!u) return;
+  const dev = activeDeviceKey();
+  const isAndroid = dev === 'android';
+
+  modal(`<div class="modal"><div class="box" style="text-align:center">
+    <h2>⏳ Đang mod Súng &amp; Nhân Vật...</h2>
+    <p class="sub" id="wbSt">Đang mod 1%</p>
+  </div></div>`);
+
+  let curPct = 1;
+  let lastSuffix = '';
+  const setModPct = (p, suffix = '') => {
+    const nxt = Math.max(curPct, Math.min(99, Math.round(p)));
+    curPct = nxt;
+    if(suffix) lastSuffix = suffix;
+    const el = $('#wbSt');
+    if(el) el.textContent = lastSuffix ? `Đang mod ${nxt}% (${lastSuffix})` : `Đang mod ${nxt}%`;
+  };
+
+  const OUT_TMP_CACHE = 'ff_mod_out_tmp_v1';
+  const buildRunId = 'cb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  let outCache = null;
+  try{
+    if(typeof caches !== 'undefined'){
+      await caches.delete(OUT_TMP_CACHE).catch(() => {});
+      outCache = await caches.open(OUT_TMP_CACHE).catch(() => null);
+    }
+  }catch(_){ outCache = null; }
+
+  let storeSeq = 0;
+  async function storeOutBundle(name, u8, origSize, exactMatch, gap){
+    const size = u8.length;
+    const crc = crc32(u8);
+    const sha256 = isAndroid ? null : await PATCH3105.sha256Bytes(u8);
+    const cacheKey = `https://out.local/${buildRunId}/${storeSeq++}`;
+    let savedDisk = false;
+    if(outCache){
+      try{
+        await outCache.put(cacheKey, new Response(u8, { headers: { 'Content-Type': 'application/octet-stream' } }));
+        savedDisk = true;
+      }catch(_){ savedDisk = false; }
+    }
+    return { name, size, crc, sha256, origSize, exactMatch, gap, cacheKey: savedDisk ? cacheKey : null, memData: savedDisk ? null : u8 };
+  }
+  async function readOutBytes(rec){
+    if(rec.memData) return rec.memData;
+    if(outCache && rec.cacheKey){
+      const resp = await outCache.match(rec.cacheKey);
+      if(resp) return new Uint8Array(await resp.arrayBuffer());
+    }
+    throw new Error('Không đọc lại được tệp tạm từ bộ nhớ máy');
+  }
+  async function readOutBlob(rec){
+    if(rec.memData) return new Blob([rec.memData], { type: 'application/octet-stream' });
+    if(outCache && rec.cacheKey){
+      const resp = await outCache.match(rec.cacheKey);
+      if(resp) return await resp.blob();
+    }
+    throw new Error('Không đọc lại được Blob tạm từ bộ nhớ máy');
+  }
+
+  let workerSession = null;
+  try{
+    const outByPath = new Map();
+    const allLogs = [];
+    let totalPatchedObjs = 0;
+    let totalOverriddenSkins = 0;
+
+    // PHẦN A (1% -> 22%): GHÉP TRANG PHỤC NHÂN VẬT
+    setModPct(2, 'Nhân vật');
+    const charTargetRaw = await fetchSingleBundleBytes(targetBundlePath, dev, null);
+    const charPatchJobs = [];
+    const charDonorCache = new Map();
+    for(let i = 0; i < resolvedJobs.length; i++){
+      const job = resolvedJobs[i];
+      let dRaw = charDonorCache.get(job.donorBundlePath);
+      if(!dRaw){
+        dRaw = await fetchSingleBundleBytes(job.donorBundlePath, dev, null);
+        charDonorCache.set(job.donorBundlePath, dRaw);
+      }
+      charPatchJobs.push({
+        label: job.donorSetKey ? `${job.item.name} → ${job.donorSetKey}` : job.item.name,
+        cat: job.item.cat,
+        filterPart: partFilterStringForCat(job.item.cat),
+        donorSetKey: job.donorSetKey || '',
+        donorRaw: dRaw
+      });
+      setModPct(4 + ((i + 1) / Math.max(1, resolvedJobs.length)) * 6, 'Nhân vật');
+    }
+
+    const charRes = await UNITYFS_TOOL.patchCharacterMultiPart(charTargetRaw, charPatchJobs, st.char ? st.char.gender : '', msg => {
+      const m = String(msg || '').match(/(\d+)%/);
+      if(m) setModPct(10 + (Number(m[1]) / 100) * 12, 'Nhân vật');
+    });
+    const charOutPath = normalizeBundleOutPath(targetBundlePath, dev);
+    const storedChar = await storeOutBundle(charOutPath, charRes.bytes, charTargetRaw.length, charRes.exactMatch, charRes.gap);
+    charRes.bytes = null;
+    charDonorCache.clear();
+    outByPath.set(targetBundlePath.toLowerCase(), storedChar);
+    totalPatchedObjs += charRes.patchedCount;
+    allLogs.push(`=== 👤 NHÂN VẬT: ${st.char.name} (${resolvedJobs.length} món) ===`, ...charRes.log);
+
+    // PHẦN B (22% -> 96%): GHÉP FULL SKIN SÚNG ĐA LUỒNG
+    const donorRawCache = new Map();
+    const donorPrepByWeaponId = new Map();
+    const uniqueDonorPaths = [...new Set(realWeapons.map(w => w.donorBundlePath))];
+
+    await Promise.all(uniqueDonorPaths.map(async (dpath) => {
+      const bytes = await fetchSingleBundleBytes(dpath, dev, null);
+      donorRawCache.set(dpath.toLowerCase(), bytes);
+    }));
+    setModPct(26, 'Súng');
+
+    const serializedDonors = [];
+    for(let wi = 0; wi < realWeapons.length; wi++){
+      const w = realWeapons[wi];
+      const dRaw = donorRawCache.get(w.donorBundlePath.toLowerCase());
+      const prep = await UNITYFS_TOOL.prepareWeaponDonor(dRaw, w.donorSkinKey, w.weaponPrefix, w.group);
+      donorPrepByWeaponId.set(w.id, prep);
+      serializedDonors.push({
+        weaponId: w.id,
+        sfVer: prep.sfVer,
+        ressData: prep.ressData,
+        meshEntries: [...prep.meshBySlot.entries()],
+        texEntries: [...prep.texBySlot.entries()],
+        hasCustomMesh: prep.hasCustomMesh,
+        donorKey: prep.donorKey
+      });
+    }
+
+    const byTargetBundle = new Map();
+    for(const w of realWeapons){
+      const donorPrepared = donorPrepByWeaponId.get(w.id);
+      const allBases = w.baseOptionsFree || [];
+      for(const base of allBases){
+        const tk = base.bundlePath.toLowerCase();
+        if(!byTargetBundle.has(tk)) byTargetBundle.set(tk, { targetPath: base.bundlePath, jobs: [], lightJobs: [] });
+        const common = {
+          weaponId: w.id, group: w.group, weaponPrefix: w.weaponPrefix,
+          name: w.name, donorSkinKey: w.donorSkinKey,
+          targetSkinKey: base.skinKey, targetSkinLabel: base.shortName,
+          sameBundle: base.sameBundle, sameSf: base.sameSf
+        };
+        byTargetBundle.get(tk).jobs.push({ ...common, donorPrepared });
+        byTargetBundle.get(tk).lightJobs.push(common);
+      }
+    }
+
+    const targetEntries = [...byTargetBundle.values()];
+    const totalBundles = Math.max(1, targetEntries.length);
+    const isMobileUa = /iPhone|iPad|Android/i.test(navigator.userAgent || '');
+    const maxW = isMobileUa ? 3 : 4;
+    const workerCount = Math.min(maxW, Math.max(1, Math.min(navigator.hardwareConcurrency || maxW, targetEntries.length)));
+    if(workerCount >= 2){
+      workerSession = await WEAPON_WORKER_POOL.createSession(workerCount, serializedDonors);
+    }
+
+    const PREFETCH_AHEAD = 8;
+    const prefetchMap = new Map();
+    const schedulePrefetch = (idx) => {
+      if(idx >= targetEntries.length || prefetchMap.has(idx)) return;
+      const e = targetEntries[idx];
+      const tk = e.targetPath.toLowerCase();
+      if(donorRawCache.has(tk)) prefetchMap.set(idx, Promise.resolve(donorRawCache.get(tk)));
+      else prefetchMap.set(idx, fetchSingleBundleBytes(e.targetPath, dev, null).catch(err => ({ __err: err })));
+    };
+    for(let k = 0; k < Math.min(PREFETCH_AHEAD, targetEntries.length); k++) schedulePrefetch(k);
+
+    let nextIdx = 0;
+    let doneBundles = 0;
+    setModPct(28, `0/${totalBundles} gói súng`);
+
+    const processOneBundle = async (bi, workerObj) => {
+      schedulePrefetch(bi + PREFETCH_AHEAD);
+      const entry = targetEntries[bi];
+      const tk = entry.targetPath.toLowerCase();
+      try{
+        const fetched = await prefetchMap.get(bi);
+        prefetchMap.delete(bi);
+        if(!fetched || fetched.__err) throw (fetched && fetched.__err) || new Error('Lỗi tải bundle');
+        const targetRaw = fetched;
+        const origSize = targetRaw.length;
+        let res;
+        if(workerObj){
+          try{
+            res = await workerSession.runOnWorker(workerObj, targetRaw, entry.lightJobs, false);
+          }catch(_wErr){
+            res = await UNITYFS_TOOL.patchWeaponBundleBatch(targetRaw, entry.jobs, null);
+          }
+        } else {
+          res = await UNITYFS_TOOL.patchWeaponBundleBatch(targetRaw, entry.jobs, null);
+        }
+        if(res.patchedCount > 0 && res.bytes){
+          totalPatchedObjs += res.patchedCount;
+          totalOverriddenSkins += res.okSkins;
+          const outPath = normalizeBundleOutPath(entry.targetPath, dev);
+          const storedRec = await storeOutBundle(outPath, res.bytes, origSize, res.exactMatch, res.gap);
+          res.bytes = null;
+          outByPath.set(tk, storedRec);
+          allLogs.push(...res.log);
+        }
+      }catch(bErr){
+        const shortB = entry.targetPath.split('/').pop().split('.')[0];
+        allLogs.push(`⚠️ Bỏ qua ${shortB}: ${(bErr && bErr.message) || bErr}`);
+      }finally{
+        doneBundles++;
+        setModPct(28 + (doneBundles / totalBundles) * 66, `${doneBundles}/${totalBundles} gói súng`);
+      }
+    };
+
+    if(workerSession){
+      await Promise.all(workerSession.workers.map(async (wObj) => {
+        while(true){
+          const bi = nextIdx++;
+          if(bi >= targetEntries.length) break;
+          await processOneBundle(bi, wObj);
+        }
+      }));
+      workerSession.destroy();
+      workerSession = null;
+    } else {
+      for(let bi = 0; bi < targetEntries.length; bi++){
+        await processOneBundle(bi, null);
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    donorRawCache.clear();
+    donorPrepByWeaponId.clear();
+    prefetchMap.clear();
+    serializedDonors.length = 0;
+
+    const outFiles = [...outByPath.values()];
+    if(!outFiles.length) throw new Error('Không ghép được tệp mod nào.');
+
+    setModPct(99, 'Hoàn tất!');
+    await new Promise(r => setTimeout(r, 30));
+
+    const devSlug = isAndroid ? 'Android' : 'iOS';
+    const safeCharSlug = String(st.char.name || 'FF').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const baseSlug = `Modskin_FF_${devSlug}_Combo_${safeCharSlug}_${realWeapons.length}sung`;
+    const patch3105Name = baseSlug + '.3105';
+    const finalZipName = baseSlug + '.zip';
+    const chosenOutfitSummary = resolvedJobs.map(j => `${j.item.cat} (${j.item.name})`).join(', ');
+    const chosenGunSummary = realWeapons.map(w => `${w.group} → ${w.name}`).join(', ');
+    const totalOutBytes = outFiles.reduce((s, f) => s + f.size, 0);
+    const totalOutMb = (totalOutBytes / 1048576).toFixed(1);
+    const nowStr = new Date().toLocaleString('vi-VN');
+
+    const guideTxt = isAndroid ? [
+      '=====================================================',
+      '  MODSKIN FF - HƯỚNG DẪN CÀI ĐẶT COMBO ANDROID',
+      '=====================================================',
+      '1. Giải nén ZIP bằng ZArchiver, copy thư mục [Android] dán đè vào Bộ nhớ thiết bị.',
+      '2. Đóng hoàn toàn Free Fire rồi mở lại.',
+      `3. Nhân vật: ${st.char.name} (${chosenOutfitSummary})`,
+      `4. Súng: ${chosenGunSummary}`,
+      '====================================================='
+    ].join('\n') : [
+      '=====================================================',
+      '   MODSKIN FF - HƯỚNG DẪN CÀI ĐẶT COMBO iOS',
+      '=====================================================',
+      '1. Cài bằng App 3105: mở trực tiếp file ' + patch3105Name + '.',
+      '2. Hoặc cài thủ công qua Filza: giải nén ZIP, copy thư mục [Documents]',
+      '   dán đè vào /var/mobile/Containers/Data/Application/Free Fire/.',
+      '3. Đóng hoàn toàn Free Fire rồi mở lại.',
+      `4. Nhân vật: ${st.char.name} (${chosenOutfitSummary})`,
+      `5. Súng: ${chosenGunSummary}`,
+      '====================================================='
+    ].join('\n');
+
+    const infoTxt = [
+      '=====================================================',
+      '   MODSKIN FF - COMBO SÚNG + NHÂN VẬT (HIẾU GAMER)',
+      '=====================================================',
+      'Thời gian tạo: ' + nowStr,
+      'Phiên bản game: Free Fire (' + devSlug + ')',
+      `Nhân vật: ${st.char.name} (${chosenOutfitSummary})`,
+      `Súng: ${chosenGunSummary} (đè full ${totalOverriddenSkins} skin)`,
+      `Tổng cộng: ${outFiles.length} tệp UnityFS (${totalOutMb} MB) • ${totalPatchedObjs} đối tượng`,
+      ...allLogs,
+      '====================================================='
+    ].join('\n');
+
+    const PART_LIMIT_BYTES = 55 * 1048576;
+    const splitParts = [];
+    if(!isAndroid && outFiles.length > 8 && totalOutBytes > PART_LIMIT_BYTES){
+      let curList = [], curBytes = 0;
+      for(const f of outFiles){
+        if(curList.length && curBytes + f.size > PART_LIMIT_BYTES){
+          splitParts.push({ files: curList, bytes: curBytes });
+          curList = []; curBytes = 0;
+        }
+        curList.push(f);
+        curBytes += f.size;
+      }
+      if(curList.length) splitParts.push({ files: curList, bytes: curBytes });
+    }
+
+    await B.consume(u.uid);
+
+    const build3105Subset = async (subsetFiles, titleSuffix, onPct = null) => {
+      return PATCH3105.buildBlob({
+        bundleID: FF_PATH_CONFIG.iosBundleId,
+        name: `Combo ${st.char.name}+${realWeapons.length}sung${titleSuffix}`,
+        author: FF_PATH_CONFIG.author3105,
+        onProgress: onPct,
+        files: subsetFiles.map(f => ({
+          name: f.name, size: f.size, sha256: f.sha256,
+          load: () => readOutBytes(f),
+          loadBlob: () => readOutBlob(f)
+        }))
+      });
+    };
+
+    const splitButtonsHtml = splitParts.length > 1 ? `
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:10px;margin-bottom:8px">
+        <div style="font-size:12px;font-weight:900;color:#0f172a;margin-bottom:6px">🧩 Hoặc tải .3105 chia ${splitParts.length} phần nhẹ:</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px">
+          ${splitParts.map((pt, idx) => `
+            <button class="cta ok" data-cp3105="${idx}" style="padding:9px 8px;font-size:12.5px">📦 Phần ${idx+1}/${splitParts.length} (${(pt.bytes/1048576).toFixed(0)} MB)</button>
+          `).join('')}
+        </div>
+      </div>` : '';
+
+    modal(`<div class="modal" id="mo"><div class="box">
+      <button class="x" id="mx">✕</button>
+      <h2>🎉 Đã mod Combo thành công!</h2>
+      <p class="sub">Đã trừ 1 điểm • <b>${devSlug}</b> • Nhân vật <b>${esc(st.char.name)}</b> (${resolvedJobs.length} món) + <b>${realWeapons.length} súng</b> (${totalOverriddenSkins} skin) • <b>${outFiles.length} tệp</b> (${totalOutMb} MB).</p>
+      ${!isAndroid ? `<button class="cta ok" id="dlC3105" style="margin-bottom:8px">📦 Tải gộp 1 file ${esc(patch3105Name)} (${totalOutMb} MB • Chống tràn RAM)</button>` : ''}
+      ${splitButtonsHtml}
+      <button class="cta pri" id="dlCZip" style="margin-bottom:8px">⬇️ Tải ${esc(finalZipName)} (Filza / ZArchiver • Siêu nhẹ)</button>
+      <button class="cta" id="dlCTxt" style="background:#f1f5f9;color:#0f172a;margin-bottom:10px">📄 Tải THONG_TIN_MOD.txt</button>
+      <pre style="background:#f8fafc;padding:8px;border-radius:10px;font-size:11px;max-height:140px;overflow:auto;white-space:pre-wrap">${esc(allLogs.join('\n'))}</pre>
+    </div></div>`);
+
+    $('#mx').onclick = () => modal('');
+
+    let zipBusy = false;
+    $('#dlCZip').onclick = async () => {
+      if(zipBusy) return;
+      zipBusy = true;
+      const btn = $('#dlCZip'), oldTxt = btn.textContent;
+      btn.disabled = true; btn.textContent = '⏳ Đang đóng gói ZIP siêu nhẹ...';
+      try{
+        const zipBlob = await zipStoreFromBlobs([
+          ...outFiles.map(f => ({ name: f.name, size: f.size, crc: f.crc, blobLoader: () => readOutBlob(f) })),
+          { name: 'HUONG_DAN_CAI_DAT.txt', data: guideTxt },
+          { name: 'THONG_TIN_MOD.txt', data: infoTxt }
+        ]);
+        triggerDownload(zipBlob, finalZipName);
+        toast('✅ Đã bắt đầu tải ' + finalZipName);
+      }catch(err){ toast('Lỗi tạo ZIP: ' + (err && err.message || err)); }
+      finally{ btn.disabled = false; btn.textContent = oldTxt; zipBusy = false; }
+    };
+
+    if(!isAndroid && $('#dlC3105')){
+      let p3Busy = false;
+      $('#dlC3105').onclick = async () => {
+        if(p3Busy) return;
+        p3Busy = true;
+        const btn = $('#dlC3105'), oldTxt = btn.textContent;
+        btn.disabled = true; btn.textContent = '⏳ Đang đóng gói .3105 (0%)...';
+        try{
+          await new Promise(r => setTimeout(r, 20));
+          const blob = await build3105Subset(outFiles, '', pct => { btn.textContent = `⏳ Đang đóng gói .3105 (${pct}%)...`; });
+          triggerDownload(blob, patch3105Name);
+          toast('✅ Đã tạo xong ' + patch3105Name);
+        }catch(err){ toast('Lỗi đóng gói .3105: ' + (err && err.message || err)); }
+        finally{ btn.disabled = false; btn.textContent = oldTxt; p3Busy = false; }
+      };
+    }
+
+    document.querySelectorAll('[data-cp3105]').forEach(btn => {
+      btn.onclick = async () => {
+        const idx = Number(btn.dataset.cp3105);
+        const pt = splitParts[idx];
+        if(!pt) return;
+        const oldTxt = btn.textContent;
+        btn.disabled = true; btn.textContent = '⏳ 0%...';
+        try{
+          await new Promise(r => setTimeout(r, 20));
+          const partName = `${baseSlug}_Phan${idx+1}of${splitParts.length}.3105`;
+          const blob = await build3105Subset(pt.files, ` P${idx+1}/${splitParts.length}`, pct => { btn.textContent = `⏳ ${pct}%...`; });
+          triggerDownload(blob, partName);
+          toast(`✅ Đã tạo xong Phần ${idx+1}/${splitParts.length}`);
+        }catch(err){ toast('Lỗi tạo phần .3105: ' + (err && err.message || err)); }
+        finally{ btn.disabled = false; btn.textContent = oldTxt; }
+      };
+    });
+
+    $('#dlCTxt').onclick = () => triggerDownload(new Blob([infoTxt], {type:'text/plain;charset=utf-8'}), 'THONG_TIN_MOD.txt');
+  }catch(e){
+    if(workerSession){ try{ workerSession.destroy(); }catch(_){} workerSession = null; }
+    modal('');
+    toast('Lỗi ghép Combo (CHƯA trừ điểm): ' + (e.message || e));
+  }
+}
+
 function renderCurrent(){
   if(st.landing) return;
   if(!st.user) return authView('login');
@@ -8783,6 +10171,16 @@ async function bootApp(){
     auth = A.getAuth(app);
     db = F.getFirestore(app);
 
+    // Thử đọc cấu hình thông báo ngay cả khi chưa đăng nhập (cho cả khách/tài khoản chưa tạo)
+    F.getDoc(cfgRef()).then(s => {
+      if(s && s.exists()){
+        const c = s.data() || {};
+        CFG.notice = String(c.notice || '');
+        CFG.reminder = normalizeReminderObj(c.reminder);
+        maybeShowReminderPopup();
+      }
+    }).catch(() => {});
+
     B.onCfg(c => {
       CFG = {
         first: c.first === 'Link4M' ? 'Link4M' : 'Layma',
@@ -8790,9 +10188,12 @@ async function bootApp(){
         maintenanceAndroid: !!c.maintenanceAndroid,
         lockSubLink: c.lockSubLink === undefined ? true : !!c.lockSubLink,
         lockSubDay: String(c.lockSubDay || ''),
-        notice: String(c.notice || '')
+        subUnlockReason: String(c.subUnlockReason || ''),
+        notice: String(c.notice || ''),
+        reminder: normalizeReminderObj(c.reminder)
       };
       if(st.user && !st.landing) renderCurrent();
+      maybeShowReminderPopup();
     });
 
     B.onUser(u => {
@@ -8823,6 +10224,7 @@ async function bootApp(){
         loadIosBundleIndex();
         loadCharactersJson();
         renderStep1();
+        maybeShowReminderPopup();
       } else {
         renderHeader();
       }
@@ -8833,6 +10235,7 @@ async function bootApp(){
     }
   }
 }
+scheduleMidnightSubLock();
 bootApp();
 </script>
 </body>
