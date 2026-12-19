@@ -20,18 +20,32 @@ jobs:
           python3 - <<'EOF'
           import urllib.request, json, re
 
-          BLACKLIST = (
-              'box','crate','loot','character','pet','vehicle','parachute','bundle',
-              'backpack','surfboard','skateboard','skyboard','emote','dance',
-              'voucher','token','fragment','ticket','avatar','banner','pin','music','room'
+          # Chỉ chặn theo ranh giới từ chuẩn trên loại/tên (tránh xóa nhầm Pink/Alpine/Boxing/Puppet/Dancer/Mushroom...)
+          BAD_TYPE_RX = re.compile(
+              r'(?:^|_)(?:box|crate|loot|lootbox|character|pet|vehicle|parachute|bundle|'
+              r'backpack|surfboard|skateboard|skyboard|emote|dance|voucher|token|fragment|'
+              r'ticket|banner|pin|music|room|roomcard|profile|title|badge|frame|effect)(?:_|$)',
+              re.IGNORECASE,
           )
-          ALLOW_RX = re.compile(
+          BAD_NAME_RX = re.compile(
+              r'\b(?:loot\s*crate|weapon\s*loot\s*crate|crate|bundle|voucher|token|fragment|'
+              r'ticket|room\s*card|name\s*change|memory\s*fragment|emote|parachute|'
+              r'surfboard|skyboard|backpack|banner|avatar\s*banner|music\s*disc|pet\s*skin)\b',
+              re.IGNORECASE,
+          )
+          ALLOW_TYPE_RX = re.compile(
               r'weapon|gun|rifle|smg|shotgun|sniper|pistol|launcher|melee|fist|katana|pan|bat|scythe|machete|grenade|gloo|armory'
-              r'|mask|facepaint|face_paint|face|goggle|glass|eyewear|beard|makeup'
+              r'|mask|facepaint|face_paint|face|goggle|glass|eyewear|beard|makeup|accessory'
               r'|head|helmet|hat|hair|headwear|cap|crown|hood'
-              r'|top|shirt|jacket|upper|coat|hoodie|vest|sweater|jersey|torso|outfit|clothes'
+              r'|top|shirt|jacket|upper|coat|hoodie|vest|sweater|jersey|torso|outfit|clothes|cloth|costume|suit|onesie'
               r'|bottom|pant|short|lower|trouser|skirt|jean'
-              r'|shoe|boot|sneaker|foot|footwear|sandal'
+              r'|shoe|boot|sneaker|foot|footwear|sandal',
+              re.IGNORECASE,
+          )
+          ALLOW_CODE_RX = re.compile(
+              r'^icon_(?:slot_)?(?:weapon|gun|melee|gloo|icewall|grenade|'
+              r'avatar_(?:male|female)?_?(?:top|bottom|head|hair|hat|shoe|shoes|mask|facepaint|accessory|outfit|body))',
+              re.IGNORECASE,
           )
           RARITY_RANK = {
               'RED': 0, 'ORANGE_PLUS': 1, 'ORANGE': 2,
@@ -69,9 +83,11 @@ jobs:
 
               if iid in seen_i:
                   continue
-              if any(b in typ or b in name.lower() for b in BLACKLIST):
+              if BAD_TYPE_RX.search(typ):
                   continue
-              if not ALLOW_RX.search(typ):
+              if BAD_NAME_RX.search(name):
+                  continue
+              if not (ALLOW_TYPE_RX.search(typ) or ALLOW_CODE_RX.search(code)):
                   continue
               seen_i.add(iid)
               items.append({'1': code, '2': iid, '3': name, '5': rarity, '6': typ})
