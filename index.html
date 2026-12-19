@@ -157,6 +157,7 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(min-width:680px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
 .hcard{
+  content-visibility:auto;contain-intrinsic-size:120px 180px;
   background:#fff;border-radius:20px;padding:8px 6px 10px;text-align:center;
   border:2.5px solid transparent;box-shadow:0 6px 18px rgba(15,23,42,.06);
   position:relative;cursor:pointer;transition:.14s;user-select:none;
@@ -398,6 +399,7 @@ p.sub{color:var(--mut);margin:0 0 14px;line-height:1.45;font-size:13.5px}
 @media(min-width:600px){.gun-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:740px){.gun-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gcard{
+  content-visibility:auto;contain-intrinsic-size:170px 235px;
   background:linear-gradient(180deg,#181920 0%,#101116 100%);
   border:2px solid rgba(148,163,184,.22);border-radius:18px;overflow:hidden;
   color:#f8fafc;cursor:pointer;position:relative;transition:.14s;user-select:none;
@@ -674,7 +676,7 @@ const st = {
   syncError: '',
   syncTime: 0,
   topup: false,
-  pageLimit: 80
+  pageLimit: 40
 };
 
 let CFG = {
@@ -2104,59 +2106,53 @@ const WEAPON_POPULAR_ORDER = [
   "Katana","Scythe","Pan","Parang","Bat","Dagger","Nắm đấm","Bom keo","Lựu đạn"
 ];
 
+const WEAPON_KW_REGEXES = [
+  ['katana','Katana'],['scythe','Scythe'],['parang','Parang'],['machete','Parang'],
+  ['pan','Pan'],['bat','Bat'],['dagger','Dagger'],['grenade','Lựu đạn'],['bomb','Lựu đạn'],
+  ['gloo','Bom keo'],['fist','Nắm đấm'],['ak47','AK47'],['m1887','M1887'],
+  ['mp40','MP40'],['m1014','M1014'],['scar','SCAR'],['m4a1','M4A1'],['awm','AWM'],
+  ['ump','UMP'],['xm8','XM8'],['famas','FAMAS'],['groza','Groza'],['thompson','Thompson'],
+  ['mp5','MP5'],['p90','P90'],['m60','M60'],['spas12','SPAS12'],['an94','AN94'],
+  ['kar98k','Kar98k'],['sks','SKS'],['vss','VSS'],['m14','M14'],['svd','SVD'],
+  ['m82b','M82B'],['m249','M249'],['m79','M79'],['ac80','AC80'],['aug','AUG'],
+  ['parafal','PARAFAL'],['woodpecker','Woodpecker'],['mac10','MAC10'],['vector','Vector'],
+  ['trogon','Trogon'],['bizon','Bizon'],['g18','G18'],['usp','USP'],['m500','M500'],
+  ['desert eagle','Desert Eagle'],['g36','G36'],['mini uzi','Mini Uzi'],
+  ['charge buster','Charge Buster'],['kingfisher','Kingfisher'],['m1873','M1873'],
+  ['m1917','M1917'],['m590','M590'],['vsk94','VSK94'],['winchester','Winchester'],
+  ['plasma','PLASMA'],['kord','Kord']
+].map(([kw, lbl]) => [new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), lbl]);
+
+const WEAPON_PREFIX_MAP = {
+  AK:'AK47', AK47:'AK47', 'AK-47':'AK47', DEAGLE:'Desert Eagle', 'DESERT EAGLE':'Desert Eagle',
+  'MINI UZI':'Mini Uzi', MINIUZI:'Mini Uzi', 'CHARGE BUSTER':'Charge Buster', KINGFISHER:'Kingfisher',
+  WOODPECKER:'Woodpecker', THOMPSON:'Thompson', GROZA:'Groza', KATANA:'Katana', SCYTHE:'Scythe',
+  PARANG:'Parang', PAN:'Pan', BAT:'Bat', DAGGER:'Dagger', PLASMA:'PLASMA', VECTOR:'Vector',
+  TROGON:'Trogon', BIZON:'Bizon', 'MAG-7':'MAG-7', MAG7:'MAG-7'
+};
+
 function getWeaponGroup(it){
+  if(it && it._wGroup) return it._wGroup;
   const nm = String((it && it.name) || '').trim();
   const t = String((it && it.type) || '').toLowerCase();
   const nl = nm.toLowerCase();
-  if(t.includes('gloo') || nl.startsWith('gloo wall')) return 'Bom keo';
-  if(t.includes('grenade') || nl.startsWith('grenade')) return 'Lựu đạn';
-  if(t.includes('fist') || nl.startsWith('fist')) return 'Nắm đấm';
-
-  const m = nm.match(/^([A-Za-z0-9.\- ]{2,18}?)\s*-\s*/);
-  if(m){
-    const p = m[1].trim();
-    const up = p.toUpperCase();
-    if(up === 'AK' || up === 'AK47' || up === 'AK-47') return 'AK47';
-    if(up === 'DEAGLE' || up === 'DESERT EAGLE') return 'Desert Eagle';
-    if(up === 'MINI UZI' || up === 'MINIUZI') return 'Mini Uzi';
-    if(up === 'CHARGE BUSTER') return 'Charge Buster';
-    if(up === 'KINGFISHER') return 'Kingfisher';
-    if(up === 'WOODPECKER') return 'Woodpecker';
-    if(up === 'THOMPSON') return 'Thompson';
-    if(up === 'GROZA') return 'Groza';
-    if(up === 'KATANA') return 'Katana';
-    if(up === 'SCYTHE') return 'Scythe';
-    if(up === 'PARANG') return 'Parang';
-    if(up === 'PAN') return 'Pan';
-    if(up === 'BAT') return 'Bat';
-    if(up === 'DAGGER') return 'Dagger';
-    if(up === 'PLASMA') return 'PLASMA';
-    if(up === 'VECTOR') return 'Vector';
-    if(up === 'TROGON') return 'Trogon';
-    if(up === 'BIZON') return 'Bizon';
-    if(up === 'MAG-7' || up === 'MAG7') return 'MAG-7';
-    return p;
+  let res = 'Khác';
+  if(t.includes('gloo') || nl.startsWith('gloo wall')) res = 'Bom keo';
+  else if(t.includes('grenade') || nl.startsWith('grenade')) res = 'Lựu đạn';
+  else if(t.includes('fist') || nl.startsWith('fist')) res = 'Nắm đấm';
+  else {
+    const m = nm.match(/^([A-Za-z0-9.\- ]{2,18}?)\s*-\s*/);
+    if(m){
+      const p = m[1].trim();
+      res = WEAPON_PREFIX_MAP[p.toUpperCase()] || p;
+    } else {
+      for(let i = 0; i < WEAPON_KW_REGEXES.length; i++){
+        if(WEAPON_KW_REGEXES[i][0].test(nl)){ res = WEAPON_KW_REGEXES[i][1]; break; }
+      }
+    }
   }
-  const kwMap = [
-    ['katana','Katana'],['scythe','Scythe'],['parang','Parang'],['machete','Parang'],
-    ['pan','Pan'],['bat','Bat'],['dagger','Dagger'],['grenade','Lựu đạn'],['bomb','Lựu đạn'],
-    ['gloo','Bom keo'],['fist','Nắm đấm'],['ak47','AK47'],['m1887','M1887'],
-    ['mp40','MP40'],['m1014','M1014'],['scar','SCAR'],['m4a1','M4A1'],['awm','AWM'],
-    ['ump','UMP'],['xm8','XM8'],['famas','FAMAS'],['groza','Groza'],['thompson','Thompson'],
-    ['mp5','MP5'],['p90','P90'],['m60','M60'],['spas12','SPAS12'],['an94','AN94'],
-    ['kar98k','Kar98k'],['sks','SKS'],['vss','VSS'],['m14','M14'],['svd','SVD'],
-    ['m82b','M82B'],['m249','M249'],['m79','M79'],['ac80','AC80'],['aug','AUG'],
-    ['parafal','PARAFAL'],['woodpecker','Woodpecker'],['mac10','MAC10'],['vector','Vector'],
-    ['trogon','Trogon'],['bizon','Bizon'],['g18','G18'],['usp','USP'],['m500','M500'],
-    ['desert eagle','Desert Eagle'],['g36','G36'],['mini uzi','Mini Uzi'],
-    ['charge buster','Charge Buster'],['kingfisher','Kingfisher'],['m1873','M1873'],
-    ['m1917','M1917'],['m590','M590'],['vsk94','VSK94'],['winchester','Winchester'],
-    ['plasma','PLASMA'],['kord','Kord']
-  ];
-  for(const [kw, lbl] of kwMap){
-    if(new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(nl)) return lbl;
-  }
-  return 'Khác';
+  if(it && typeof it === 'object') it._wGroup = res;
+  return res;
 }
 
 // KHÓA VỊ TRÍ CHỌN ĐỒ: 1 MỤC TRANG PHỤC = TỐI ĐA 1 ĐỒ | MỤC SÚNG = NHIỀU SÚNG, MỖI SÚNG 1 SKIN
@@ -2253,9 +2249,15 @@ function getSupportedCatsForTargetBundle(targetBundlePath){
 }
 
 // Tạo danh sách vật phẩm THẬT 100% từ các bundle có sẵn trong contentcache_ios.zip cho nhân vật đang chọn
+let _zipCharCatCache = { key: '', list: [] };
+
 function buildZipCatalogForChar(ch){
   const bIdx = getActiveBundleIndex();
   if(!ch || !bIdx || !bIdx.bundles) return [];
+  const bKeys = Object.keys(bIdx.bundles);
+  const cacheKey = `${ch.id}|${activeDeviceKey()}|${bKeys.length}|${st.items.length}|${st.syncTime}`;
+  if(_zipCharCatCache.key === cacheKey) return _zipCharCatCache.list;
+
   const targetBundlePath = resolveCharacterTargetBundle(ch);
   const targetInfo = targetBundlePath ? bIdx.bundles[targetBundlePath] : null;
   const targetSv = (targetInfo && targetInfo.sv) || ch.sfVer || 22;
@@ -2263,7 +2265,7 @@ function buildZipCatalogForChar(ch){
   const gRx = targetGender === 'female' ? /^female_/i : /^male_/i;
   const supportedCats = getSupportedCatsForTargetBundle(targetBundlePath);
 
-  // Bảng tra ảnh PNG thật (từ nhân vật + từ ff_items.json) để hạn chế tối đa ô emoji khi xem chế độ ZIP
+  // Tiền xử lý bảng tra ảnh PNG 1 lần duy nhất thay vì lọc lặp trong từng bộ đồ
   const charImgByCode = new Map();
   for(const c of st.characters){
     const srcImg = c.portrait || (c.imgId ? FF_SYNC_CONFIG.cdnImageUrl(c.imgId) : '');
@@ -2271,70 +2273,81 @@ function buildZipCatalogForChar(ch){
       for(const cd of (c.codenames || [])) charImgByCode.set(String(cd).toLowerCase(), srcImg);
     }
   }
-  const ffAvatarItems = st.items.filter(x => x.cat !== 'Súng');
+  const normStr = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const byCat = new Map();
+  for(const x of st.items){
+    if(x.cat === 'Súng') continue;
+    const rec = {
+      codeL: x.code ? x.code.toLowerCase() : '',
+      codeN: x.code ? normStr(x.code) : '',
+      nameL: x.name ? x.name.toLowerCase() : '',
+      nameN: x.name ? normStr(x.name) : '',
+      img: x.img
+    };
+    if(!byCat.has(x.cat)) byCat.set(x.cat, []);
+    byCat.get(x.cat).push(rec);
+  }
+  const headMaskPool = [...(byCat.get('Đầu') || []), ...(byCat.get('Mặt nạ') || [])];
+  const exactNameHints = {
+    soccer: ['soccer'], biker: ['biker'], techwear: ['techwear'], baseball: ['baseball'],
+    djmale_awakening: ['alok'], djmale: ['alok'], monkeygod: ['wukong'], bounty: ['chrono'],
+    nurse: ['olivia'], richgirl: ['caroline'], kelly_awakening: ['kelly'],
+    hayato_awakening: ['hayato'], samurai: ['hayato'], moco_awakening: ['moco'],
+    hackergirl: ['moco'], andrew_awakening: ['andrew']
+  };
+  const commonPartRx = /^(?:common|basic|white|black|green|brown|yellow|purple|orange|normal|default|flamedino|diwali|female|summer|winter|golden|silver|shadow|street|battle|animal)$/;
+  const skipBaseSet = new Set(['top','hat','cap','cat','bat','red','boy','man','gun','set','new']);
+
   const findFfPngForZipItem = (cat, sk) => {
     const skL = String(sk || '').toLowerCase();
-    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const skNorm = norm(skL);
-    const skNoZero = skL.replace(/_0+(\d+)/g, '_$1'); // bdk_001 -> bdk_1
-    const skAlt = norm(skNoZero);
-    const skBase = skL.replace(/_0*\d+$/, '');        // bdk_001 -> bdk
-    const parts = skL.split('_').filter(p => p.length >= 6 && !/^\d+$/.test(p));
-
-    const poolSame = ffAvatarItems.filter(x => x.cat === cat);
-    const poolNear = (cat === 'Đầu' || cat === 'Mặt nạ')
-      ? ffAvatarItems.filter(x => x.cat === 'Đầu' || x.cat === 'Mặt nạ')
-      : poolSame;
+    const skNorm = normStr(skL);
+    const skNoZero = skL.replace(/_0+(\d+)/g, '_$1');
+    const skAlt = normStr(skNoZero);
+    const skBase = skL.replace(/_0*\d+$/, '');
+    const parts = skL.split('_').filter(p => p.length >= 6 && !/^\d+$/.test(p) && !commonPartRx.test(p));
+    const poolSame = byCat.get(cat) || [];
+    const poolNear = (cat === 'Đầu' || cat === 'Mặt nạ') ? headMaskPool : poolSame;
 
     const tryMatch = (pool) => {
-      // 1. Khớp codename linh hoạt (cho phép lệch dấu _ hoặc số 0)
-      let hit = pool.find(x => {
-        if(!x.code) return false;
-        const cl = x.code.toLowerCase();
-        const cn = norm(cl);
-        return cl.includes('_' + skL) || cl.includes('_' + skNoZero) ||
-          (skNorm.length >= 4 && (cn.includes(skNorm) || (skAlt.length >= 4 && cn.includes(skAlt))));
-      });
-      if(hit) return hit;
-
-      // 2. Khớp mã gốc (vd bdk_001..003 -> _bdk hoặc _bdk_)
-      if(skBase.length >= 3 && !/\d{2}$/.test(skL) && !['top','hat','cap','cat','bat','red','boy','man','gun','set','new'].includes(skBase)){
+      if(!pool.length) return null;
+      const u1 = '_' + skL, u2 = '_' + skNoZero;
+      for(let i = 0; i < pool.length; i++){
+        const x = pool[i];
+        if(!x.codeL) continue;
+        if(x.codeL.includes(u1) || x.codeL.includes(u2) ||
+          (skNorm.length >= 4 && (x.codeN.includes(skNorm) || (skAlt.length >= 4 && x.codeN.includes(skAlt))))){
+          return x;
+        }
+      }
+      if(skBase.length >= 3 && !/\d{2}$/.test(skL) && !skipBaseSet.has(skBase)){
         const rxBase = new RegExp('(?:^|_)' + skBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:_|$)', 'i');
-        hit = pool.find(x => x.code && rxBase.test(x.code));
-        if(hit) return hit;
+        for(let i = 0; i < pool.length; i++){
+          if(pool[i].codeL && rxBase.test(pool[i].codeL)) return pool[i];
+        }
       }
-
-      // 3. Khớp tên hiển thị khi không có mã hoặc khác định dạng (tránh ghép nhầm theo năm/sự kiện)
       if(skNorm.length >= 6 && !/\d{2}$/.test(skL) && !/diwali|rank|csrank|basic|storm/.test(skL)){
-        hit = pool.find(x => norm(x.name).includes(skNorm));
-        if(hit) return hit;
+        for(let i = 0; i < pool.length; i++){
+          if(pool[i].nameN.includes(skNorm)) return pool[i];
+        }
       }
-
-      // 4. Khớp từng đoạn mã dài >= 6 ký tự (tránh ghép nhầm từ chung như white/black/basic/diwali)
       for(const p of parts){
-        if(/^(?:common|basic|white|black|green|brown|yellow|purple|orange|normal|default|flamedino|diwali|female|summer|winter|golden|silver|shadow|street|battle|animal)$/.test(p)) continue;
         const rxPart = new RegExp('(?:^|_)' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:_|$)', 'i');
-        hit = pool.find(x => x.code && rxPart.test(x.code));
-        if(hit) return hit;
+        for(let i = 0; i < pool.length; i++){
+          if(pool[i].codeL && rxPart.test(pool[i].codeL)) return pool[i];
+        }
       }
       return null;
     };
 
-    const matched = tryMatch(poolSame) || tryMatch(poolNear);
+    const matched = tryMatch(poolSame) || (poolNear !== poolSame ? tryMatch(poolNear) : null);
     if(matched) return matched.img;
-
-    const exactNameHints = {
-      soccer: ['soccer'], biker: ['biker'], techwear: ['techwear'], baseball: ['baseball'],
-      djmale_awakening: ['alok'], djmale: ['alok'], monkeygod: ['wukong'], bounty: ['chrono'],
-      nurse: ['olivia'], richgirl: ['caroline'], kelly_awakening: ['kelly'],
-      hayato_awakening: ['hayato'], samurai: ['hayato'], moco_awakening: ['moco'],
-      hackergirl: ['moco'], andrew_awakening: ['andrew']
-    };
-    const kws = exactNameHints[skL] || [];
-    for(const kw of kws){
-      const rx = new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-      const hit = poolSame.find(x => rx.test(x.name));
-      if(hit) return hit.img;
+    const kws = exactNameHints[skL];
+    if(kws){
+      for(const kw of kws){
+        const rx = new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        const hit = poolSame.find(x => rx.test(x.nameL));
+        if(hit) return hit.img;
+      }
     }
     return charImgByCode.get(skL) || '';
   };
@@ -2354,7 +2367,6 @@ function buildZipCatalogForChar(ch){
       if(/^male_|^female_/i.test(mn) && !gRx.test(mn)) continue;
       const cat = classifyMeshCategory(mn);
       if(!cat) continue;
-      // Chỉ hiển thị các slot mà nhân vật đích thực sự hỗ trợ ghép (tránh chọn Mặt nạ cho nhân vật không có slot Accessory)
       if(supportedCats.size > 0 && !supportedCats.has(cat)) continue;
       const sk = extractMeshSetKey(mn);
       if(!sk) continue;
@@ -2367,22 +2379,17 @@ function buildZipCatalogForChar(ch){
       const matchedImg = findFfPngForZipItem(cat, sk);
 
       out.push({
-        id,
-        code: sk,
-        type: cat.toLowerCase(),
-        cat,
+        id, code: sk, type: cat.toLowerCase(), cat,
         rarity: isCloth ? 'ORANGE_PLUS' : 'PURPLE',
         name: `${niceBase} (${cat})`,
         img: matchedImg,
-        isZipReal: true,
-        isCloth,
-        bundleShort: bTag,
-        donorBundlePath: bpath,
-        donorSetKey: sk
+        isZipReal: true, isCloth, bundleShort: bTag,
+        donorBundlePath: bpath, donorSetKey: sk
       });
     }
   }
   out.sort((a, b) => (Number(b.isCloth) - Number(a.isCloth)) || a.name.localeCompare(b.name, 'vi'));
+  _zipCharCatCache = { key: cacheKey, list: out };
   return out;
 }
 
@@ -2823,6 +2830,35 @@ const UNITYFS_TOOL = (() => {
     pos += 4; // targetPlatform
     const enableTT = data[pos++];
     const tc = dv.getInt32(pos, le); pos += 4;
+    const COMMON_TT_STR = {
+      0:'AABB',5:'AnimationClip',19:'AnimationCurve',34:'AnimationState',49:'Array',55:'Base',
+      60:'BitField',69:'bitset',76:'bool',81:'char',86:'ColorRGBA',96:'Component',106:'data',
+      111:'deque',117:'double',124:'dynamic_array',138:'FastPropertyName',155:'first',161:'float',
+      167:'Font',172:'GameObject',183:'Generic Mono',196:'GradientNEW',208:'GUID',213:'GUIStyle',
+      222:'int',226:'list',231:'long long',241:'map',245:'Matrix4x4f',256:'MdFour',263:'MonoBehaviour',
+      277:'MonoScript',288:'m_ByteSize',299:'m_Curve',307:'m_EditorClassIdentifier',331:'m_EditorHideFlags',
+      349:'m_Enabled',359:'m_ExtensionPtr',374:'m_GameObject',387:'m_Index',395:'m_IsArray',
+      405:'m_IsStatic',416:'m_MetaFlag',427:'m_Name',434:'m_ObjectHideFlags',452:'m_PrefabInternal',
+      469:'m_PrefabParentObject',490:'m_Script',499:'m_StaticEditorFlags',519:'m_Type',526:'m_Version',
+      536:'Object',543:'pair',548:'PPtr<Component>',564:'PPtr<GameObject>',581:'PPtr<Material>',
+      596:'PPtr<MonoBehaviour>',616:'PPtr<MonoScript>',633:'PPtr<Object>',646:'PPtr<Prefab>',
+      659:'PPtr<Sprite>',672:'PPtr<TextAsset>',688:'PPtr<Texture>',702:'PPtr<Texture2D>',
+      718:'PPtr<Transform>',734:'Prefab',741:'Quaternionf',753:'Rectf',759:'RectInt',767:'RectOffset',
+      778:'second',785:'set',789:'short',795:'size',800:'SInt16',807:'SInt32',814:'SInt64',
+      821:'SInt8',827:'staticvector',840:'string',847:'TextAsset',857:'TextMesh',866:'Texture',
+      874:'Texture2D',884:'Transform',894:'TypelessData',907:'UInt16',914:'UInt32',921:'UInt64',
+      928:'UInt8',934:'unsigned int',947:'unsigned long long',966:'unsigned short',981:'vector',
+      988:'Vector2f',997:'Vector3f',1006:'Vector4f',1015:'m_ScriptingClassIdentifier',1042:'Gradient',
+      1051:'Type*',1057:'int2_storage',1070:'int3_storage',1083:'BoundsInt',1093:'m_CorrespondingSourceObject',
+      1121:'m_PrefabInstance',1138:'m_PrefabAsset',1152:'FileSize',1161:'Hash128'
+    };
+    const readTTStr = (off, sbuf) => {
+      if(off & 0x80000000) return COMMON_TT_STR[off & 0x7fffffff] || '';
+      let e = off;
+      while(e < sbuf.length && sbuf[e] !== 0) e++;
+      return DEC.decode(sbuf.subarray(off, e));
+    };
+
     const types = [];
     const nodeSz = sfVer >= 19 ? 32 : 24;
     for(let i = 0; i < tc; i++){
@@ -2831,14 +2867,29 @@ const UNITYFS_TOOL = (() => {
       if(cid === 114) pos += 16;
       pos += 16; // oldTypeHash
       let isUmaMesh = false;
+      let ttNodes = null;
       if(enableTT){
         const nn = dv.getInt32(pos, le);
         const sbl = dv.getInt32(pos + 4, le);
         pos += 8;
+        const nodesStart = pos;
         pos += nn * nodeSz;
+        const sbStart = pos;
         if(cid === 114 && sbl > 0){
-          const sb = DEC.decode(data.subarray(pos, pos + sbl));
-          if(sb.includes('UMAMeshData')) isUmaMesh = true;
+          const sbBytes = data.subarray(sbStart, sbStart + sbl);
+          const sb = DEC.decode(sbBytes);
+          if(sb.includes('UMAMeshData')){
+            isUmaMesh = true;
+            ttNodes = new Array(nn);
+            for(let k = 0; k < nn; k++){
+              const np = nodesStart + k * nodeSz;
+              const lvl = data[np + 2];
+              const toff = dv.getUint32(np + 4, le);
+              const noff = dv.getUint32(np + 8, le);
+              const mfl = dv.getUint32(np + 20, le);
+              ttNodes[k] = { lvl, typ: readTTStr(toff, sbBytes), name: readTTStr(noff, sbBytes), mfl };
+            }
+          }
         }
         pos += sbl;
         if(sfVer >= 21){
@@ -2846,7 +2897,7 @@ const UNITYFS_TOOL = (() => {
           pos += 4 + dc * 4;
         }
       }
-      types.push({ cid, isUmaMesh });
+      types.push({ cid, isUmaMesh, ttNodes });
     }
     const oc = dv.getInt32(pos, le); pos += 4;
     const objs = [];
@@ -2872,7 +2923,7 @@ const UNITYFS_TOOL = (() => {
         const nl = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(28, le);
         if(nl > 0 && nl < 256 && 32 + nl <= raw.length) name = DEC.decode(raw.subarray(32, 32 + nl));
       }
-      objs.push({ entryPos, pid: pid.toString(), pidBig: pid, bstart, bsize, tidx, cid: t.cid, isUmaMesh: t.isUmaMesh, name, data: raw });
+      objs.push({ entryPos, pid: pid.toString(), pidBig: pid, bstart, bsize, tidx, cid: t.cid, isUmaMesh: t.isUmaMesh, ttNodes: t.ttNodes || null, name, data: raw });
     }
     return { sfVer, uVer, le, dataOff, objs, metaBytes: new Uint8Array(data.subarray(0, dataOff)) };
   }
@@ -2959,15 +3010,109 @@ const UNITYFS_TOOL = (() => {
     return { bytes: out, oldSlice: [t.sOff, t.sSz] };
   }
 
-  function swapUmaMesh(targetBytes, donorBytes, le = true){
+  function locateUmaSubMesh(ttNodes, buf, le = true){
+    if(!ttNodes || !ttNodes.length) return null;
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const n = ttNodes.length;
+    let pos = 0;
+    const info = {};
+    const align4 = () => { pos = (pos + 3) & ~3; };
+    const walk = (idx) => {
+      const nd = ttNodes[idx];
+      const start = pos;
+      const ch = [];
+      let j = idx + 1;
+      while(j < n && ttNodes[j].lvl > nd.lvl){
+        if(ttNodes[j].lvl === nd.lvl + 1) ch.push(j);
+        j++;
+      }
+      const typ = nd.typ;
+      if(typ === 'SInt8' || typ === 'char' || typ === 'UInt8' || typ === 'bool') pos += 1;
+      else if(typ === 'SInt16' || typ === 'short' || typ === 'UInt16' || typ === 'unsigned short') pos += 2;
+      else if(typ === 'SInt32' || typ === 'int' || typ === 'UInt32' || typ === 'unsigned int' || typ === 'Type*' || typ === 'float') pos += 4;
+      else if(typ === 'SInt64' || typ === 'long long' || typ === 'UInt64' || typ === 'unsigned long long' || typ === 'FileSize' || typ === 'double') pos += 8;
+      else if(typ === 'string'){
+        const sl = dv.getUint32(pos, le);
+        pos += 4 + sl;
+        align4();
+      } else if(typ === 'Array'){
+        const cnt = dv.getInt32(pos, le);
+        pos += 4;
+        const ei = ch[1], et = ttNodes[ei].typ;
+        if(et === 'UInt8' || et === 'SInt8' || et === 'char' || et === 'bool') pos += cnt;
+        else if(et === 'UInt16' || et === 'SInt16') pos += cnt * 2;
+        else if(et === 'UInt32' || et === 'SInt32' || et === 'int' || et === 'float') pos += cnt * 4;
+        else { for(let k = 0; k < cnt; k++) walk(ei); }
+      } else {
+        for(let k = 0; k < ch.length; k++) walk(ch[k]);
+      }
+      if(nd.mfl & 0x4000) align4();
+      if(nd.lvl === 2 && (nd.name === 'subMeshCount' || nd.name === 'submeshes' || nd.name === 'optimizedSubMeshArray')){
+        info[nd.name] = { start, end: pos };
+      }
+    };
+    try{
+      walk(0);
+      if(pos !== buf.length) return null;
+      return info;
+    }catch(_){
+      return null;
+    }
+  }
+
+  // Tự động nâng subMeshCount & chèn SubMeshTrianglesNew rỗng (0x00000000) khi áo nguồn có ít submesh hơn slot đích
+  // (vd Ignis sảnh N_Mesh cần subMeshCount=2 cho 2 slot _N_0_Slot/_N_1_Slot, chuẩn 100% từng byte như bản mẫu RinStore)
+  function swapUmaMesh(targetBytes, donorBytes, le = true, ttNodes = null){
     const tdv = new DataView(targetBytes.buffer, targetBytes.byteOffset, targetBytes.byteLength);
     const ddv = new DataView(donorBytes.buffer, donorBytes.byteOffset, donorBytes.byteLength);
     const tAfter = 32 + ((tdv.getUint32(28, le) + 3) & ~3);
     const dAfter = 32 + ((ddv.getUint32(28, le) + 3) & ~3);
-    const out = new Uint8Array(tAfter + (donorBytes.length - dAfter));
-    out.set(targetBytes.subarray(0, tAfter), 0);
-    out.set(donorBytes.subarray(dAfter), tAfter);
-    return out;
+    const merged = new Uint8Array(tAfter + (donorBytes.length - dAfter));
+    merged.set(targetBytes.subarray(0, tAfter), 0);
+    merged.set(donorBytes.subarray(dAfter), tAfter);
+
+    if(ttNodes){
+      const tLoc = locateUmaSubMesh(ttNodes, targetBytes, le);
+      const mLoc = locateUmaSubMesh(ttNodes, merged, le);
+      if(tLoc && mLoc && tLoc.subMeshCount && mLoc.subMeshCount){
+        const tSmc = tdv.getInt32(tLoc.subMeshCount.start, le);
+        const mdv = new DataView(merged.buffer, merged.byteOffset, merged.byteLength);
+        const curSmc = mdv.getInt32(mLoc.subMeshCount.start, le);
+        if(tSmc > curSmc && curSmc > 0){
+          const diff = tSmc - curSmc;
+          const inserts = [];
+          for(const k of ['optimizedSubMeshArray', 'submeshes']){
+            if(mLoc[k]){
+              const cnt = mdv.getInt32(mLoc[k].start, le);
+              if(cnt === curSmc && cnt > 0) inserts.push({ start: mLoc[k].start, end: mLoc[k].end });
+            }
+          }
+          if(inserts.length){
+            inserts.sort((a, b) => a.end - b.end);
+            const padBytes = diff * 4;
+            const out = new Uint8Array(merged.length + inserts.length * padBytes);
+            const odv = new DataView(out.buffer);
+            let srcOff = 0, dstOff = 0;
+            const patchStarts = [];
+            for(const ins of inserts){
+              const chunk = merged.subarray(srcOff, ins.end);
+              out.set(chunk, dstOff);
+              patchStarts.push(ins.start + (dstOff - srcOff));
+              dstOff += chunk.length + padBytes; // padBytes đã là 0x00 sẵn
+              srcOff = ins.end;
+            }
+            out.set(merged.subarray(srcOff), dstOff);
+            // Cập nhật subMeshCount (nằm trước mảng hoặc tính offset dịch chuyển)
+            let smcDst = mLoc.subMeshCount.start;
+            for(const ins of inserts){ if(ins.end <= mLoc.subMeshCount.start) smcDst += padBytes; }
+            odv.setInt32(smcDst, tSmc, le);
+            for(const ps of patchStarts) odv.setInt32(ps, tSmc, le);
+            return out;
+          }
+        }
+      }
+    }
+    return merged;
   }
 
   function rebuildSF(sf, replacements){
@@ -3073,11 +3218,63 @@ const UNITYFS_TOOL = (() => {
     return { bytes: out, exactMatch, gap, minTotal, fl };
   }
 
-  // ĐÓNG GÓI CHUẨN UNITYFS GỐC (fl=0x43 cho v6, fl=0x243 cho v8):
-  //  1. Gộp liền mạch CAB + .resS + .resource rồi cắt ĐỀU 128 KB (131.072 B)/block (chỉ block cuối < 128 KB).
-  //  2. Nén toàn bộ bằng LZ4 (bf=0x0003) trong ~0.15 giây.
-  //  3. Nếu tổng dung lượng vượt kích thước gốc, chỉ nén chọn lọc từng block 128 KB lớn nhất bằng LZMA mode 1 (bf=0x0001)
-  //     cho tới khi vừa khít <= targetExactSize rồi đệm 0x00 ở cuối file.
+  function buildEofLzmaUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize){
+    let infoLen = 16 + 4 + blocks.length * 10 + 4;
+    const pathBytes = dirEntries.map(d => ENC.encode(d.path));
+    for(const pb of pathBytes) infoLen += 20 + pb.length + 1;
+    const info = new Uint8Array(infoLen);
+    const idv = new DataView(info.buffer);
+    let ip = 16;
+    idv.setUint32(ip, blocks.length, false); ip += 4;
+    for(const b of blocks){
+      idv.setUint32(ip, b.ub, false);
+      idv.setUint32(ip + 4, b.cb, false);
+      idv.setUint16(ip + 8, b.bf, false);
+      ip += 10;
+    }
+    idv.setUint32(ip, dirEntries.length, false); ip += 4;
+    for(let i = 0; i < dirEntries.length; i++){
+      const d = dirEntries[i], pb = pathBytes[i];
+      idv.setBigUint64(ip, BigInt(d.off), false);
+      idv.setBigUint64(ip + 8, BigInt(d.size), false);
+      idv.setUint32(ip + 16, d.flags, false);
+      ip += 20;
+      info.set(pb, ip); ip += pb.length + 1;
+    }
+
+    const sigB = ENC.encode(parsed.sig);
+    const uVerB = ENC.encode(parsed.uVer);
+    const uRevB = ENC.encode(parsed.uRev);
+    const prefixLen = sigB.length + 1 + 4 + uVerB.length + 1 + uRevB.length + 1;
+    const hdrLen = parsed.ver >= 7 ? ((prefixLen + 20 + 15) & ~15) : (prefixLen + 20);
+    const dataTotal = compChunks.reduce((s, c) => s + c.length, 0);
+    const minTotal = hdrLen + dataTotal + info.length;
+    const exactMatch = Boolean(targetExactSize && targetExactSize >= minTotal);
+    const gap = exactMatch ? (targetExactSize - minTotal) : 0;
+    const finalSize = exactMatch ? targetExactSize : minTotal;
+
+    const out = new Uint8Array(finalSize);
+    const odv = new DataView(out.buffer);
+    let w = 0;
+    out.set(sigB, w); w += sigB.length + 1;
+    odv.setUint32(w, parsed.ver, false); w += 4;
+    out.set(uVerB, w); w += uVerB.length + 1;
+    out.set(uRevB, w); w += uRevB.length + 1;
+    odv.setBigUint64(w, BigInt(finalSize), false); w += 8;
+    odv.setUint32(w, info.length, false); w += 4;
+    odv.setUint32(w, info.length, false); w += 4;
+    odv.setUint32(w, 0x000000C0, false); w += 4;
+    w = hdrLen;
+    for(const c of compChunks){ out.set(c, w); w += c.length; }
+    w += gap;
+    out.set(info, w);
+    return { bytes: out, exactMatch, gap, minTotal, fl: 0x000000C0 };
+  }
+
+  // ĐÓNG GÓI CHUẨN RINSTORE & UNITYFS GỐC (KHỚP 100% KÍCH THƯỚC):
+  //  - Gói v8 (nhân vật/trang phục 2022.3): thử 100% LZ4 (fl=0x243) trước; nếu vượt gốc thì chuyển thẳng sang
+  //    chuẩn RinStore v8 (fl=0xC0, 1 block/node, 100% thuần LZMA bf=0x0001 — KHÔNG trộn LZMA+LZ4 trong v8!).
+  //  - Gói v6 (súng 2018): chuẩn RinStore v6 (fl=0x43, khối đều 128 KB, nén chọn lọc 0x1/0x3, đệm 0x00 cuối file).
   async function packUnityFSFast(parsed, nodeMap, targetExactSize, opts = {}){
     const exactRequired = opts.exactRequired !== false;
     const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : null;
@@ -3101,7 +3298,6 @@ const UNITYFS_TOOL = (() => {
     const rawChunks = [];
     const blocks = [];
     const compChunks = [];
-    let dataTotal = 0;
 
     for(let off = 0, idx = 0; off < stream.length; off += CHUNK, idx++){
       const slice = stream.subarray(off, Math.min(off + CHUNK, stream.length));
@@ -3112,11 +3308,9 @@ const UNITYFS_TOOL = (() => {
         copy.set(c);
         blocks.push({ ub: slice.length, cb: copy.length, bf: 0x0003 });
         compChunks.push(copy);
-        dataTotal += copy.length;
       } else {
         blocks.push({ ub: slice.length, cb: slice.length, bf: 0x0000 });
         compChunks.push(slice);
-        dataTotal += slice.length;
       }
       if((idx & 15) === 15){
         if(onProgress){
@@ -3132,7 +3326,30 @@ const UNITYFS_TOOL = (() => {
       return { ...packed, mode: 'LZ4' };
     }
 
-    // Chỉ nén chọn lọc những block 128 KB lớn nhất bằng LZMA mode 1 cho tới khi vừa khít dung lượng gốc
+    // UnityFS v8 (Nhân vật 2022.3): Đóng gói 100% thuần LZMA từng node (fl=0xC0, bf=0x0001) giống hệt RinStore!
+    if(parsed.ver >= 7){
+      for(const mode of [1, 3, 5]){
+        const lBlocks = [], lChunks = [];
+        for(let i = 0; i < parsed.nodes.length; i++){
+          const nd = parsed.nodes[i];
+          const ndata = nodeMap.get(nd.path);
+          if(onProgress){
+            const label = nd.path.endsWith('.resS') ? '.resS' : (nd.path.endsWith('.resource') ? '.resource' : 'CAB');
+            onProgress(`⏳ Đang nén chuẩn UnityFS v8 (LZMA mức ${mode} • phần ${i + 1}/${parsed.nodes.length}: ${label})...`);
+          }
+          await new Promise(r => setTimeout(r, 0));
+          const c = await lzmaCompressUnityBlock(ndata, mode);
+          lBlocks.push({ ub: ndata.length, cb: c.length, bf: 0x0001 });
+          lChunks.push(c);
+        }
+        const res = buildEofLzmaUnityFS(parsed, lBlocks, lChunks, dirEntries, targetExactSize);
+        if(res.exactMatch || mode === 5){
+          return { ...res, mode: 'LZMA-v8-m' + mode };
+        }
+      }
+    }
+
+    // UnityFS v6 (Súng 2018): Giữ chuẩn fl=0x43, khối đều 128 KB, nén chọn lọc khối lớn bằng LZMA mode 1 giống hệt RinStore!
     const order = blocks.map((b, i) => ({ i, cb: b.cb })).sort((a, b) => b.cb - a.cb);
     let estTotal = packed.minTotal;
     let lzmaCount = 0;
@@ -3162,7 +3379,6 @@ const UNITYFS_TOOL = (() => {
       }
     }
 
-    // Dự phòng cực hiếm: nếu tất cả block đã ở LZMA mode 1 mà vẫn dư vài KB, nén thêm mode 3 cho vài block lớn nhất
     packed = buildNativeUnityFS(parsed, blocks, compChunks, dirEntries, targetExactSize);
     if(!packed.exactMatch){
       const order2 = blocks.map((b, i) => ({ i, cb: b.cb })).sort((a, b) => b.cb - a.cb);
@@ -3301,7 +3517,7 @@ const UNITYFS_TOOL = (() => {
         const k = slotKey(tm.name) || 'mesh';
         const dm = dMeshBySlot.get(k) || dMeshes[0];
         if(!dm) continue;
-        repl.set(tm.pid, swapUmaMesh(tm.data, dm.data, tInfo.sf.le));
+        repl.set(tm.pid, swapUmaMesh(tm.data, dm.data, tInfo.sf.le, tm.ttNodes));
         log.push(`[${job.cat}] Mesh: ${tm.name} ← ${dm.name}`);
         jobHits++;
       }
@@ -4676,43 +4892,102 @@ function parsePreviewWeaponKey(previewFilename){
   return { group: groupMap[wp] || wp.toUpperCase(), weaponPrefix: wp, skinKey: sk, fullKey: s };
 }
 
+let _weaponZipCatCache = { key: '', list: [] };
+let _allCatalogGunsCache = { key: '', list: [] };
+let _gunSearchTimer = null;
+
+function getAllCatalogGuns(){
+  const key = `${st.items.length}|${st.syncTime}`;
+  if(_allCatalogGunsCache.key === key) return _allCatalogGunsCache.list;
+  const list = [];
+  for(let i = 0; i < st.items.length; i++){
+    const g = st.items[i];
+    if(g.cat !== 'Súng') continue;
+    const t = rarityToTier(g.rarity);
+    list.push({
+      ...g,
+      group: getWeaponGroup(g),
+      tier: t.id,
+      tierLabel: t.label,
+      isZipReal: false,
+      _search: `${g.name} ${getWeaponGroup(g)} ${g.id}`.toLowerCase()
+    });
+  }
+  _allCatalogGunsCache = { key, list };
+  return list;
+}
+
 function buildWeaponZipCatalog(){
   const wIdx = getActiveWeaponIndex();
   const bundles = (wIdx && wIdx.bundles) || {};
-  const gunItems = st.items.filter(x => x.cat === 'Súng');
-  const findGunImg = (group, kws) => {
-    const pool = gunItems.filter(g => getWeaponGroup(g).toLowerCase() === String(group).toLowerCase());
-    for(const kw of (kws || [])){
-      const kl = String(kw).toLowerCase();
-      const hit = pool.find(g => g.name.toLowerCase().includes(kl)) || gunItems.find(g => g.name.toLowerCase().includes(kl));
-      if(hit) return hit.img;
+  const bKeys = Object.keys(bundles);
+  const cacheKey = `${activeDeviceKey()}|${bKeys.length}|${st.items.length}|${st.syncTime}`;
+  if(_weaponZipCatCache.key === cacheKey) return _weaponZipCatCache.list;
+
+  // Tiền lập chỉ mục toàn bộ súng trong ff_items.json theo nhóm 1 lần duy nhất (O(G) thay vì O(W*G*50)!)
+  const gunsByGroup = new Map();
+  const allGunRecs = [];
+  for(let i = 0; i < st.items.length; i++){
+    const g = st.items[i];
+    if(g.cat !== 'Súng') continue;
+    const grpL = getWeaponGroup(g).toLowerCase();
+    const rec = { nameL: g.name.toLowerCase(), img: g.img };
+    allGunRecs.push(rec);
+    if(!gunsByGroup.has(grpL)) gunsByGroup.set(grpL, []);
+    gunsByGroup.get(grpL).push(rec);
+  }
+  const presetByMatch = new Map(WEAPON_ZIP_PRESETS.map(pr => [pr.match, pr]));
+
+  const findGunImgFast = (group, kws) => {
+    const pool = gunsByGroup.get(String(group).toLowerCase()) || [];
+    if(kws && kws.length){
+      for(let i = 0; i < kws.length; i++){
+        const kl = String(kws[i] || '').toLowerCase();
+        if(!kl) continue;
+        for(let j = 0; j < pool.length; j++){
+          if(pool[j].nameL.includes(kl)) return pool[j].img;
+        }
+      }
+      if(!pool.length){
+        const kl0 = String(kws[0] || '').toLowerCase();
+        if(kl0.length >= 4){
+          for(let j = 0; j < allGunRecs.length; j++){
+            if(allGunRecs[j].nameL.includes(kl0)) return allGunRecs[j].img;
+          }
+        }
+      }
     }
     return (pool[0] && pool[0].img) || '';
   };
 
-  // Nhóm các skin thật theo bundle + weaponPrefix để tự biết cặp Gốc -> Mod trong cùng bundle
   const out = [];
   const seen = new Set();
 
-  for(const [bpath, info] of Object.entries(bundles)){
+  for(let bi = 0; bi < bKeys.length; bi++){
+    const bpath = bKeys[bi];
+    const info = bundles[bpath];
+    if(!info || !info.p || !info.p.length) continue;
     const bShort = bpath.split('/').pop().split('.')[0].replace(/^optionalab_/, '');
     const sv = Number(info.sv) || 17;
-    const parsedList = (info.p || []).map(parsePreviewWeaponKey).filter(Boolean);
+    const parsedList = [];
     const byPrefix = new Map();
-    for(const p of parsedList){
+    for(let pi = 0; pi < info.p.length; pi++){
+      const p = parsePreviewWeaponKey(info.p[pi]);
+      if(!p) continue;
+      parsedList.push(p);
       if(!byPrefix.has(p.weaponPrefix)) byPrefix.set(p.weaponPrefix, []);
       byPrefix.get(p.weaponPrefix).push(p);
     }
 
-    for(const p of parsedList){
+    for(let pi = 0; pi < parsedList.length; pi++){
+      const p = parsedList[pi];
       const siblings = byPrefix.get(p.weaponPrefix) || [];
-      const preset = WEAPON_ZIP_PRESETS.find(pr => pr.match === p.fullKey);
-      // Cần ít nhất 1 skin khác cùng loại trong cùng bundle để ghép (vd digitaluniverse01 -> 04, newbie26 -> flamedino)
+      if(siblings.length < 2) continue;
+      const preset = presetByMatch.get(p.fullKey);
       const baseCand = preset
         ? siblings.find(s => s.skinKey === preset.baseKey)
         : siblings.find(s => s.skinKey !== p.skinKey);
       if(!baseCand) continue;
-      // Ẩn bản LV1 gốc (digitaluniverse01) khỏi danh sách "skin muốn mod sang" khi đã có LV4/LV6/LV7
       if(p.skinKey === 'digitaluniverse01' || p.skinKey === 'newbie26') continue;
 
       const id = `wzip:${bShort}:${p.fullKey}`;
@@ -4722,54 +4997,45 @@ function buildWeaponZipCatalog(){
       const niceName = preset ? preset.name : `${p.group} ${p.skinKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}`;
       const tierId = preset ? preset.tier : 'epic';
       const tierLabel = preset ? preset.tierLabel : '◆ Siêu hiếm';
-      const img = findGunImg(p.group, preset ? preset.imgKw : [p.skinKey.replace(/\d+$/,''), p.group]);
+      const img = findGunImgFast(p.group, preset ? preset.imgKw : [p.skinKey.replace(/\d+$/, '')]);
+      const targetSkinLabel = (preset && preset.baseLabel) || `${p.group} (${baseCand.skinKey})`;
 
       out.push({
-        id,
-        cat: 'Súng',
-        group: p.group,
-        name: niceName,
-        tier: tierId,
-        tierLabel,
-        img,
-        isZipReal: true,
-        sameBundle: true,
-        bundleShort: bShort,
-        targetBundlePath: bpath,
-        donorBundlePath: bpath,
-        targetSkinKey: baseCand.skinKey,
-        targetSkinLabel: (preset && preset.baseLabel) || `${p.group} (${baseCand.skinKey})`,
+        id, cat: 'Súng', group: p.group, name: niceName,
+        tier: tierId, tierLabel, img,
+        isZipReal: true, sameBundle: true, bundleShort: bShort,
+        targetBundlePath: bpath, donorBundlePath: bpath,
+        targetSkinKey: baseCand.skinKey, targetSkinLabel,
         donorSkinKey: p.skinKey,
         siblings: siblings.map(s => ({ key: s.skinKey, label: `${p.group} • ${s.skinKey}` })),
-        sv
+        sv,
+        _search: `${niceName} ${p.group} ${p.skinKey} ${bShort}`.toLowerCase()
       });
     }
   }
   const tRank = { mythic: 0, elite: 1, epic: 2, rare: 3, other: 4 };
   out.sort((a, b) => (tRank[a.tier] - tRank[b.tier]) || a.group.localeCompare(b.group, 'vi') || a.name.localeCompare(b.name, 'vi'));
+  _weaponZipCatCache = { key: cacheKey, list: out };
   return out;
 }
 
 function renderStepWeapon(){
   if(st.landing) return;
   st.step = 3; st.mode = 'weapon'; renderHeader();
+  if(st.pageLimit > 40 && !st.gunQ) st.pageLimit = 40;
   const devLabel = st.device === 'both' ? '⚡ iOS + Android' : (st.device === 'ios' ? '🍎 iOS' : '🤖 Android');
 
   const zipWeapons = buildWeaponZipCatalog();
-  const allCatalogGuns = st.items.filter(x => x.cat === 'Súng').map(g => {
-    const t = rarityToTier(g.rarity);
-    return {
-      ...g,
-      group: getWeaponGroup(g),
-      tier: t.id,
-      tierLabel: t.label,
-      isZipReal: false
-    };
-  });
+  const sourceList = st.gunOnlyZip ? zipWeapons : getAllCatalogGuns();
+  const totalCatalogGunCount = st.gunOnlyZip
+    ? st.items.reduce((s, x) => s + (x.cat === 'Súng' ? 1 : 0), 0)
+    : sourceList.length;
 
-  const sourceList = st.gunOnlyZip ? zipWeapons : allCatalogGuns;
   const groupsMap = new Map();
-  for(const w of sourceList) groupsMap.set(w.group, (groupsMap.get(w.group) || 0) + 1);
+  for(let i = 0; i < sourceList.length; i++){
+    const g = sourceList[i].group;
+    groupsMap.set(g, (groupsMap.get(g) || 0) + 1);
+  }
   const groupOrder = [...groupsMap.keys()].sort((a, b) => {
     const ia = WEAPON_POPULAR_ORDER.indexOf(a), ib = WEAPON_POPULAR_ORDER.indexOf(b);
     if(ia !== -1 && ib !== -1) return ia - ib;
@@ -4779,15 +5045,7 @@ function renderStepWeapon(){
   });
   if(st.gunSub !== 'Tất cả' && !groupsMap.has(st.gunSub)) st.gunSub = 'Tất cả';
 
-  const q = st.gunQ.toLowerCase().trim();
-  const filtered = sourceList.filter(w => {
-    if(st.gunSub !== 'Tất cả' && w.group !== st.gunSub) return false;
-    if(st.gunRarity !== 'all' && w.tier !== st.gunRarity) return false;
-    if(q && !(w.name.toLowerCase().includes(q) || w.group.toLowerCase().includes(q) || String(w.id).toLowerCase().includes(q))) return false;
-    return true;
-  });
-  const shown = filtered.slice(0, st.pageLimit);
-
+  const byId = new Map(sourceList.map(w => [w.id, w]));
   const rarityTabs = [
     { id:'all',    label:'Mọi cấp',    dot:'' },
     { id:'mythic', label:'Thần thoại', dot:'#ef4444' },
@@ -4800,101 +5058,158 @@ function renderStepWeapon(){
     <div class="step1-top">
       <button class="pill" id="btnBackMode">← Đổi chế độ</button>
       <span class="pill active">${devLabel} • 🔫 Mod Súng</span>
-      <button class="pill ${st.gunOnlyZip?'active':''}" id="btnGunOnlyZip">${st.gunOnlyZip ? '📦 Súng thật trong ZIP (' + zipWeapons.length + ')' : '📚 Kho toàn bộ súng (' + allCatalogGuns.length + ')'}</button>
+      <button class="pill ${st.gunOnlyZip?'active':''}" id="btnGunOnlyZip">${st.gunOnlyZip ? '📦 Súng thật trong kho (' + zipWeapons.length + ')' : '📚 Kho toàn bộ súng (' + totalCatalogGunCount + ')'}</button>
       <button class="pill" id="btnGunClr">🗑 Xóa chọn</button>
     </div>
     ${CFG.notice ? `<div class="notice-banner">📢 ${esc(CFG.notice)}</div>` : ''}
     ${renderIosResBarHtml('w')}
 
     <h1 style="margin-bottom:4px">Chọn Súng Mod</h1>
-    <p class="sub">Mỗi loại súng chọn 1 skin muốn mod. Chế độ <b>Súng thật trong ZIP</b> ghép trực tiếp <code>AssetBundle + Mesh + Texture2D</code> (đủ 1P/3P/Sảnh/VFX).</p>
+    <p class="sub">Mỗi loại súng chọn 1 skin muốn mod. Chế độ <b>Súng thật trong kho</b> ghép trực tiếp <code>AssetBundle + Mesh + Texture2D</code> (đủ 1P/3P/Sảnh/VFX).</p>
 
     <div class="search-wrap">
       <span>🔍</span>
       <input id="gqInp" value="${esc(st.gunQ)}" placeholder="Tìm súng mod... vd: Vũ Trụ Hủy Diệt, Bom Keo, Katana, Chảo...">
-      ${st.gunQ ? '<button id="gqClr" style="font-weight:900;color:#64748b">✕</button>' : ''}
+      <button id="gqClr" class="${st.gunQ?'':'hide'}" style="font-weight:900;color:#64748b">✕</button>
     </div>
 
-    <div class="rarity-bar">
+    <div class="rarity-bar" id="gunRarityWrap">
       ${rarityTabs.map(rt => `
         <button class="rpill ${st.gunRarity===rt.id?'active':''}" data-gr="${rt.id}">
           ${rt.dot ? `<span class="dot" style="background:${rt.dot}"></span>` : ''}${rt.label}
         </button>`).join('')}
     </div>
 
-    <div class="subcats">
-      <button class="subcat ${st.gunSub==='Tất cả'?'active':''}" data-gsub="Tất cả">Tất cả (${sourceList.length.toLocaleString('vi-VN')})</button>
-      ${groupOrder.map(g => {
+    <div class="subcats" id="gunSubWrap"></div>
+    <div id="gunGridWrap"></div>
+  `;
+
+  const renderSubcats = () => {
+    const wrap = $('#gunSubWrap');
+    if(!wrap) return;
+    wrap.innerHTML = `<button class="subcat ${st.gunSub==='Tất cả'?'active':''}" data-gsub="Tất cả">Tất cả (${sourceList.length.toLocaleString('vi-VN')})</button>` +
+      groupOrder.map(g => {
         const has = st.gunSelected.has(g);
         return `<button class="subcat ${st.gunSub===g?'active':''} ${has?'has-sel':''}" data-gsub="${esc(g)}">${has?'✓ ':''}${esc(g)} (${groupsMap.get(g)})</button>`;
-      }).join('')}
-    </div>
+      }).join('');
+    wrap.querySelectorAll('[data-gsub]').forEach(b => b.onclick = () => {
+      st.gunSub = b.dataset.gsub; st.pageLimit = 40;
+      renderSubcats(); renderGunGrid();
+    });
+  };
 
-    <div class="gun-grid">
-      ${shown.map(w => {
-        const picked = st.gunSelected.get(w.group);
-        const isSel = !!(picked && picked.id === w.id);
-        const bgGrad = w.tier === 'mythic'
-          ? 'radial-gradient(circle at 50% 45%,#581c87 0%,#1f091d 60%,#0f0b12 100%)'
-          : (w.tier === 'elite'
-            ? 'radial-gradient(circle at 50% 45%,#422006 0%,#181410 75%)'
-            : 'radial-gradient(circle at 50% 45%,#1e1b4b 0%,#0f1117 78%)');
-        return `
-        <div class="gcard ${isSel?'sel':''} tier-${esc(w.tier)}" data-wid="${esc(w.id)}">
-          <span class="gchk">✓</span>
-          <div class="gthumb" style="background:${bgGrad}">
-            ${w.img ? `<img loading="lazy" src="${esc(w.img)}" alt="${esc(w.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;font-size:44px">🔫</span>` : '<span style="font-size:44px">🔫</span>'}
-            <span class="gtier" style="background:${tierBadgeBg(w.tier)}">${esc(w.tierLabel)}</span>
-            ${w.isZipReal ? `<span class="gzip">ZIP #${esc(w.bundleShort)}</span>` : ''}
-          </div>
-          <div class="gbody">
-            <div class="gname">${esc(w.name)}</div>
-            <div class="gsub">${w.isZipReal ? `Gốc: ${esc(w.targetSkinLabel)}` : esc(w.group)}</div>
-          </div>
-        </div>`;
-      }).join('') || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px">
-        <b>Không tìm thấy skin súng phù hợp</b>
-        <p class="sub" style="margin:6px 0 0">Thử đổi bộ lọc cấp độ hoặc bấm chuyển sang <b>Kho toàn bộ súng</b>.</p>
-      </div>`}
-    </div>
-    ${filtered.length > shown.length ? `<button class="cta" id="btnGunMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} skin)</button>` : ''}
-  `;
+  const updateGunBar = () => {
+    const cnt = st.gunSelected.size;
+    const preview = [...st.gunSelected.values()].slice(0, 2).map(x => `${x.group}: ${x.name}`).join(' • ');
+    bar(`
+      <span class="cnt">${cnt}</span>
+      <div class="info">
+        <b>Đã chọn ${cnt} súng mod</b>
+        <small>${cnt ? esc(preview) : 'Chọn skin súng muốn mod (mỗi khẩu 1 skin)'}</small>
+      </div>
+      <button class="go" id="btnBuildGun" ${cnt?'':'disabled'}>Tạo file Súng (${cnt}) →</button>
+    `);
+    const goBtn = $('#btnBuildGun');
+    if(goBtn) goBtn.onclick = buildWeaponModPackage;
+  };
+
+  const renderGunGrid = () => {
+    const wrap = $('#gunGridWrap');
+    if(!wrap) return;
+    const q = st.gunQ.toLowerCase().trim();
+    const filtered = [];
+    for(let i = 0; i < sourceList.length; i++){
+      const w = sourceList[i];
+      if(st.gunSub !== 'Tất cả' && w.group !== st.gunSub) continue;
+      if(st.gunRarity !== 'all' && w.tier !== st.gunRarity) continue;
+      if(q && !w._search.includes(q)) continue;
+      filtered.push(w);
+    }
+    const shown = filtered.slice(0, st.pageLimit);
+    const cardsHtml = shown.map(w => {
+      const picked = st.gunSelected.get(w.group);
+      const isSel = !!(picked && picked.id === w.id);
+      const bgGrad = w.tier === 'mythic'
+        ? 'radial-gradient(circle at 50% 45%,#581c87 0%,#1f091d 60%,#0f0b12 100%)'
+        : (w.tier === 'elite'
+          ? 'radial-gradient(circle at 50% 45%,#422006 0%,#181410 75%)'
+          : 'radial-gradient(circle at 50% 45%,#1e1b4b 0%,#0f1117 78%)');
+      return `
+      <div class="gcard ${isSel?'sel':''} tier-${esc(w.tier)}" data-wid="${esc(w.id)}">
+        <span class="gchk">✓</span>
+        <div class="gthumb" style="background:${bgGrad}">
+          ${w.img ? `<img loading="lazy" decoding="async" src="${esc(w.img)}" alt="${esc(w.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;font-size:44px">🔫</span>` : '<span style="font-size:44px">🔫</span>'}
+          <span class="gtier" style="background:${tierBadgeBg(w.tier)}">${esc(w.tierLabel)}</span>
+          ${w.isZipReal ? `<span class="gzip">Kho #${esc(w.bundleShort)}</span>` : ''}
+        </div>
+        <div class="gbody">
+          <div class="gname">${esc(w.name)}</div>
+          <div class="gsub">${w.isZipReal ? `Gốc: ${esc(w.targetSkinLabel)}` : esc(w.group)}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    wrap.innerHTML = `<div class="gun-grid">${cardsHtml || `<div class="card" style="grid-column:1/-1;text-align:center;padding:22px">
+      <b>Không tìm thấy skin súng phù hợp</b>
+      <p class="sub" style="margin:6px 0 0">Thử đổi bộ lọc cấp độ hoặc bấm chuyển sang <b>Kho toàn bộ súng</b>.</p>
+    </div>`}</div>` +
+      (filtered.length > shown.length ? `<button class="cta" id="btnGunMore" style="margin-top:14px">Xem thêm (${(filtered.length - shown.length).toLocaleString('vi-VN')} skin)</button>` : '');
+
+    // Event delegation 1 listener duy nhất cho cả lưới (siêu nhẹ trên iOS Safari!)
+    const gridEl = wrap.querySelector('.gun-grid');
+    if(gridEl){
+      gridEl.onclick = e => {
+        const card = e.target.closest('.gcard');
+        if(!card) return;
+        const w = byId.get(card.dataset.wid);
+        if(!w) return;
+        const prev = st.gunSelected.get(w.group);
+        if(prev && prev.id === w.id){
+          st.gunSelected.delete(w.group);
+          card.classList.remove('sel');
+        } else {
+          if(prev){
+            const prevCard = gridEl.querySelector(`.gcard[data-wid="${CSS.escape(prev.id)}"]`);
+            if(prevCard) prevCard.classList.remove('sel');
+            toast(`🔁 Đã đổi [${w.group}] sang ${w.name}`);
+          }
+          st.gunSelected.set(w.group, w);
+          card.classList.add('sel');
+        }
+        renderSubcats();
+        updateGunBar();
+      };
+    }
+    const moreBtn = $('#btnGunMore');
+    if(moreBtn) moreBtn.onclick = () => { st.pageLimit += 60; renderGunGrid(); };
+  };
 
   $('#btnBackMode').onclick = renderStepMode;
   bindIosResBarEvents('w');
-  $('#btnGunOnlyZip').onclick = () => { st.gunOnlyZip = !st.gunOnlyZip; st.pageLimit = 80; renderStepWeapon(); };
-  $('#btnGunClr').onclick = () => { st.gunSelected.clear(); renderStepWeapon(); };
-  $('#gqInp').oninput = e => { st.gunQ = e.target.value; st.pageLimit = 80; renderStepWeapon(); };
-  if($('#gqClr')) $('#gqClr').onclick = () => { st.gunQ = ''; renderStepWeapon(); };
-  document.querySelectorAll('[data-gr]').forEach(b => b.onclick = () => { st.gunRarity = b.dataset.gr; st.pageLimit = 80; renderStepWeapon(); });
-  document.querySelectorAll('[data-gsub]').forEach(b => b.onclick = () => { st.gunSub = b.dataset.gsub; st.pageLimit = 80; renderStepWeapon(); });
-  if($('#btnGunMore')) $('#btnGunMore').onclick = () => { st.pageLimit += 100; renderStepWeapon(); };
+  $('#btnGunOnlyZip').onclick = () => { st.gunOnlyZip = !st.gunOnlyZip; st.pageLimit = 40; renderStepWeapon(); };
+  $('#btnGunClr').onclick = () => { st.gunSelected.clear(); renderSubcats(); renderGunGrid(); updateGunBar(); };
 
-  const byId = new Map(sourceList.map(w => [w.id, w]));
-  document.querySelectorAll('.gcard').forEach(el => el.onclick = () => {
-    const w = byId.get(el.dataset.wid);
-    if(!w) return;
-    const prev = st.gunSelected.get(w.group);
-    if(prev && prev.id === w.id){
-      st.gunSelected.delete(w.group);
-    } else {
-      st.gunSelected.set(w.group, w);
-      if(prev) toast(`🔁 Đã đổi [${w.group}] sang ${w.name}`);
-    }
-    renderStepWeapon();
+  const gqInp = $('#gqInp'), gqClr = $('#gqClr');
+  gqInp.oninput = e => {
+    st.gunQ = e.target.value;
+    gqClr.classList.toggle('hide', !st.gunQ);
+    clearTimeout(_gunSearchTimer);
+    _gunSearchTimer = setTimeout(() => { st.pageLimit = 40; renderGunGrid(); }, 140);
+  };
+  gqClr.onclick = () => {
+    st.gunQ = ''; gqInp.value = ''; gqClr.classList.add('hide');
+    st.pageLimit = 40; renderGunGrid(); gqInp.focus();
+  };
+
+  $('#gunRarityWrap').querySelectorAll('[data-gr]').forEach(b => b.onclick = () => {
+    st.gunRarity = b.dataset.gr; st.pageLimit = 40;
+    $('#gunRarityWrap').querySelectorAll('[data-gr]').forEach(x => x.classList.toggle('active', x.dataset.gr === st.gunRarity));
+    renderGunGrid();
   });
 
-  const cnt = st.gunSelected.size;
-  const preview = [...st.gunSelected.values()].slice(0, 2).map(x => `${x.group}: ${x.name}`).join(' • ');
-  bar(`
-    <span class="cnt">${cnt}</span>
-    <div class="info">
-      <b>Đã chọn ${cnt} súng mod</b>
-      <small>${cnt ? esc(preview) : 'Chọn skin súng muốn mod (mỗi khẩu 1 skin)'}</small>
-    </div>
-    <button class="go" id="btnBuildGun" ${cnt?'':'disabled'}>Tạo file Súng (${cnt}) →</button>
-  `);
-  $('#btnBuildGun').onclick = buildWeaponModPackage;
+  renderSubcats();
+  renderGunGrid();
+  updateGunBar();
 }
 
 /* ============================================================================
@@ -5055,7 +5370,7 @@ function renderStepOutfit(){
           <span class="chk">✓</span>
           <div class="thumb" style="${thumbStyle}">
             ${it.img ? `
-              <img loading="lazy" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+              <img loading="lazy" decoding="async" src="${esc(it.img)}" alt="${esc(it.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
               <div class="zip-tile" style="display:none"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span><span class="zt-bd">${esc(it.code || '')}</span></div>
             ` : `
               <div class="zip-tile"><span class="zt-ic">${CAT_TILE_ICON[it.cat] || '✨'}</span><span class="zt-bd">${esc(it.code || '')}</span></div>
@@ -5090,7 +5405,7 @@ function renderStepOutfit(){
     };
   }
   if($('#btnExportCat')) $('#btnExportCat').onclick = exportCatalogJson;
-  $('#qInp').oninput = e => { st.q = e.target.value; st.pageLimit = 80; renderStepOutfit(); };
+  $('#qInp').oninput = e => { st.q = e.target.value; clearTimeout(window.__ffQTimer); window.__ffQTimer = setTimeout(() => { st.pageLimit = 40; renderStepOutfit(); const qi = $('#qInp'); if(qi){ qi.focus(); qi.selectionStart = qi.selectionEnd = qi.value.length; } }, 180); };
   if($('#qClr')) $('#qClr').onclick = () => { st.q = ''; renderStepOutfit(); };
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
     st.cat = b.dataset.cat; st.pageLimit = 80; renderStepOutfit();
