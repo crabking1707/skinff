@@ -2785,8 +2785,8 @@ async function loadCloudDeviceIndexes(dev = 'ios', force = false){
 
   try{
     const [bRes, wRes] = await Promise.allSettled([
-      fetchHfJson(`${dev}/bundle_index.json`, 20000),
-      fetchHfJson(`${dev}/weapon_index.json`, 20000)
+      fetchHfJson(`${dev}/bundle_index.json`, 45000),
+      fetchHfJson(`${dev}/weapon_index.json`, 45000)
     ]);
     const bJson = (bRes.status === 'fulfilled' && bRes.value && bRes.value.bundles) ? bRes.value : null;
     const wJson = (wRes.status === 'fulfilled' && wRes.value && wRes.value.bundles) ? wRes.value : null;
@@ -2802,11 +2802,24 @@ async function loadCloudDeviceIndexes(dev = 'ios', force = false){
       if(force) toast(`✅ Đã đồng bộ Cloud HF (${dev.toUpperCase()}): ${bCnt} gói đồ + ${wCnt} gói súng`);
     } else {
       const err1 = bRes.status === 'rejected' ? String(bRes.reason && bRes.reason.message || bRes.reason) : '';
+      const err2 = wRes.status === 'rejected' ? String(wRes.reason && wRes.reason.message || wRes.reason) : '';
+      const errDetail = err1 || err2 || '';
       slot.ready = false;
-      slot.configured = !/503|Chưa cấu hình/i.test(err1);
-      slot.status = dev === 'ios'
-        ? 'ℹ️ Chưa bật Cloud Hugging Face (đang dùng chế độ ZIP dự phòng)'
-        : '⚠️ Chưa tải dữ liệu Android lên Hugging Face (android/bundle_index.json)';
+      slot.configured = !/503|Chưa cấu hình/i.test(errDetail);
+      if(/401|403|HF_TOKEN/i.test(errDetail)){
+        slot.status = `🔒 Lỗi quyền đọc Hugging Face (${dev.toUpperCase()}): ${errDetail}`;
+      } else if(/503|Chưa cấu hình/i.test(errDetail)){
+        slot.status = `⚠️ Chưa cấu hình HF_REPO trên Cloudflare Worker (${errDetail})`;
+      } else if(dev === 'ios'){
+        slot.status = errDetail
+          ? `ℹ️ Chưa kết nối được Cloud HF iOS (${errDetail}) — đang dùng chế độ ZIP dự phòng`
+          : 'ℹ️ Chưa bật Cloud Hugging Face (đang dùng chế độ ZIP dự phòng)';
+      } else {
+        slot.status = errDetail
+          ? `⚠️ Chưa tải được dữ liệu Android từ Hugging Face (${errDetail})`
+          : '⚠️ Chưa tải dữ liệu Android lên Hugging Face (android/bundle_index.json)';
+      }
+      if(force && errDetail) toast(slot.status, 5200);
     }
   }finally{
     slot.loading = false;
@@ -6444,8 +6457,15 @@ async function fetchJsonWithTimeout(url, timeoutMs = 15000){
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try{
     const r = await fetch(url, { method:'GET', cache:'no-store', signal: ctrl.signal });
-    if(!r.ok) throw new Error('HTTP ' + r.status);
     const text = await r.text();
+    if(!r.ok){
+      let detail = '';
+      try{
+        const ej = JSON.parse(text);
+        if(ej && ej.error) detail = String(ej.error);
+      }catch(_){}
+      throw new Error(detail ? `HTTP ${r.status}: ${detail}` : `HTTP ${r.status}`);
+    }
     if(!text || text.trim().startsWith('<')) throw new Error('Server trả về HTML thay vì JSON');
     return JSON.parse(text);
   }finally{
